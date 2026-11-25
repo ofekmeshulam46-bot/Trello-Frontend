@@ -75,7 +75,7 @@
     & .board-search {
       width: 620px;
       height: 34px;
-      margin-inline-start: 500px;
+      margin-inline-start: 520px;
       border: 1px solid #172b4d;
       border-radius: 8px;
       background: var(--board-surface);

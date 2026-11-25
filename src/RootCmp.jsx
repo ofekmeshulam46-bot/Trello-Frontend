@@ -21,9 +21,10 @@ import { TaskDetails } from "./pages/TaskDetails.jsx"
 export function RootCmp() {
   const { pathname } = useLocation()
   const isBoardPage = pathname.startsWith("/board/")
+  const isBoardsPage = pathname === "/boards"
 
   return (
-    <div className={`main-container${isBoardPage ? " board-page" : ""}`}>
+    <div className={`main-container${isBoardPage ? " board-page" : ""}${isBoardsPage ? " boards-page" : ""}`}>
       <AppHeader />
       <UserMsg />
 

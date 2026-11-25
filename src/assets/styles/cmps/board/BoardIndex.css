@@ -346,8 +346,8 @@
   }
 
   & .board-star > svg {
-    width: 23px;
-    height: 23px;
+    width: 26px;
+    height: 26px;
     display: block;
     fill: transparent;
     stroke: currentColor;
