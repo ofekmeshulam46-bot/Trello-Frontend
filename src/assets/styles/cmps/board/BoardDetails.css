@@ -751,3 +751,63 @@
 .board-details .group-list > li.group-dragging {
     opacity: 0.4;
 }
+/* Pragmatic Drag and Drop: one board-wide indicator for list positions. */
+.board-details .group-list > li[data-group-id] { position: relative; }
+.board-details .group-list > li.group-drop-before::before,
+.board-details .group-list > li.group-drop-after::after {
+    content: '';
+    position: absolute;
+    top: 5px;
+    bottom: 5px;
+    width: 3px;
+    background: #0c66e4;
+    border-radius: 4px;
+    pointer-events: none;
+    z-index: 40;
+}
+.board-details .group-list > li.group-drop-before::before { left: -7px; }
+.board-details .group-list > li.group-drop-after::after { right: -7px; }
+.board-details .task-list > li { cursor: grab; }
+.board-details .group-drag-handle { cursor: grab; }
+/* Real hit area to insert a list before the first one, without padding hacks. */
+.board-details .group-list::before {
+    content: '';
+    display: block;
+    flex: 0 0 14px;
+    align-self: stretch;
+    min-height: 120px;
+}
+
+/* The list handle is the only draggable surface; keep title editing selectable. */
+.board-details .group-header h2,
+.board-details .group-header input,
+.board-details .board-toolbar input {
+    user-select: text;
+}
+
+/* Trello-like list interaction: drag from the header, not a tiny icon. */
+.board-details .group-preview .group-header {
+    cursor: grab;
+    user-select: none;
+}
+.board-details .group-list > li.group-dragging .group-header {
+    cursor: grabbing;
+}
+.board-details .group-preview .group-header input,
+.board-details .group-preview .group-header button {
+    cursor: auto;
+    user-select: text;
+}
+
+/* Text editing is not a drag interaction. */
+.board-details .group-header:has(input) {
+    cursor: text;
+    -webkit-user-drag: none;
+    user-select: text;
+}
+.board-details .group-header input {
+    cursor: text;
+    user-select: text;
+    -webkit-user-select: text;
+    -webkit-user-drag: none;
+}

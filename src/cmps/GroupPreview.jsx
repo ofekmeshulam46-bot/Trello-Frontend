@@ -3,7 +3,7 @@ import { removeGroup, addTask, updateGroup } from "../store/actions/board.action
 import { useState, useRef, useEffect } from 'react'
 import PropTypes from 'prop-types'
 
-export function GroupPreview({ group, labels = [], boardId, onGroupDragStart }) {
+export function GroupPreview({ group, labels = [], boardId, dragHandleRef, dragState, indicator, onTitleEditingChange }) {
 
     const tasks = group.tasks
     const [isEditing, setIsEditing] = useState(false)
@@ -13,6 +13,7 @@ export function GroupPreview({ group, labels = [], boardId, onGroupDragStart }) 
     const addTaskRef = useRef(null)
     const isSavingTaskRef = useRef(false)
     const taskInputRef = useRef(null)
+    const cancelGroupTitleEditRef = useRef(false)
 
 
 
@@ -38,9 +39,14 @@ export function GroupPreview({ group, labels = [], boardId, onGroupDragStart }) 
 
 
     async function onSaveGroupTitle() {
+        if (cancelGroupTitleEditRef.current) {
+            cancelGroupTitleEditRef.current = false
+            return
+        }
         const title = editedTitle.trim()
 
         setIsEditing(false)
+        onTitleEditingChange?.(false)
 
         if (!title || title === group.title) return
 
@@ -108,28 +114,8 @@ export function GroupPreview({ group, labels = [], boardId, onGroupDragStart }) 
         }
     }
 
-    return <article
-        className="group-preview"
-        draggable="true"
-        onDragStart={ev => {
-            if (ev.target.closest(
-                '.task-list, .task-card, button, input, textarea, a, form'
-            )) {
-                ev.preventDefault()
-                return
-            }
-            ev.stopPropagation()
-            onGroupDragStart(ev, group.id)
-        }}
-    >
-        <header className="group-header">
-            <span
-                className="group-drag-handle"
-                title="Drag to move list"
-                aria-label="Drag to move list"
-            >
-                ⠿
-            </span>
+    return <article className="group-preview">
+        <header className="group-header" ref={dragHandleRef} title="Drag to move list">
             {isEditing ? (
                 <input
                     type="text"
@@ -143,7 +129,9 @@ export function GroupPreview({ group, labels = [], boardId, onGroupDragStart }) 
                         }
 
                         if (ev.key === 'Escape') {
+                            cancelGroupTitleEditRef.current = true
                             setIsEditing(false)
+                            onTitleEditingChange?.(false)
                         }
                     }}
                     aria-label="Group title"
@@ -151,8 +139,10 @@ export function GroupPreview({ group, labels = [], boardId, onGroupDragStart }) 
             ) : (
                 <h2
                     onClick={() => {
+                        cancelGroupTitleEditRef.current = false
                         setEditedTitle(group.title)
                         setIsEditing(true)
+                        onTitleEditingChange?.(true)
                     }}
                     title="Click to rename list"
                     style={{ cursor: 'pointer' }}
@@ -168,7 +158,9 @@ export function GroupPreview({ group, labels = [], boardId, onGroupDragStart }) 
             tasks={tasks}
             labels={labels}
             boardId={boardId}
-            groupId={group.id} />
+            groupId={group.id}
+            dragState={dragState}
+            indicator={indicator} />
 
 
         {isAddingTask ? (
@@ -248,5 +240,7 @@ GroupPreview.propTypes = {
     }).isRequired,
     labels: PropTypes.array,
     boardId: PropTypes.string.isRequired,
-    onGroupDragStart: PropTypes.func.isRequired,
+    dragHandleRef: PropTypes.object,
+    dragState: PropTypes.object,
+    indicator: PropTypes.object,
 }

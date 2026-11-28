@@ -1,8 +1,74 @@
 
 import { useState, useRef, useEffect } from 'react'
 import { GroupPreview } from './GroupPreview.jsx'
-import { addGroup, moveGroup } from '../store/actions/board.actions.js'
+import { addGroup, moveGroup, moveTask, transferTask } from '../store/actions/board.actions.js'
 import PropTypes from 'prop-types'
+import { draggable, dropTargetForElements, monitorForElements } from '@atlaskit/pragmatic-drag-and-drop/element/adapter'
+import { combine } from '@atlaskit/pragmatic-drag-and-drop/combine'
+import { attachClosestEdge } from '@atlaskit/pragmatic-drag-and-drop-hitbox/closest-edge/attach-closest-edge'
+import { autoScrollForElements } from '@atlaskit/pragmatic-drag-and-drop-auto-scroll/element'
+import { showTrelloDragPreview } from '../services/board/pragmatic-drag-preview.js'
+import { getBoardDropIntent } from '../services/board/pragmatic-board-target.js'
+
+function DraggableGroup({ group, labels, boardId, dragState, indicator }) {
+    const elementRef = useRef(null)
+    const handleRef = useRef(null)
+    const [isEditingTitle, setIsEditingTitle] = useState(false)
+
+    useEffect(() => {
+        const element = elementRef.current
+        const dragHandle = handleRef.current
+        if (!element || !dragHandle) return
+
+        const dropTarget = dropTargetForElements({
+            element,
+            canDrop: ({ source }) => source.data.type === 'trello-group',
+            getData: ({ input, element }) => attachClosestEdge(
+                { type: 'trello-group-target', groupId: group.id },
+                { input, element, allowedEdges: ['left', 'right'] }
+            ),
+        })
+
+        // Native draggable elements suppress mouse text selection in descendants.
+        // Fully unregister header dragging while its title input is open.
+        if (isEditingTitle) return dropTarget
+
+        return combine(
+            draggable({
+                element: dragHandle,
+                canDrag: ({ input }) => {
+                    const target = document.elementFromPoint(input.clientX, input.clientY)
+                    return !(target instanceof Element && target.closest('input, textarea, button, select, a, [contenteditable="true"]'))
+                },
+                getInitialData: () => ({ type: 'trello-group', groupId: group.id }),
+                onGenerateDragPreview: args => showTrelloDragPreview({
+                    ...args,
+                    source: { ...args.source, element },
+                }, 3),
+            }),
+            dropTarget
+        )
+    }, [group.id, isEditingTitle])
+
+    return (
+        <li
+            ref={elementRef}
+            data-group-id={group.id}
+            className={[
+                dragState?.type === 'trello-group' && dragState.groupId === group.id ? 'group-dragging' : '',
+                indicator?.groupId === group.id && indicator?.edge === 'left' && dragState?.type === 'trello-group' ? 'group-drop-before' : '',
+                indicator?.groupId === group.id && indicator?.edge === 'right' && dragState?.type === 'trello-group' ? 'group-drop-after' : '',
+            ].filter(Boolean).join(' ')}
+        >
+            <GroupPreview
+                group={group} labels={labels} boardId={boardId}
+                dragHandleRef={handleRef} dragState={dragState} indicator={indicator}
+                onTitleEditingChange={setIsEditingTitle}
+            />
+        </li>
+    )
+}
+
 
 
 export function GroupList({ groups, labels = [], boardId }) {
@@ -10,136 +76,104 @@ export function GroupList({ groups, labels = [], boardId }) {
     const [newGroupTitle, setNewGroupTitle] = useState('')
     const addGroupRef = useRef(null)
     const isSavingGroupRef = useRef(false)
-    const [draggingGroupId, setDraggingGroupId] = useState(null)
 
 
-    function onGroupDragStart(ev, groupId) {
-        setDraggingGroupId(groupId)
+    const listRef = useRef(null)
+    const scrollRef = useRef(null)
+    const groupsRef = useRef(groups)
+    groupsRef.current = groups
+    const [dragState, setDragState] = useState(null)
+    const [indicator, setIndicator] = useState(null)
 
-        ev.dataTransfer.effectAllowed = 'move'
-        ev.dataTransfer.setData('application/x-trello-group', groupId)
-        ev.dataTransfer.setData('text/plain', groupId)
-    }
+    // One board-wide monitor produces one indicator, avoiding the old issue
+    // where two different TaskList components showed blue lines at once.
+    useEffect(() => {
+        const element = listRef.current
+        const scrollElement = scrollRef.current
+        if (!element || !scrollElement) return
 
-    function getDraggedGroupId(ev) {
-        return ev.dataTransfer.getData('application/x-trello-group')
-            || ev.dataTransfer.getData('text/plain')
-    }
-
-    function isGroupDrag(ev) {
-        const types = Array.from(ev.dataTransfer.types)
-        return types.includes('application/x-trello-group')
-            || types.includes('text/plain')
-    }
-
-    function onGroupDragOver(ev) {
-        ev.preventDefault()
-        ev.dataTransfer.dropEffect = 'move'
-    }
-
-    async function onGroupDrop(ev, targetGroupId) {
-        if (!isGroupDrag(ev)) return
-
-        ev.preventDefault()
-        ev.stopPropagation()
-
-        const draggedGroupId = getDraggedGroupId(ev)
-
-        if (!draggedGroupId || draggedGroupId === targetGroupId) {
-            setDraggingGroupId(null)
-            return
+        function getIntent(args) {
+            return getBoardDropIntent({ ...args, groups: groupsRef.current })
         }
 
-        const rect = ev.currentTarget.getBoundingClientRect()
-        const middleX = rect.left + rect.width / 2
+        return combine(
+            autoScrollForElements({ element: scrollElement }),
+            dropTargetForElements({
+                element,
+                canDrop: ({ source }) => source.data.type === 'trello-group',
+                getData: () => ({ type: 'trello-group-container' }),
+            }),
+            monitorForElements({
+                canMonitor: ({ source }) => ['trello-group', 'trello-card'].includes(source.data.type),
+                onDragStart: ({ source }) => {
+                    setDragState(source.data)
+                    setIndicator(null)
+                },
+                onDrag: ({ source, location }) => {
+                    setIndicator(getIntent({ source, location }))
+                },
+                onDropTargetChange: ({ source, location }) => {
+                    setIndicator(getIntent({ source, location }))
+                },
+                onDrop: async ({ source, location }) => {
+                    const intent = getIntent({ source, location })
+                    setIndicator(null)
+                    setDragState(null)
+                    if (!intent) return
+                    try {
+                        if (source.data.type === 'trello-group') {
+                            if (!intent.groupId || intent.groupId === source.data.groupId) return
+                            await moveGroup(
+                                boardId, source.data.groupId, intent.groupId,
+                                intent.edge === 'right' ? 'after' : 'before'
+                            )
+                            return
+                        }
 
-        const position = ev.clientX < middleX
-            ? 'before'
-            : 'after'
+                        const { taskId, sourceGroupId } = source.data
+                        const group = groupsRef.current.find(g => g.id === intent.groupId)
+                        if (!group) return
+                        const tasks = group.tasks || []
 
-        try {
-            await moveGroup(
-                boardId,
-                draggedGroupId,
-                targetGroupId,
-                position
-            )
-        } catch (err) {
-            console.error('Failed to move group:', err)
-            alert('Could not move list')
-        } finally {
-            setDraggingGroupId(null)
-        }
-    }
+                        // Convert the visible edge to the action API's insertion point.
+                        let targetTaskId = intent.taskId
+                        let edge = intent.edge
+                        if (intent.type === 'trello-card-container') {
+                            if (!tasks.length) {
+                                targetTaskId = null
+                            } else if (intent.insertIndex === tasks.length) {
+                                targetTaskId = tasks[tasks.length - 1].id
+                                edge = 'bottom'
+                            } else {
+                                targetTaskId = tasks[intent.insertIndex].id
+                                edge = 'top'
+                            }
+                        }
 
-    async function onGroupDropInGap(ev) {
-        if (!isGroupDrag(ev)) return
-
-        ev.preventDefault()
-        ev.stopPropagation()
-
-        const draggedGroupId = getDraggedGroupId(ev)
-
-        if (!groups.some(group => group.id === draggedGroupId)) {
-            setDraggingGroupId(null)
-            return
-        }
-
-        // Get all actual list elements, excluding "Add another list"
-        const groupElements = [
-            ...ev.currentTarget.querySelectorAll(
-                ':scope > li:not(.add-group)'
-            )
-        ]
-
-        // Find the first list whose midpoint is to the right of the cursor
-        const targetIndex = groupElements.findIndex(element => {
-            const rect = element.getBoundingClientRect()
-            const middleX = rect.left + rect.width / 2
-
-            return ev.clientX < middleX
-        })
-
-        try {
-            if (targetIndex === -1) {
-                // Drop after the last list
-                const lastGroup = groups[groups.length - 1]
-
-                if (!lastGroup) return
-
-                await moveGroup(
-                    boardId,
-                    draggedGroupId,
-                    lastGroup.id,
-                    'after'
-                )
-            } else {
-                // Drop before the list at targetIndex
-                await moveGroup(
-                    boardId,
-                    draggedGroupId,
-                    groups[targetIndex].id,
-                    'before'
-                )
-            }
-
-            GroupList.propTypes = {
-                groups: PropTypes.arrayOf(PropTypes.shape({
-                    id: PropTypes.string.isRequired,
-                })).isRequired,
-                labels: PropTypes.array,
-                boardId: PropTypes.string.isRequired,
-            }
-
-
-        } catch (err) {
-            console.error('Failed to move group:', err)
-            alert('Could not move list')
-        } finally {
-            setDraggingGroupId(null)
-        }
-    }
-
+                        if (sourceGroupId === intent.groupId) {
+                            if (!targetTaskId || targetTaskId === taskId) return
+                            await moveTask(
+                                boardId, intent.groupId, taskId, targetTaskId,
+                                edge === 'bottom' ? 'after' : 'before'
+                            )
+                        } else {
+                            let insertBeforeId = targetTaskId
+                            if (edge === 'bottom' && targetTaskId) {
+                                const i = tasks.findIndex(t => t.id === targetTaskId)
+                                insertBeforeId = tasks[i + 1]?.id ?? null
+                            }
+                            await transferTask(
+                                boardId, sourceGroupId, intent.groupId, taskId, insertBeforeId
+                            )
+                        }
+                    } catch (err) {
+                        console.error('Could not persist Drag & Drop:', err)
+                        alert('Could not move the item')
+                    }
+                },
+            })
+        )
+    }, [boardId])
 
     useEffect(() => {
         if (!isAddingGroup) return
@@ -190,54 +224,18 @@ export function GroupList({ groups, labels = [], boardId }) {
     }
 
     return (
-        <section className="board-groups">
+        <section className="board-groups" ref={scrollRef}>
 
-            <ul
-                className="group-list"
-                onDragOver={ev => {
-                    if (!isGroupDrag(ev)) return
-
-                    const listItem = ev.target.closest('.group-list > li')
-
-                    // Existing lists handle their own drag-over events
-                    if (listItem && !listItem.classList.contains('add-group')) {
-                        return
-                    }
-
-                    ev.preventDefault()
-                    ev.dataTransfer.dropEffect = 'move'
-                }}
-                onDrop={ev => {
-                    const listItem = ev.target.closest('.group-list > li')
-
-                    if (listItem && !listItem.classList.contains('add-group')) {
-                        return
-                    }
-
-                    onGroupDropInGap(ev)
-                }}
-            >
-
+            <ul className="group-list" ref={listRef}>
                 {groups.map(group => (
-                    <li
+                    <DraggableGroup
                         key={group.id}
-                        data-group-id={group.id}
-                        className={
-                            draggingGroupId === group.id
-                                ? 'group-dragging'
-                                : ''
-                        }
-                        onDragOver={onGroupDragOver}
-                        onDrop={ev => onGroupDrop(ev, group.id)}
-                        onDragEnd={() => setDraggingGroupId(null)}
-                    >
-                        <GroupPreview
-                            group={group}
-                            labels={labels}
-                            boardId={boardId}
-                            onGroupDragStart={onGroupDragStart}
-                        />
-                    </li>
+                        group={group}
+                        labels={labels}
+                        boardId={boardId}
+                        dragState={dragState}
+                        indicator={indicator}
+                    />
                 ))}
 
                 <li className="add-group">
@@ -295,4 +293,10 @@ export function GroupList({ groups, labels = [], boardId }) {
             </ul>
         </section>
     )
+}
+
+GroupList.propTypes = {
+    groups: PropTypes.array.isRequired,
+    labels: PropTypes.array,
+    boardId: PropTypes.string.isRequired,
 }
