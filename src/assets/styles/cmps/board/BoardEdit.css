@@ -24,6 +24,7 @@
         &.positioned {
             position: fixed;
             inset: auto;
+            display: block;
             z-index: 10;
 
             & .board-edit-form {
