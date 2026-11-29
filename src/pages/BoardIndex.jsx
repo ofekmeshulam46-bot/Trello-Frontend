@@ -3,10 +3,8 @@ import { useSelector } from 'react-redux'
 
 import { BoardList } from '../cmps/BoardList.jsx'
 import { BoardEdit } from '../cmps/BoardEdit.jsx'
+import { BoardSidebar } from '../cmps/BoardSidebar.jsx'
 import {
-    BoardsIcon,
-    ChevronDownIcon,
-    HomeIcon,
     StarIcon,
 } from '../assets/icons/BoardIndex/board-icons.jsx'
 
@@ -109,27 +107,7 @@ export function BoardIndex() {
 
   return (
     <section className="board-index">
-      <aside className="board-sidebar">
-        <nav className="sidebar-nav" aria-label="Workspace navigation">
-          <button className="sidebar-nav-item active" type="button">
-            {BoardsIcon}
-            <span>Boards</span>
-          </button>
-          <button className="sidebar-nav-item" type="button">
-            {HomeIcon}
-            <span>Home</span>
-          </button>
-        </nav>
-
-        <div className="sidebar-workspaces">
-          <h4>Workspaces</h4>
-          <button className="sidebar-workspace" type="button">
-            <span className="sidebar-workspace-logo">T</span>
-            <span>Trello Workspace</span>
-            {ChevronDownIcon}
-          </button>
-        </div>
-      </aside>
+      <BoardSidebar />
 
       <main className="board-main">
         {starredBoards.length > 0 && (

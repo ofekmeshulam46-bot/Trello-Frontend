@@ -21,6 +21,7 @@
 
 @import "cmps/board/BoardIndex";  
 @import "cmps/board/BoardEdit";
+@import "cmps/board/BoardSidebar";
 
 @import "cmps/car/CarIndex";  
 @import "cmps/car/CarList";
