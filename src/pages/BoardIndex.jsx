@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useSelector } from 'react-redux'
+import { useLocation, useNavigate } from 'react-router-dom'
 
 import { BoardList } from '../cmps/BoardList.jsx'
 import { BoardEdit } from '../cmps/BoardEdit.jsx'
@@ -17,6 +18,8 @@ import {
 } from '../store/actions/board.actions.js'
 
 export function BoardIndex() {
+  const location = useLocation()
+  const navigate = useNavigate()
   const boards = useSelector((storeState) => storeState.boardModule.boards)
   const [createBoardToEdit, setCreateBoardToEdit] = useState(null)
   const [starredBoardToEdit, setStarredBoardToEdit] = useState(null)
@@ -29,19 +32,25 @@ export function BoardIndex() {
   }, [])
 
   useEffect(() => {
-    function handleHeaderCreate(ev) {
-      setStarredBoardToEdit(null)
-      setWorkspaceBoardToEdit(null)
-      setCreateModalPosition({
-        left: ev.detail.left,
-        top: ev.detail.top,
-      })
-      setCreateBoardToEdit(boardService.getEmptyBoard())
+    if (!location.state?.openCreateBoard) return
+
+    const createButton = document.querySelector('.app-header .board-create')
+    if (!createButton) {
+      console.error('Cannot open create board modal: Create button was not found')
+      navigate(location.pathname, { replace: true, state: null })
+      return
     }
 
-    document.addEventListener('trello-open-create-board', handleHeaderCreate)
-    return () => document.removeEventListener('trello-open-create-board', handleHeaderCreate)
-  }, [])
+    const rect = createButton.getBoundingClientRect()
+    setStarredBoardToEdit(null)
+    setWorkspaceBoardToEdit(null)
+    setCreateModalPosition({
+      left: rect.left,
+      top: rect.bottom,
+    })
+    setCreateBoardToEdit(boardService.getEmptyBoard())
+    navigate(location.pathname, { replace: true, state: null })
+  }, [location.pathname, location.state, navigate])
 
   async function onRemoveBoard(boardId, boardTitle) {
     try {
