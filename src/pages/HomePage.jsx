@@ -9,9 +9,9 @@ export function HomePage() {
                 <div className="home-content">
                     <h1>Welcome to our Trello workspace</h1>
                     <p className="home-introduction">
-                        We built this project as a Trello-inspired productivity app
-                        where people can organize work,hobbies,and personal projects into boards, lists, and tasks.
-                        It combines an intuitive workspace with React and Redux to create a fast,beautiful and efficient planning experience.
+                        This Trello-inspired workspace brings work, hobbies, and personal projects together.
+                        Organize ideas into boards, lists, and tasks, track next steps, and keep everything
+                        clear in one place.
                     </p>
 
                     <div className="home-feature-grid">
@@ -27,8 +27,8 @@ export function HomePage() {
                         </article>
                         <article className="home-feature">
                             <span className="home-feature-number">03</span>
-                            <h2>Build with React</h2>
-                            <p>Explore reusable components, Redux state management, and responsive CSS.</p>
+                            <h2>Beautiful design</h2>
+                            <p>A clean, thoughtful interface keeps your workspace inviting, easy to navigate, and focused on what matters.</p>
                         </article>
                     </div>
 
@@ -38,7 +38,7 @@ export function HomePage() {
 
                     <section className="home-about-section">
                         <div>
-                            <p className="home-about-eyebrow">Meet the project</p>
+                            <p className="home-about-eyebrow">Meet the team</p>
                             <h2>About Us</h2>
                             <p>
                                 Learn more about the team, our vision, and the ideas
