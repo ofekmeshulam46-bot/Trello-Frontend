@@ -6,7 +6,7 @@ export function AppFooter() {
 	return (
 		<footer className="app-footer full">
 			<p>Coffeerights &copy; ☕ </p>
-			<p>Count: {count}</p>
+			<p>.....</p>
             
             {import.meta.env.VITE_LOCAL ? 
                 <span className="local-services">Local Services</span> : 

@@ -7,160 +7,6 @@
   width: 100%;
   background: var(--board-surface);
 
-  & .board-sidebar {
-    height: 100%;
-
-    border-inline-end: 0;
-    background: var(--board-surface);
-    color: var(--board-text);
-  }
-
-  & .sidebar-brand {
-    display: grid;
-    grid-template-columns: 26px minmax(0, 1fr) 34px;
-    column-gap: 7px;
-    height: 48px;
-    align-items: center;
-
-    border-block-end: 1px solid var(--board-border);
-    padding-inline: 16px;
-  }
-
-  & .sidebar-switcher {
-    display: grid;
-    width: 34px;
-    height: 34px;
-    place-items: center;
-
-    border: 0;
-    background: transparent;
-    color: var(--board-text);
-    cursor: pointer;
-    justify-self: end;
-  }
-
-  & .sidebar-switcher-icon {
-    width: 18px;
-    height: 18px;
-    fill: currentColor;
-    stroke: none;
-  }
-
-  & .sidebar-app-icon {
-    display: grid;
-    width: 26px;
-    height: 26px;
-    place-items: center;
-
-    color: var(--board-surface);
-  }
-
-  & .sidebar-trello-icon {
-    width: 24px;
-    height: 24px;
-    fill: var(--board-blue);
-    stroke: var(--board-surface);
-    stroke-width: 1.5;
-  }
-
-  & .sidebar-brand-name {
-    color: var(--board-text);
-    font-size: 15px;
-    font-weight: 700;
-  }
-
-  & .sidebar-nav {
-    display: grid;
-    gap: 1px;
-
-    padding: 8px 16px;
-    border-block-end: 1px solid var(--board-border);
-  }
-
-  & .sidebar-nav-item {
-    display: flex;
-    width: 100%;
-    height: 36px;
-    box-sizing: border-box;
-    align-items: center;
-    gap: 12px;
-
-    border: 0;
-    border-radius: 3px;
-    background: transparent;
-    padding-inline: 12px;
-    color: var(--board-text);
-    font: inherit;
-    font-size: 15px;
-    text-align: start;
-    cursor: pointer;
-
-    &.active {
-      background: var(--board-active);
-      color: var(--board-blue);
-    }
-  }
-
-  & .boards-icon,
-  & .templates-icon,
-  & .home-icon {
-    width: 16px;
-    height: 16px;
-    fill: none;
-    stroke: currentColor;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-    stroke-width: 1.7;
-  }
-
-  & .sidebar-workspaces {
-    padding: 16px;
-
-    & h4 {
-      margin: 0 0 8px;
-      padding-inline: 12px;
-
-      color: var(--board-muted-text);
-      font-size: 13px;
-      font-weight: 500;
-    }
-  }
-
-  & .sidebar-workspace {
-    display: flex;
-    width: 100%;
-    height: 36px;
-    box-sizing: border-box;
-    align-items: center;
-    gap: 10px;
-
-    border: 0;
-    border-radius: 3px;
-    background: transparent;
-    padding-inline: 12px;
-    color: var(--board-text);
-    font: inherit;
-    font-size: 15px;
-    text-align: start;
-    cursor: pointer;
-
-    &:hover {
-      background: var(--board-hover);
-    }
-  }
-
-  & .chevron-down-icon {
-    width: 18px;
-    height: 18px;
-    margin-inline-start: auto;
-    fill: none;
-    stroke: currentColor;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-    stroke-width: 2;
-  }
-
-  & .sidebar-workspace-logo,
   & .workspace-logo {
     display: grid;
     place-items: center;
@@ -172,16 +18,25 @@
     font-weight: 700;
   }
 
-  & .sidebar-workspace-logo {
-    width: 24px;
-    height: 24px;
-    font-size: 17px;
-  }
-
   & .board-main {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    justify-items: center;
+    box-sizing: border-box;
+    min-width: 0;
     width: 100%;
     max-width: 1044px;
-    padding: 48px 32px 64px 100px;
+    justify-self: center;
+    padding: 48px 32px 64px;
+  }
+
+  & .board-section,
+  & .workspace-title,
+  & .workspace-header,
+  & .board-main > .board-list {
+    width: 100%;
+    max-width: 976px;
   }
 
   & .workspace-title,
@@ -192,7 +47,7 @@
 
   & .workspace-title {
     margin-block-end: 18px;
-    font-size: 15px;
+    font-size: 1.3rem;
     letter-spacing: 0.15px;
     text-transform: uppercase;
   }
@@ -200,8 +55,13 @@
   & .workspace-header {
     display: flex;
     align-items: center;
+    justify-content: center;
     gap: 12px;
     margin-block-end: 16px;
+  }
+
+  & .workspace-title {
+    text-align: center;
   }
 
   & .workspace-logo {
@@ -233,10 +93,11 @@
     margin: 0;
     padding: 0;
   }
+
   & .board-list,
-  .starred-boards-list {
-    --min-column-size: 215px;
-    grid-template-columns: repeat(4, 235px);
+  & .starred-boards-list {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 235px), 235px));
+    justify-content: center;
   }
 
   & .board-section {
@@ -247,12 +108,21 @@
     display: flex;
     height: 32px;
     align-items: center;
+    justify-content: center;
     gap: 8px;
 
     margin: 0 0 8px;
     color: var(--board-text);
     font-size: 15px;
     font-weight: 700;
+
+    span {
+      font-size: 1.3rem;
+    }
+    /* svg{
+      font-size: 6rem;
+
+    } */
   }
 
   & .board-section-icon {
@@ -467,6 +337,7 @@
   }
 
   & .board-actions {
+    /* display: flex; */
     grid-area: 1 / 1 / 2 / 2;
     align-self: start;
     justify-self: start;
@@ -476,10 +347,12 @@
     overflow: hidden;
     border-radius: 8px;
     background: var(--board-surface);
+    /* background-color: pink; */
   }
 
   & .board-edit,
   & .board-remove {
+    /* margin: 0; */
     height: 24px;
     border: 0;
     background: var(--board-surface);
@@ -490,17 +363,41 @@
   }
 
   & .board-edit {
-    padding: 0 8px;
+    /* padding: 0 6px; */
+    padding: 0px 12px 0px 5px;
+    margin-inline: 0;
   }
 
   & .board-remove {
     width: 24px;
     padding: 0;
+    margin-inline: 0;
   }
 
   & .board-card:hover .board-actions,
   & .board-actions:focus-within {
     display: flex;
+  }
+}
+
+@media (min-width: 1112.5px) {
+  .board-index {
+    & .board-list,
+    & .starred-boards-list {
+      justify-content: start;
+    }
+
+    & .board-section-title {
+      justify-content: flex-start;
+    }
+
+    & .workspace-title {
+      text-align: start;
+    }
+
+    & .workspace-header {
+      justify-content: flex-start;
+    }
   }
 }
 
@@ -515,6 +412,5 @@
     & .workspace-header {
       align-items: flex-start;
     }
-
   }
 }

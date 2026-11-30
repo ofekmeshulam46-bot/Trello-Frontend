@@ -21,6 +21,7 @@
 
 @import "cmps/board/BoardIndex";  
 @import "cmps/board/BoardEdit";
+@import "cmps/board/BoardSidebar";
 
 @import "cmps/car/CarIndex";  
 @import "cmps/car/CarList";
@@ -31,7 +32,6 @@
 @import "cmps/review/ReviewList";
 @import "cmps/review/ReviewPreview";
 
-@import "cmps/board/GroupList.css";
 @import "cmps/board/BoardDetails.css";
 
 @import "cmps/board/TaskDetails";

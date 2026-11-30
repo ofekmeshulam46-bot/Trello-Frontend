@@ -1,0 +1,116 @@
+.board-sidebar {
+    height: 100%;
+
+    border-inline-end: 0;
+    background: var(--board-surface);
+    color: var(--board-text);
+
+    & .sidebar-nav {
+        display: grid;
+        gap: 1px;
+
+        padding: 24px 16px 16px;
+        border-block-end: 1px solid var(--board-border);
+    }
+
+    & .sidebar-nav-item {
+        display: flex;
+        width: 100%;
+        height: 36px;
+        box-sizing: border-box;
+        align-items: center;
+        gap: 12px;
+
+        border: 0;
+        border-radius: 3px;
+        background: transparent;
+        padding-inline: 12px;
+        color: var(--board-text);
+        font: inherit;
+        font-size: 15px;
+        text-align: start;
+        text-decoration: none;
+        cursor: pointer;
+
+        &.active {
+            background: var(--board-active);
+            color: var(--board-blue);
+        }
+
+        &:hover {
+            background: var(--board-hover);
+        }
+    }
+
+    & .boards-icon,
+    & .home-icon {
+        width: 16px;
+        height: 16px;
+        fill: none;
+        stroke: currentColor;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        stroke-width: 1.7;
+    }
+
+    & .sidebar-workspaces {
+        padding: 24px 16px 16px;
+
+        & h4 {
+            margin: 0 0 8px;
+            padding-inline: 12px;
+
+            color: var(--board-muted-text);
+            font-size: 13px;
+            font-weight: 500;
+        }
+    }
+
+    & .sidebar-workspace {
+        display: flex;
+        width: 100%;
+        height: 36px;
+        box-sizing: border-box;
+        align-items: center;
+        gap: 10px;
+
+        border: 0;
+        border-radius: 3px;
+        background: transparent;
+        padding-inline: 12px;
+        color: var(--board-text);
+        font: inherit;
+        font-size: 15px;
+        text-align: start;
+        cursor: pointer;
+
+        &:hover {
+            background: var(--board-hover);
+        }
+    }
+
+    & .chevron-down-icon {
+        width: 18px;
+        height: 18px;
+        margin-inline-start: auto;
+        fill: none;
+        stroke: currentColor;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        stroke-width: 2;
+    }
+
+    & .sidebar-workspace-logo {
+        display: grid;
+        width: 24px;
+        height: 24px;
+        place-items: center;
+        flex: 0 0 auto;
+
+        border-radius: 3px;
+        background: var(--board-green);
+        color: var(--board-surface);
+        font-size: 17px;
+        font-weight: 700;
+    }
+}

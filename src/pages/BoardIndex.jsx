@@ -4,13 +4,9 @@ import { useLocation, useNavigate } from 'react-router-dom'
 
 import { BoardList } from '../cmps/BoardList.jsx'
 import { BoardEdit } from '../cmps/BoardEdit.jsx'
+import { BoardSidebar } from '../cmps/BoardSidebar.jsx'
 import {
-    AppSwitcherIcon,
-    BoardsIcon,
-    ChevronDownIcon,
-    HomeIcon,
     StarIcon,
-    TrelloIcon,
 } from '../assets/icons/BoardIndex/board-icons.jsx'
 
 import { showSuccessMsg, showErrorMsg } from '../services/event-bus.service.js'
@@ -59,7 +55,7 @@ export function BoardIndex() {
   async function onRemoveBoard(boardId, boardTitle) {
     try {
       await removeBoard(boardId)
-      showSuccessMsg(`removed "${boardTitle}"`)
+      showSuccessMsg(`Board "${boardTitle}" has been removed `)
     } catch (err) {
       console.log("Cannot remove board", err)
       showErrorMsg("Cannot remove board")
@@ -89,8 +85,8 @@ export function BoardIndex() {
     try {
       const savedBoard = await saveBoard(board)
       showSuccessMsg(board._id
-        ? `Board name updated to "${savedBoard.title}"`
-        : `Board "${savedBoard.title}" was added`)
+        ? `Board "${savedBoard.title}" has been updated`
+        : `Board "${savedBoard.title}" has been added`)
       setStarredBoardToEdit(null)
       setWorkspaceBoardToEdit(null)
       setCreateBoardToEdit(null)
@@ -120,37 +116,7 @@ export function BoardIndex() {
 
   return (
     <section className="board-index">
-      <aside className="board-sidebar">
-        <div className="sidebar-brand">
-          <span className="sidebar-app-icon" aria-hidden="true">
-            {TrelloIcon}
-          </span>
-          <span className="sidebar-brand-name">Trello</span>
-          <button className="sidebar-switcher" type="button" aria-label="Open app switcher">
-            {AppSwitcherIcon}
-          </button>
-        </div>
-
-        <nav className="sidebar-nav" aria-label="Workspace navigation">
-          <button className="sidebar-nav-item active" type="button">
-            {BoardsIcon}
-            <span>Boards</span>
-          </button>
-          <button className="sidebar-nav-item" type="button">
-            {HomeIcon}
-            <span>Home</span>
-          </button>
-        </nav>
-
-        <div className="sidebar-workspaces">
-          <h4>Workspaces</h4>
-          <button className="sidebar-workspace" type="button">
-            <span className="sidebar-workspace-logo">T</span>
-            <span>Trello Workspace</span>
-            {ChevronDownIcon}
-          </button>
-        </div>
-      </aside>
+      <BoardSidebar />
 
       <main className="board-main">
         {starredBoards.length > 0 && (
