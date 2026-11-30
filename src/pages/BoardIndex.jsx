@@ -55,7 +55,7 @@ export function BoardIndex() {
   async function onRemoveBoard(boardId, boardTitle) {
     try {
       await removeBoard(boardId)
-      showSuccessMsg(`removed "${boardTitle}"`)
+      showSuccessMsg(`Board "${boardTitle}" removed successfully`)
     } catch (err) {
       console.log("Cannot remove board", err)
       showErrorMsg("Cannot remove board")
@@ -85,7 +85,7 @@ export function BoardIndex() {
     try {
       const savedBoard = await saveBoard(board)
       showSuccessMsg(board._id
-        ? `Board "${savedBoard.title}" updated `
+        ? `Board name updated to "${savedBoard.title}"`
         : `Board "${savedBoard.title}" was added`)
       setStarredBoardToEdit(null)
       setWorkspaceBoardToEdit(null)
