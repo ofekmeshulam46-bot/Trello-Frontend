@@ -85,7 +85,7 @@ export function BoardIndex() {
     try {
       const savedBoard = await saveBoard(board)
       showSuccessMsg(board._id
-        ? `Board name updated to "${savedBoard.title}"`
+        ? `Board "${savedBoard.title}" updated `
         : `Board "${savedBoard.title}" was added`)
       setStarredBoardToEdit(null)
       setWorkspaceBoardToEdit(null)

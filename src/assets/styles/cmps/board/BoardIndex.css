@@ -47,7 +47,7 @@
 
   & .workspace-title {
     margin-block-end: 18px;
-    font-size: 15px;
+    font-size: 1.3rem;
     letter-spacing: 0.15px;
     text-transform: uppercase;
   }
@@ -115,6 +115,14 @@
     color: var(--board-text);
     font-size: 15px;
     font-weight: 700;
+
+    span {
+      font-size: 1.3rem;
+    }
+    /* svg{
+      font-size: 6rem;
+
+    } */
   }
 
   & .board-section-icon {
@@ -329,6 +337,7 @@
   }
 
   & .board-actions {
+    /* display: flex; */
     grid-area: 1 / 1 / 2 / 2;
     align-self: start;
     justify-self: start;
@@ -338,10 +347,12 @@
     overflow: hidden;
     border-radius: 8px;
     background: var(--board-surface);
+    /* background-color: pink; */
   }
 
   & .board-edit,
   & .board-remove {
+    /* margin: 0; */
     height: 24px;
     border: 0;
     background: var(--board-surface);
@@ -352,12 +363,15 @@
   }
 
   & .board-edit {
-    padding: 0 8px;
+    /* padding: 0 6px; */
+    padding: 0px 12px 0px 5px;
+    margin-inline: 0;
   }
 
   & .board-remove {
     width: 24px;
     padding: 0;
+    margin-inline: 0;
   }
 
   & .board-card:hover .board-actions,
@@ -398,6 +412,5 @@
     & .workspace-header {
       align-items: flex-start;
     }
-
   }
 }
