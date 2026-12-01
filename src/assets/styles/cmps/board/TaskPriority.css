@@ -1,0 +1,36 @@
+.modal-priority-label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0 0 2px 24px;
+    color: #44546f;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.modal-priority-label svg {
+    width: 14px;
+    height: 14px;
+}
+
+.modal-priority-select {
+    width: 130px;
+    min-width: 130px;
+    height: 28px;
+    border: 1px solid #8590a2;
+    border-radius: 4px;
+    background: #fff;
+    padding: 4px 8px;
+    color: #44546f;
+    font: inherit;
+    font-size: 12px;
+    margin-left: 24px;
+}
+
+.custom-fields-section {
+    gap: 0;
+}
+
+.custom-fields-section .section-header {
+    margin-bottom: 12px;
+}

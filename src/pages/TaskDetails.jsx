@@ -11,15 +11,11 @@ import { TaskHeader } from "../cmps/task/TaskHeader.jsx"
 import { TaskAddMenu } from "../cmps/task/TaskAddMenu.jsx"
 import { TaskChecklists } from "../cmps/task/TaskChecklists.jsx"
 import { TaskActivity } from "../cmps/task/TaskActivity.jsx"
-import {
-    AttachmentIcon,
-    CircleIcon,
-    CustomFieldsIcon,
-    PriorityIcon,
-} from "../assets/icons/task-icons.jsx"
+import { TaskTitle } from "../cmps/task/TaskTitle.jsx"
+import { TaskPriority } from "../cmps/task/TaskPriority.jsx"
+import { AttachmentIcon } from "../assets/icons/task-icons.jsx"
 
 export function TaskDetails() {
-    const [title, setTitle] = useState('')
     const [saveError, setSaveError] = useState('')
 
     const navigate = useNavigate()
@@ -37,10 +33,6 @@ export function TaskDetails() {
 
     const comments = task?.comments || []
     const checklists = task?.checklists || []
-
-    useEffect(() => {
-        setTitle(task?.title || '')
-    }, [task?.title])
 
     useEffect(() => {
         function onKeyDown(ev) {
@@ -156,22 +148,10 @@ export function TaskDetails() {
                 <div className="modal-body">
                     <main className="modal-main-column">
                         <div className="modal-main-header">
-                            <div className="modal-title-row">
-                                <span className="modal-title-complete" aria-hidden="true">{CircleIcon}</span>
-                                <input
-                                    className="modal-task-title"
-                                    aria-label="Task title"
-                                    type="text"
-                                    value={title}
-                                    onChange={ev => setTitle(ev.target.value)}
-                                    onBlur={() => {
-                                        if (title !== task.title) onSaveField('title', title)
-                                    }}
-                                    onKeyDown={ev => {
-                                        if (ev.key === 'Enter') ev.currentTarget.blur()
-                                    }}
-                                />
-                            </div>
+                            <TaskTitle
+                                savedTitle={task.title || ''}
+                                onSaveTitle={title => onSaveField('title', title)}
+                            />
                         </div>
 
                         <TaskChecklists
@@ -234,27 +214,10 @@ export function TaskDetails() {
                                         onSaveDescription={description => onSaveField('description', description)}
                                     />
 
-                                    <section className="modal-section custom-fields-section">
-                                        <div className="section-header">
-                                            <h2><span aria-hidden="true">{CustomFieldsIcon}</span>Custom Fields</h2>
-                                        </div>
-                                        <label className="modal-priority-label" htmlFor="task-priority">
-                                            <span aria-hidden="true">{PriorityIcon}</span>
-                                            Priority
-                                        </label>
-                                        <select
-                                            className="modal-priority-select"
-                                            id="task-priority"
-                                            value={task.priority || ''}
-                                            onChange={ev => onSaveField('priority', ev.target.value)}
-                                        >
-                                            <option value="">Select...</option>
-                                            <option value="low">Low</option>
-                                            <option value="medium">Medium</option>
-                                            <option value="high">High</option>
-                                            <option value="critical">Critical</option>
-                                        </select>
-                                    </section>
+                                    <TaskPriority
+                                        priority={task.priority || ''}
+                                        onChange={priority => onSaveField('priority', priority)}
+                                    />
 
                                     {sections}
                                 </div>

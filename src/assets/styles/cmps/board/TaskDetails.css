@@ -160,44 +160,6 @@
     padding: 0 40px 24px 18px;
 }
 
-.modal-title-row {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-}
-
-.modal-title-complete {
-    display: grid;
-    width: 16px;
-    height: 16px;
-    flex: 0 0 16px;
-    place-items: center;
-    color: #44546f;
-}
-
-.modal-title-complete svg {
-    width: 16px;
-    height: 16px;
-}
-
-.modal-task-title {
-    width: 100%;
-    min-width: 0;
-    border: 0;
-    border-radius: 4px;
-    background: transparent;
-    padding: 4px 6px;
-    color: #172b4d;
-    font: inherit;
-    font-size: 22px;
-    font-weight: 600;
-    padding-left: 0;
-}
-
-.modal-task-title:focus {
-    outline: 2px solid #388bff;
-}
-
 .modal-action-pills {
     display: flex;
     min-height: 26px;
@@ -411,43 +373,6 @@
 
 .attachments-section .section-content {
     min-height: 72px;
-}
-
-.modal-priority-label {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    margin: 0 0 2px 24px;
-    color: #44546f;
-    font-size: 12px;
-    font-weight: 600;
-}
-
-.modal-priority-label svg {
-    width: 14px;
-    height: 14px;
-}
-
-.modal-priority-select {
-    width: 130px;
-    min-width: 130px;
-    height: 28px;
-    border: 1px solid #8590a2;
-    border-radius: 4px;
-    background: #fff;
-    padding: 4px 8px;
-    color: #44546f;
-    font: inherit;
-    font-size: 12px;
-    margin-left: 24px;
-}
-
-.custom-fields-section {
-    gap: 0;
-}
-
-.custom-fields-section .section-header {
-    margin-bottom: 12px;
 }
 
 .custom-fields-edit-button:disabled {
