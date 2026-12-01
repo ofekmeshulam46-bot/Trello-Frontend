@@ -15,6 +15,7 @@ import {
     ChecklistIcon,
     ChevronDownIcon,
     ChevronRightIcon,
+    CloseIcon,
     CommentIcon,
     CustomFieldsIcon,
     PriorityIcon,
@@ -25,9 +26,13 @@ export function TaskDetails() {
     const [comment, setComment] = useState('')
     const [saveError, setSaveError] = useState('')
     const [showCheckedItems, setShowCheckedItems] = useState(false)
-    const [isChecklistExpanded, setIsChecklistExpanded] = useState(true)
     const [activeChecklistId, setActiveChecklistId] = useState('')
     const [newChecklistItemTitle, setNewChecklistItemTitle] = useState('')
+    const [isAddChecklistOpen, setIsAddChecklistOpen] = useState(false)
+    const [newChecklistTitle, setNewChecklistTitle] = useState('Checklist')
+    const [copyChecklistId, setCopyChecklistId] = useState('')
+    const [checklistCreateError, setChecklistCreateError] = useState('')
+    const [collapsedChecklistIds, setCollapsedChecklistIds] = useState([])
 
     const navigate = useNavigate()
     const { boardId, taskId } = useParams()
@@ -43,8 +48,6 @@ export function TaskDetails() {
 
     const comments = task?.comments || []
     const checklists = task?.checklists || []
-    const checklistItems = checklists.flatMap(checklist => checklist.todos || [])
-    const checkedChecklistItems = checklistItems.filter(item => item.isDone).length
 
     useEffect(() => {
         setTitle(task?.title || '')
@@ -52,12 +55,17 @@ export function TaskDetails() {
 
     useEffect(() => {
         function onKeyDown(ev) {
-            if (ev.key === 'Escape') navigate(`/board/${boardId}`)
+            if (ev.key !== 'Escape') return
+            if (isAddChecklistOpen) {
+                setIsAddChecklistOpen(false)
+                return
+            }
+            navigate(`/board/${boardId}`)
         }
 
         window.addEventListener('keydown', onKeyDown)
         return () => window.removeEventListener('keydown', onKeyDown)
-    }, [boardId, navigate])
+    }, [boardId, isAddChecklistOpen, navigate])
 
     function onClose() {
         navigate(`/board/${boardId}`)
@@ -89,20 +97,69 @@ export function TaskDetails() {
         await onSaveField('checklists', updatedChecklists)
     }
 
-    async function onOpenChecklist() {
-        if (!checklists.length) {
-            const wasSaved = await onSaveField('checklists', [
-                { id: makeId(), title: 'Checklist', todos: [] }
-            ])
-            if (!wasSaved) return
-
-            requestAnimationFrame(() => {
-                document.getElementById('task-checklist')?.scrollIntoView({ behavior: 'smooth' })
-            })
+    function onOpenChecklist() {
+        if (isAddChecklistOpen) {
+            setIsAddChecklistOpen(false)
             return
         }
 
-        document.getElementById('task-checklist')?.scrollIntoView({ behavior: 'smooth' })
+        setNewChecklistTitle('Checklist')
+        setCopyChecklistId('')
+        setChecklistCreateError('')
+        setActiveChecklistId('')
+        setIsAddChecklistOpen(true)
+    }
+
+    async function onCreateChecklist(ev) {
+        ev.preventDefault()
+        const checklistTitle = newChecklistTitle.trim()
+        if (!checklistTitle) return
+
+        const sourceChecklist = checklists.find(checklist => checklist.id === copyChecklistId)
+        const checklistId = makeId()
+        const newChecklist = {
+            id: checklistId,
+            title: checklistTitle,
+            todos: (sourceChecklist?.todos || []).map(todo => ({
+                id: makeId(),
+                title: todo.title,
+                isDone: false,
+            })),
+        }
+        const wasSaved = await onSaveField('checklists', [...checklists, newChecklist])
+        if (!wasSaved) {
+            setChecklistCreateError('Unable to create checklist. Please try again.')
+            return
+        }
+
+        setChecklistCreateError('')
+        setIsAddChecklistOpen(false)
+        setCollapsedChecklistIds(ids => ids.filter(id => id !== checklistId))
+        setActiveChecklistId(checklistId)
+        setNewChecklistItemTitle('')
+        requestAnimationFrame(() => {
+            document.getElementById(`task-checklist-${checklistId}`)?.scrollIntoView({ behavior: 'smooth' })
+        })
+    }
+
+    async function onDeleteChecklist(checklistId) {
+        const wasSaved = await onSaveField(
+            'checklists',
+            checklists.filter(checklist => checklist.id !== checklistId)
+        )
+        if (!wasSaved) return
+
+        setCollapsedChecklistIds(ids => ids.filter(id => id !== checklistId))
+        if (activeChecklistId === checklistId) {
+            setActiveChecklistId('')
+            setNewChecklistItemTitle('')
+        }
+    }
+
+    function onToggleChecklistExpanded(checklistId) {
+        setCollapsedChecklistIds(ids => ids.includes(checklistId)
+            ? ids.filter(id => id !== checklistId)
+            : [...ids, checklistId])
     }
 
     async function onAddChecklistItem(ev, checklist) {
@@ -247,14 +304,70 @@ export function TaskDetails() {
                                     dueDate={task.dueDate || ''}
                                     onChange={dueDate => onSaveField('dueDate', dueDate)}
                                 />
-                                <button
-                                    className="task-toolbar-button modal-action-button"
-                                    type="button"
-                                    onClick={onOpenChecklist}
-                                >
-                                    <span aria-hidden="true">{ChecklistIcon}</span>
-                                    Checklist
-                                </button>
+                                <div className="task-checklist-action-wrap">
+                                    <button
+                                        className="task-toolbar-button modal-action-button"
+                                        type="button"
+                                        aria-haspopup="dialog"
+                                        aria-expanded={isAddChecklistOpen}
+                                        onClick={onOpenChecklist}
+                                    >
+                                        <span aria-hidden="true">{ChecklistIcon}</span>
+                                        Checklist
+                                    </button>
+                                    {isAddChecklistOpen && (
+                                        <form
+                                            className="task-checklist-create-popover"
+                                            role="dialog"
+                                            aria-label="Add checklist"
+                                            onSubmit={onCreateChecklist}
+                                        >
+                                            <header className="task-checklist-create-header">
+                                                <h3>Add checklist</h3>
+                                                <button
+                                                    type="button"
+                                                    aria-label="Close"
+                                                    onClick={() => setIsAddChecklistOpen(false)}
+                                                >
+                                                    {CloseIcon}
+                                                </button>
+                                            </header>
+                                            <label htmlFor="task-new-checklist-title">Title</label>
+                                            <input
+                                                id="task-new-checklist-title"
+                                                autoFocus
+                                                value={newChecklistTitle}
+                                                onFocus={ev => ev.currentTarget.select()}
+                                                onChange={ev => {
+                                                    setNewChecklistTitle(ev.target.value)
+                                                    setChecklistCreateError('')
+                                                }}
+                                                required
+                                            />
+                                            <label htmlFor="task-copy-checklist">Copy items from...</label>
+                                            <select
+                                                id="task-copy-checklist"
+                                                value={copyChecklistId}
+                                                onChange={ev => setCopyChecklistId(ev.target.value)}
+                                            >
+                                                <option value="">(none)</option>
+                                                {checklists.map(checklist => (
+                                                    <option key={checklist.id} value={checklist.id}>
+                                                        {checklist.title || 'Checklist'}
+                                                    </option>
+                                                ))}
+                                            </select>
+                                            {checklistCreateError && (
+                                                <p className="task-checklist-create-error" role="alert">
+                                                    {checklistCreateError}
+                                                </p>
+                                            )}
+                                            <button className="task-checklist-create-submit" type="submit">
+                                                Add
+                                            </button>
+                                        </form>
+                                    )}
+                                </div>
                                 <button
                                     className="task-toolbar-button"
                                     type="button"
@@ -308,123 +421,132 @@ export function TaskDetails() {
                                 </select>
                             </section>
 
-                            {checklists.length > 0 && (
-                                <section className="modal-section task-checklist-section" id="task-checklist">
-                                    <div className="section-header">
-                                        <h2>
-                                            <button
-                                                className="task-checklist-heading-toggle"
-                                                type="button"
-                                                aria-label={isChecklistExpanded ? 'Collapse checklist' : 'Expand checklist'}
-                                                aria-expanded={isChecklistExpanded}
-                                                onClick={() => setIsChecklistExpanded(expanded => !expanded)}
-                                            >
-                                                {isChecklistExpanded ? (
-                                                    <>
-                                                        <span className="task-checklist-toggle-default">{ChecklistIcon}</span>
-                                                        <span className="task-checklist-toggle-hover">{ChevronDownIcon}</span>
-                                                    </>
-                                                ) : ChevronRightIcon}
-                                            </button>
-                                            Checklist
-                                        </h2>
-                                        {isChecklistExpanded && (
-                                            <button
-                                                className="task-checklist-toggle"
-                                                type="button"
-                                                onClick={() => setShowCheckedItems(showing => !showing)}
-                                            >
-                                                {showCheckedItems ? 'Hide' : 'Show'} checked items ({checkedChecklistItems})
-                                            </button>
-                                        )}
-                                    </div>
-                                    <div className="task-checklist-content" hidden={!isChecklistExpanded}>
-                                        {checklists.map(checklist => {
-                                            const todos = checklist.todos || []
-                                            const checkedCount = todos.filter(todo => todo.isDone).length
-                                            const progress = todos.length
-                                                ? Math.round((checkedCount / todos.length) * 100)
-                                                : 0
+                            {checklists.map(checklist => {
+                                const todos = checklist.todos || []
+                                const isExpanded = !collapsedChecklistIds.includes(checklist.id)
+                                const checkedCount = todos.filter(todo => todo.isDone).length
+                                const progress = todos.length
+                                    ? Math.round((checkedCount / todos.length) * 100)
+                                    : 0
 
-                                            return (
-                                                <div className="task-checklist" key={checklist.id}>
-                                                    {checklists.length > 1 && checklist.title && (
-                                                        <h3>{checklist.title}</h3>
-                                                    )}
-                                                    <div className="task-checklist-progress-row">
-                                                        <span>{progress}%</span>
-                                                        <div
-                                                            className="task-checklist-progress-track"
-                                                            role="progressbar"
-                                                            aria-label={`${checklist.title || 'Checklist'} progress`}
-                                                            aria-valuemin="0"
-                                                            aria-valuemax="100"
-                                                            aria-valuenow={progress}
-                                                        >
-                                                            <div
-                                                                className="task-checklist-progress-fill"
-                                                                style={{ width: `${progress}%` }}
-                                                            />
-                                                        </div>
-                                                    </div>
-                                                    {todos
-                                                        .filter(todo => showCheckedItems || !todo.isDone)
-                                                        .map(todo => (
-                                                            <label className="task-checklist-item" key={todo.id}>
-                                                                <input
-                                                                    type="checkbox"
-                                                                    checked={Boolean(todo.isDone)}
-                                                                    onChange={ev => onToggleChecklistItem(
-                                                                        checklist.id,
-                                                                        todo.id,
-                                                                        ev.target.checked
-                                                                    )}
-                                                                />
-                                                                <span>{todo.title}</span>
-                                                            </label>
-                                                        ))}
-
-                                                    {activeChecklistId === checklist.id ? (
-                                                        <form
-                                                            className="task-add-todo-form"
-                                                            onSubmit={ev => onAddChecklistItem(ev, checklist)}
-                                                        >
-                                                            <input
-                                                                type="text"
-                                                                aria-label="New checklist item"
-                                                                placeholder="Add an item"
-                                                                value={newChecklistItemTitle}
-                                                                onChange={ev => setNewChecklistItemTitle(ev.target.value)}
-                                                                autoFocus
-                                                            />
-                                                            <button type="submit" disabled={!newChecklistItemTitle.trim()}>
-                                                                Add
-                                                            </button>
-                                                            <button
-                                                                type="button"
-                                                                onClick={() => {
-                                                                    setActiveChecklistId('')
-                                                                    setNewChecklistItemTitle('')
-                                                                }}
-                                                            >
-                                                                Cancel
-                                                            </button>
-                                                        </form>
-                                                    ) : (
-                                                        <button
-                                                            className="task-checklist-add-button"
-                                                            type="button"
-                                                            onClick={() => setActiveChecklistId(checklist.id)}
-                                                        >
-                                                            Add an item
-                                                        </button>
-                                                    )}
+                                return (
+                                    <section
+                                        className="modal-section task-checklist-section"
+                                        id={`task-checklist-${checklist.id}`}
+                                        key={checklist.id}
+                                    >
+                                        <div className="section-header">
+                                            <h2>
+                                                <button
+                                                    className="task-checklist-heading-toggle"
+                                                    type="button"
+                                                    aria-label={`${isExpanded ? 'Collapse' : 'Expand'} ${checklist.title || 'Checklist'}`}
+                                                    aria-expanded={isExpanded}
+                                                    onClick={() => onToggleChecklistExpanded(checklist.id)}
+                                                >
+                                                    {isExpanded ? (
+                                                        <>
+                                                            <span className="task-checklist-toggle-default">{ChecklistIcon}</span>
+                                                            <span className="task-checklist-toggle-hover">{ChevronDownIcon}</span>
+                                                        </>
+                                                    ) : ChevronRightIcon}
+                                                </button>
+                                                {checklist.title || 'Checklist'}
+                                            </h2>
+                                            {isExpanded && (
+                                                <div className="task-checklist-actions">
+                                                    <button
+                                                        className="task-checklist-toggle"
+                                                        type="button"
+                                                        onClick={() => setShowCheckedItems(showing => !showing)}
+                                                    >
+                                                        {showCheckedItems ? 'Hide' : 'Show'} checked items ({checkedCount})
+                                                    </button>
+                                                    <button
+                                                        className="task-checklist-delete"
+                                                        type="button"
+                                                        onClick={() => onDeleteChecklist(checklist.id)}
+                                                    >
+                                                        Delete
+                                                    </button>
                                                 </div>
-                                            )
-                                        })}
-                                    </div>
-                                </section>
-                            )}
+                                            )}
+                                        </div>
+                                        <div className="task-checklist-content" hidden={!isExpanded}>
+                                            <div className="task-checklist">
+                                                <div className="task-checklist-progress-row">
+                                                    <span>{progress}%</span>
+                                                    <div
+                                                        className="task-checklist-progress-track"
+                                                        role="progressbar"
+                                                        aria-label={`${checklist.title || 'Checklist'} progress`}
+                                                        aria-valuemin="0"
+                                                        aria-valuemax="100"
+                                                        aria-valuenow={progress}
+                                                    >
+                                                        <div
+                                                            className="task-checklist-progress-fill"
+                                                            style={{ width: `${progress}%` }}
+                                                        />
+                                                    </div>
+                                                </div>
+                                                {todos
+                                                    .filter(todo => showCheckedItems || !todo.isDone)
+                                                    .map(todo => (
+                                                        <label className="task-checklist-item" key={todo.id}>
+                                                            <input
+                                                                type="checkbox"
+                                                                checked={Boolean(todo.isDone)}
+                                                                onChange={ev => onToggleChecklistItem(
+                                                                    checklist.id,
+                                                                    todo.id,
+                                                                    ev.target.checked
+                                                                )}
+                                                            />
+                                                            <span>{todo.title}</span>
+                                                        </label>
+                                                    ))}
+
+                                                {activeChecklistId === checklist.id ? (
+                                                    <form
+                                                        className="task-add-todo-form"
+                                                        onSubmit={ev => onAddChecklistItem(ev, checklist)}
+                                                    >
+                                                        <input
+                                                            type="text"
+                                                            aria-label="New checklist item"
+                                                            placeholder="Add an item"
+                                                            value={newChecklistItemTitle}
+                                                            onChange={ev => setNewChecklistItemTitle(ev.target.value)}
+                                                            autoFocus
+                                                        />
+                                                        <button type="submit" disabled={!newChecklistItemTitle.trim()}>
+                                                            Add
+                                                        </button>
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => {
+                                                                setActiveChecklistId('')
+                                                                setNewChecklistItemTitle('')
+                                                            }}
+                                                        >
+                                                            Cancel
+                                                        </button>
+                                                    </form>
+                                                ) : (
+                                                    <button
+                                                        className="task-checklist-add-button"
+                                                        type="button"
+                                                        onClick={() => setActiveChecklistId(checklist.id)}
+                                                    >
+                                                        Add an item
+                                                    </button>
+                                                )}
+                                            </div>
+                                        </div>
+                                    </section>
+                                )
+                            })}
 
                         </div>
                     </main>
