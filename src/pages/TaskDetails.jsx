@@ -43,6 +43,7 @@ export function TaskDetails() {
         group.tasks.some(task => task.id === taskId)
     )
     const task = group?.tasks.find(task => task.id === taskId)
+    const hasTaskDates = Boolean(task?.dueDate || task?.startDate)
 
     const activities = (board?.activities || []).filter(activity => activity.task?.id === taskId)
 
@@ -71,17 +72,21 @@ export function TaskDetails() {
         navigate(`/board/${boardId}`)
     }
 
-    async function onSaveField(field, value) {
+    async function onSaveFields(fields) {
         if (!task || !group) return false
         setSaveError('')
         try {
-            await saveTask(boardId, group.id, task.id, { [field]: value })
+            await saveTask(boardId, group.id, task.id, fields)
             return true
         } catch (err) {
             console.error('Unable to save task details', err)
             setSaveError('Unable to save your changes. Please try again.')
             return false
         }
+    }
+
+    async function onSaveField(field, value) {
+        return onSaveFields({ [field]: value })
     }
 
     async function onToggleChecklistItem(checklistId, todoId, isDone) {
@@ -299,11 +304,17 @@ export function TaskDetails() {
                         <div className="modal-main-content">
                             <div className="modal-action-pills" role="group" aria-label="Task actions">
                                 <TaskAddMenu />
-                                <TaskDates
-                                    compact
-                                    dueDate={task.dueDate || ''}
-                                    onChange={dueDate => onSaveField('dueDate', dueDate)}
-                                />
+                                {!hasTaskDates && (
+                                    <TaskDates
+                                        compact
+                                        dueDate={task.dueDate || ''}
+                                        startDate={task.startDate || ''}
+                                        dueTime={task.dueTime || ''}
+                                        recurring={task.recurring || 'never'}
+                                        reminder={task.reminder || '1d'}
+                                        onChange={onSaveFields}
+                                    />
+                                )}
                                 <div className="task-checklist-action-wrap">
                                     <button
                                         className="task-toolbar-button modal-action-button"
@@ -391,6 +402,16 @@ export function TaskDetails() {
                                     onChange={labelIds => onSaveField('labelIds', labelIds)}
                                     onCreateLabel={onCreateLabel}
                                 />
+                                {hasTaskDates && (
+                                    <TaskDates
+                                        dueDate={task.dueDate || ''}
+                                        startDate={task.startDate || ''}
+                                        dueTime={task.dueTime || ''}
+                                        recurring={task.recurring || 'never'}
+                                        reminder={task.reminder || '1d'}
+                                        onChange={onSaveFields}
+                                    />
+                                )}
                             </div>
 
                             <TaskDescription

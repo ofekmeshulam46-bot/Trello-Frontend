@@ -379,6 +379,21 @@
     min-height: 26px;
 }
 
+.modal-task-fields .task-dates-field {
+    flex: 0 0 100%;
+}
+
+.modal-task-fields .task-due-date-button {
+    min-height: 28px;
+    gap: 6px;
+    border-color: #dcdfe4;
+    border-radius: 4px;
+    padding: 4px 8px;
+    color: #172b4d;
+    font: inherit;
+    font-size: 12px;
+}
+
 .modal-action-pills .task-dates-field {
     min-width: 0;
     flex: 0 0 auto;
