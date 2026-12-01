@@ -189,38 +189,6 @@
     white-space: nowrap;
 }
 
-.task-label-edit-mark {
-    display: grid;
-    width: 24px;
-    height: 30px;
-    place-items: center;
-    color: #626f86;
-    font-size: 19px;
-}
-
-.task-label-swatch {
-    width: 22px;
-    height: 22px;
-    flex: 0 0 auto;
-    border-radius: 4px;
-}
-
-.task-labels-section h2 {
-    margin: 0 0 8px 34px;
-    color: #626f86;
-    font-size: 12px;
-}
-
-.task-labels-list {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 6px;
-    margin-left: 34px;
-}
-
-
-
 .task-labels-field {
     min-width: max-content;
     flex: 1 1 max-content;
@@ -251,58 +219,28 @@
     cursor: pointer;
 }
 
-.task-label-picker {
-    position: relative;
-}
-
-.task-label-picker summary {
-    list-style: none;
-}
-
-.task-label-picker summary::-webkit-details-marker {
-    display: none;
-}
-
-.task-label-menu {
-    position: absolute;
-    z-index: 2;
-    top: 40px;
-    left: 0;
-    display: grid;
-    min-width: 150px;
-    gap: 4px;
-    border: 1px solid #dfe1e6;
-    border-radius: 8px;
-    background: #fff;
-    padding: 6px;
-    box-shadow: 0 4px 12px #091e4226;
-}
-
-.task-label-menu button {
-    margin: 0;
-    border-radius: 4px;
-    background: transparent;
-    padding: 8px;
-    color: #172b4d;
-    text-align: left;
-}
-
-.task-label-menu button:hover {
-    background: #f1f2f4;
-}
-
 @media (max-width: 760px) {
     .task-label-options {
         max-width: 100%;
         overflow-x: auto;
     }
+}
 
-    .task-labels-list {
-        margin-left: 0;
-    }
+.modal-task-fields .task-label-chip {
+    min-height: 26px;
+    padding: 4px 10px;
+    font-size: 12px;
+}
 
-    .task-labels-section h2 {
-        margin-left: 0;
-    }
+.modal-task-fields .task-labels-field {
+    width: auto;
+    max-width: 100%;
+    min-width: 0;
+    flex: 0 1 max-content;
+}
+
+.modal-task-fields .task-label-options {
+    width: 100%;
+    flex-wrap: wrap;
 }
 

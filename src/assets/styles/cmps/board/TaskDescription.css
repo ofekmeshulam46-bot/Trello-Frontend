@@ -294,3 +294,30 @@
         padding: 20px;
     }
 }
+
+.modal-main-content > .task-description-section {
+    margin: 0;
+}
+
+.modal-main-content .task-description-display {
+    width: calc(100% - 24px);
+    min-height: 45px;
+    margin-left: 24px;
+    padding: 8px 10px;
+    font-size: 12px;
+    line-height: 18px;
+}
+
+.modal-main-content .task-description-heading {
+    gap: 8px;
+    font-weight: 600;
+}
+
+.modal-main-content .task-description-heading svg {
+    width: 16px;
+    height: 16px;
+}
+
+.modal-main-content .task-description-editor {
+    margin-left: 24px;
+}

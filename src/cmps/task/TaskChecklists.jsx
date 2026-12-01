@@ -133,7 +133,7 @@ export function TaskChecklists({ checklists = [], onSave, children }) {
     const action = (
         <div className="task-checklist-action-wrap">
             <button
-                className="task-toolbar-button modal-action-button"
+                className="task-toolbar-button"
                 type="button"
                 aria-haspopup="dialog"
                 aria-expanded={isAddChecklistOpen}

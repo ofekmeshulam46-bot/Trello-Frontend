@@ -206,3 +206,26 @@
     height: 16px;
     margin: 0;
 }
+
+.modal-task-fields .task-detail-field {
+    min-width: 0;
+    gap: 2px;
+}
+
+.modal-task-fields .task-detail-label {
+    display: block;
+    margin: 0;
+    color: #44546f;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.modal-task-fields .task-detail-options {
+    min-height: 26px;
+}
+
+.modal-task-fields .task-add-option {
+    width: 26px;
+    height: 26px;
+    flex: 0 0 26px;
+}

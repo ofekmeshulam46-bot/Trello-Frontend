@@ -41,88 +41,6 @@
     background: #e2e8f0;
 }
 
-.modal-header .task-header,
-.modal-header .task-header.has-image {
-    width: 100%;
-    height: 100%;
-    min-height: 0;
-    min-block-size: 0;
-    padding: 10px 12px 8px 20px;
-    background-repeat: no-repeat;
-    background-size: auto 100%;
-}
-
-.modal-header .task-header .status {
-    border-radius: 4px;
-    padding: 2px 6px;
-    font-size: 12px;
-}
-
-.modal-header .task-header .actions {
-    gap: 6px;
-}
-
-.modal-header .task-header .actions button,
-.modal-header .task-header .actions .task-cover-trigger {
-    display: grid;
-    inline-size: 26px;
-    block-size: 26px;
-    place-items: center;
-    margin: 0;
-    border: 0;
-    border-radius: 50%;
-    background: #fff;
-    padding: 0;
-    color: #172b4d;
-    cursor: pointer;
-}
-
-.modal-header .task-header .actions .task-cover-trigger {
-    list-style: none;
-}
-
-.modal-header .task-header .actions .task-cover-trigger::-webkit-details-marker {
-    display: none;
-}
-
-.modal-header .task-header .actions .task-cover-picker[open] .task-cover-trigger,
-.modal-header .task-header .actions button:hover,
-.modal-header .task-header .actions .task-cover-trigger:hover {
-    background: #f1f2f4;
-}
-
-.modal-header .task-header .actions button svg,
-.modal-header .task-header .actions .task-cover-trigger svg {
-    display: block;
-    inline-size: 14px;
-    block-size: 14px;
-}
-
-.modal-header .task-header .task-cover-menu {
-    position: absolute;
-    z-index: 1;
-    right: 8px;
-    bottom: 8px;
-}
-
-.modal-header .task-header .task-cover-menu button {
-    display: block;
-    min-height: 24px;
-    margin: 0;
-    border: 1px solid #dcdfe4;
-    border-radius: 4px;
-    background: #fff;
-    padding: 4px 8px;
-    color: #172b4d;
-    font: inherit;
-    font-size: 12px;
-    cursor: pointer;
-}
-
-.modal-header .task-header .task-cover-menu button:hover {
-    background: #f1f2f4;
-}
-
 .modal-body {
     display: grid;
     direction: ltr;
@@ -169,9 +87,7 @@
     padding-left: 24px;
 }
 
-.modal-action-pills .task-toolbar-button,
-.modal-action-button,
-.custom-fields-section .task-toolbar-button {
+.modal-action-pills .task-toolbar-button {
     display: inline-flex;
     min-height: 26px;
     align-items: center;
@@ -187,14 +103,11 @@
     cursor: pointer;
 }
 
-.modal-action-pills .task-toolbar-button:hover,
-.modal-action-button:hover,
-.custom-fields-section .task-toolbar-button:hover {
+.modal-action-pills .task-toolbar-button:hover {
     background: #f4f5f7;
 }
 
-.modal-action-pills .task-toolbar-button svg,
-.modal-action-button svg {
+.modal-action-pills .task-toolbar-button svg {
     display: block;
     width: 14px;
     height: 14px;
@@ -206,128 +119,6 @@
     align-items: flex-start;
     gap: 12px;
     padding-left: 24px;
-}
-
-.modal-task-fields .task-detail-field {
-    min-width: 0;
-    gap: 2px;
-}
-
-.modal-task-fields .task-detail-label {
-    display: block;
-    margin: 0;
-    color: #44546f;
-    font-size: 12px;
-    font-weight: 600;
-}
-
-.modal-task-fields .task-detail-options {
-    min-height: 26px;
-}
-
-.modal-task-fields .task-dates-field {
-    flex: 0 0 100%;
-}
-
-.modal-task-fields .task-due-date-button {
-    min-height: 28px;
-    gap: 6px;
-    border-color: #dcdfe4;
-    border-radius: 4px;
-    padding: 4px 8px;
-    color: #172b4d;
-    font: inherit;
-    font-size: 12px;
-}
-
-.modal-action-pills .task-dates-field {
-    min-width: 0;
-    flex: 0 0 auto;
-}
-
-.modal-action-pills .task-dates-field .task-due-date-button {
-    min-height: 26px;
-    gap: 4px;
-    border-color: #dcdfe4;
-    border-radius: 4px;
-    padding: 3px 7px;
-    color: #172b4d;
-    font: inherit;
-    font-size: 12px;
-}
-
-.modal-action-pills .task-dates-field .task-due-date-icon {
-    display: inline-flex;
-    width: 14px;
-    height: 14px;
-    flex: 0 0 14px;
-    align-items: center;
-}
-
-.modal-action-pills .task-dates-field .task-due-date-icon svg {
-    display: block;
-    width: 14px;
-    height: 14px;
-}
-
-.modal-task-fields .task-members-field > .task-detail-options .task-member-avatar,
-.modal-task-fields .task-members-field .task-add-option {
-    width: 26px;
-    height: 26px;
-    flex: 0 0 26px;
-}
-
-.modal-task-fields .task-label-chip {
-    min-height: 26px;
-    padding: 4px 10px;
-    font-size: 12px;
-}
-
-.modal-task-fields .task-add-option {
-    width: 26px;
-    height: 26px;
-    flex: 0 0 26px;
-}
-
-.modal-task-fields .task-labels-field {
-    width: auto;
-    max-width: 100%;
-    min-width: 0;
-    flex: 0 1 max-content;
-}
-
-.modal-task-fields .task-label-options {
-    width: 100%;
-    flex-wrap: wrap;
-}
-
-.modal-main-content > .task-description-section {
-    margin: 0;
-}
-
-.modal-main-content .task-description-display {
-    width: calc(100% - 24px);
-    min-height: 45px;
-    margin-left: 24px;
-    padding: 8px 10px;
-    font-size: 12px;
-    line-height: 18px;
-}
-
-.modal-main-content .task-description-heading {
-    gap: 8px;
-    margin-bottom: 10px;
-    font-size: 14px;
-    font-weight: 600;
-}
-
-.modal-main-content .task-description-heading svg {
-    width: 16px;
-    height: 16px;
-}
-
-.modal-main-content .task-description-editor {
-    margin-left: 24px;
 }
 
 .modal-section {
@@ -358,26 +149,6 @@
     display: block;
     width: 16px;
     height: 16px;
-}
-
-.section-content {
-    display: flex;
-    min-height: 48px;
-    flex-direction: column;
-    gap: 8px;
-}
-
-.description-section .section-content {
-    min-height: 96px;
-}
-
-.attachments-section .section-content {
-    min-height: 72px;
-}
-
-.custom-fields-edit-button:disabled {
-    opacity: 1;
-    cursor: default;
 }
 
 .modal-sidebar-column {
@@ -433,22 +204,9 @@
         overflow: visible;
         padding: 20px;
     }
-
-    .modal-floating-dock {
-        display: none;
-    }
 }
 
 @media (max-width: 480px) {
-    .modal-backdrop {
-        padding: var(--app-header-height) 4px 4px;
-    }
-
-    .modal-dialog {
-        height: calc(100vh - var(--app-header-height) - 4px);
-    }
-
-    .modal-main-column,
     .modal-sidebar-column {
         padding: 16px;
     }
