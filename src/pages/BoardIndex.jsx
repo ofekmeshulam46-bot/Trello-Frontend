@@ -1,12 +1,11 @@
 import { useEffect, useState } from 'react'
 import { useSelector } from 'react-redux'
+import { useLocation, useNavigate } from 'react-router-dom'
 
 import { BoardList } from '../cmps/BoardList.jsx'
 import { BoardEdit } from '../cmps/BoardEdit.jsx'
+import { BoardSidebar } from '../cmps/BoardSidebar.jsx'
 import {
-    BoardsIcon,
-    ChevronDownIcon,
-    HomeIcon,
     StarIcon,
 } from '../assets/icons/BoardIndex/board-icons.jsx'
 
@@ -19,6 +18,8 @@ import {
 } from '../store/actions/board.actions.js'
 
 export function BoardIndex() {
+  const location = useLocation()
+  const navigate = useNavigate()
   const boards = useSelector((storeState) => storeState.boardModule.boards)
   const [createBoardToEdit, setCreateBoardToEdit] = useState(null)
   const [starredBoardToEdit, setStarredBoardToEdit] = useState(null)
@@ -31,24 +32,30 @@ export function BoardIndex() {
   }, [])
 
   useEffect(() => {
-    function handleHeaderCreate(ev) {
-      setStarredBoardToEdit(null)
-      setWorkspaceBoardToEdit(null)
-      setCreateModalPosition({
-        left: ev.detail.left,
-        top: ev.detail.top,
-      })
-      setCreateBoardToEdit(boardService.getEmptyBoard())
+    if (!location.state?.openCreateBoard) return
+
+    const createButton = document.querySelector('.app-header .board-create')
+    if (!createButton) {
+      console.error('Cannot open create board modal: Create button was not found')
+      navigate(location.pathname, { replace: true, state: null })
+      return
     }
 
-    document.addEventListener('trello-open-create-board', handleHeaderCreate)
-    return () => document.removeEventListener('trello-open-create-board', handleHeaderCreate)
-  }, [])
+    const rect = createButton.getBoundingClientRect()
+    setStarredBoardToEdit(null)
+    setWorkspaceBoardToEdit(null)
+    setCreateModalPosition({
+      left: rect.left,
+      top: rect.bottom,
+    })
+    setCreateBoardToEdit(boardService.getEmptyBoard())
+    navigate(location.pathname, { replace: true, state: null })
+  }, [location.pathname, location.state, navigate])
 
   async function onRemoveBoard(boardId, boardTitle) {
     try {
       await removeBoard(boardId)
-      showSuccessMsg(`removed "${boardTitle}"`)
+      showSuccessMsg(`Board "${boardTitle}" has been removed `)
     } catch (err) {
       console.log("Cannot remove board", err)
       showErrorMsg("Cannot remove board")
@@ -78,8 +85,8 @@ export function BoardIndex() {
     try {
       const savedBoard = await saveBoard(board)
       showSuccessMsg(board._id
-        ? `Board name updated to "${savedBoard.title}"`
-        : `Board "${savedBoard.title}" was added`)
+        ? `Board "${savedBoard.title}" has been updated`
+        : `Board "${savedBoard.title}" has been added`)
       setStarredBoardToEdit(null)
       setWorkspaceBoardToEdit(null)
       setCreateBoardToEdit(null)
@@ -109,27 +116,7 @@ export function BoardIndex() {
 
   return (
     <section className="board-index">
-      <aside className="board-sidebar">
-        <nav className="sidebar-nav" aria-label="Workspace navigation">
-          <button className="sidebar-nav-item active" type="button">
-            {BoardsIcon}
-            <span>Boards</span>
-          </button>
-          <button className="sidebar-nav-item" type="button">
-            {HomeIcon}
-            <span>Home</span>
-          </button>
-        </nav>
-
-        <div className="sidebar-workspaces">
-          <h4>Workspaces</h4>
-          <button className="sidebar-workspace" type="button">
-            <span className="sidebar-workspace-logo">T</span>
-            <span>Trello Workspace</span>
-            {ChevronDownIcon}
-          </button>
-        </div>
-      </aside>
+      <BoardSidebar />
 
       <main className="board-main">
         {starredBoards.length > 0 && (
