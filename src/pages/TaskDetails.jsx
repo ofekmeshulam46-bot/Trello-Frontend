@@ -10,17 +10,16 @@ import { TaskMembers } from "../cmps/task/TaskMembers.jsx"
 import { TaskHeader } from "../cmps/task/TaskHeader.jsx"
 import { TaskAddMenu } from "../cmps/task/TaskAddMenu.jsx"
 import { TaskChecklists } from "../cmps/task/TaskChecklists.jsx"
+import { TaskActivity } from "../cmps/task/TaskActivity.jsx"
 import {
     AttachmentIcon,
     CircleIcon,
-    CommentIcon,
     CustomFieldsIcon,
     PriorityIcon,
 } from "../assets/icons/task-icons.jsx"
 
 export function TaskDetails() {
     const [title, setTitle] = useState('')
-    const [comment, setComment] = useState('')
     const [saveError, setSaveError] = useState('')
 
     const navigate = useNavigate()
@@ -104,10 +103,9 @@ export function TaskDetails() {
         }
     }
 
-    async function onAddComment(ev) {
-        ev.preventDefault()
-        const text = comment.trim()
-        if (!text) return
+    async function onAddComment(commentText) {
+        const text = commentText.trim()
+        if (!text) return false
         const activity = {
             id: makeId(),
             txt: text,
@@ -119,11 +117,12 @@ export function TaskDetails() {
 
         try {
             await addActivity(boardId, activity)
-            setComment('')
             setSaveError('')
+            return true
         } catch (err) {
             console.error('Unable to add task comment', err)
             setSaveError('Unable to post your comment. Please try again.')
+            return false
         }
     }
 
@@ -131,14 +130,6 @@ export function TaskDetails() {
         ...comments.map(item => ({ ...item, txt: item.title })),
         ...activities
     ].sort((a, b) => b.createdAt - a.createdAt)
-
-    function formatDate(date) {
-        if (!date) return ''
-        const parsedDate = new Date(date)
-        return Number.isNaN(parsedDate.getTime())
-            ? ''
-            : parsedDate.toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })
-    }
 
     if (!task) return null
 
@@ -272,40 +263,11 @@ export function TaskDetails() {
                     </main>
 
                     <aside className="modal-sidebar-column">
-                        <div className="sidebar-header">
-                            <h2><span aria-hidden="true">{CommentIcon}</span>Comments and activity</h2>
-                        </div>
-                        <form className="comment-input-container" onSubmit={onAddComment}>
-                            <textarea
-                                aria-label="Write a comment"
-                                placeholder="Write a comment..."
-                                value={comment}
-                                onChange={ev => setComment(ev.target.value)}
-                                rows="1"
-                            />
-                            {comment.trim() && <button type="submit">Save</button>}
-                        </form>
-                        <div className="activity-feed">
-                            {activityItems.map(item => (
-                                <article className="task-activity-entry" key={item.id}>
-                                    <span className="task-activity-avatar">
-                                        {item.byMember?.fullname?.charAt(0).toUpperCase() || '?'}
-                                    </span>
-                                    <div>
-                                        <p>
-                                            <strong>{item.byMember?.fullname || 'A member'}</strong> {item.txt}
-                                        </p>
-                                        <time>{formatDate(item.createdAt)}</time>
-                                    </div>
-                                </article>
-                            ))}
-                            {!activityItems.length && (
-                                <p className="task-activity-empty">
-                                    Activity and comments will appear here.
-                                </p>
-                            )}
-                        </div>
-                        {saveError && <p className="task-save-error" role="alert">{saveError}</p>}
+                        <TaskActivity
+                            activityItems={activityItems}
+                            onAddComment={onAddComment}
+                            saveError={saveError}
+                        />
                     </aside>
                 </div>
             </div>

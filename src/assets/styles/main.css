@@ -35,6 +35,7 @@
 @import "cmps/board/BoardDetails.css";
 
 @import "cmps/board/TaskDetails";
+@import "cmps/board/TaskActivity.css";
 @import "cmps/board/TaskHeader";
 @import "cmps/board/TaskAddMenu";
 @import "cmps/board/TaskAttributePickers.css";
