@@ -6,11 +6,10 @@
 .task-description-section .task-description-heading {
     display: flex;
     align-items: center;
-    gap: 12px;
     margin: 0 0 16px;
     color: #172b4d;
-    font-size: 16px;
-    font-weight: 650;
+    font-size: 14px;
+    
 }
 
 .task-description-toggle {
@@ -110,7 +109,7 @@
 .task-description-editor-frame {
     overflow: hidden;
     border: 1px solid #a6a9ad;
-    border-radius: 8px;
+    border-radius: 4px;
     background: #fff;
 }
 
@@ -156,17 +155,18 @@
 .task-description-section .task-description-editor-frame textarea {
     display: block;
     width: 100%;
-    min-height: 250px;
+    min-height: 160px;
     margin: 0;
     resize: vertical;
     border: 0;
     border-radius: 0;
     outline: 0;
     background: #fff;
-    padding: 22px;
+    padding: 20px;
     color: #172b4d;
     font: inherit;
-    line-height: 1.65;
+    font-size: 12px;
+    line-height: 1.5;
 }
 
 .task-description-section .task-description-editor-frame textarea:focus {
@@ -187,21 +187,21 @@
 
 .task-description-editor-actions {
     justify-content: space-between;
-    gap: 12px;
-    margin-top: 8px;
+    gap: 8px;
+    margin-top: 6px;
 }
 
 .task-description-editor-actions-main {
-    gap: 8px;
+    gap: 6px;
 }
 
 .task-description-editor-actions button,
 .task-description-format-help summary {
     margin: 0;
-    border-radius: 5px;
-    padding: 8px 12px;
+    border-radius: 4px;
+    padding: 4px 8px;
     font: inherit;
-    font-size: 14px;
+    font-size: 12px;
     cursor: pointer;
 }
 
@@ -290,7 +290,7 @@
     }
 
     .task-description-section .task-description-editor-frame textarea {
-        min-height: 200px;
-        padding: 16px;
+        min-height: 160px;
+        padding: 20px;
     }
 }
