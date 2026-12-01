@@ -1,339 +1,828 @@
-.task-details {
+.modal-backdrop,
+.modal-backdrop * {
+    box-sizing: border-box;
+}
+
+.modal-backdrop {
     position: fixed;
-    z-index: 1000;
+    --app-header-height: 48px;
     inset: 0;
+    z-index: 1000;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 11px;
+    overflow-y: auto;
+    padding: var(--app-header-height) 12px 12px;
+    background: rgba(9, 30, 66, 0.65);
+}
+
+.modal-dialog {
+    display: flex;
+    width: min(1080px, calc(100vw - 24px));
+    height: min(920px, calc(100vh - var(--app-header-height) - 12px));
+    max-height: calc(100vh - var(--app-header-height) - 12px);
+    min-height: min(460px, calc(100vh - var(--app-header-height) - 12px));
+    flex-direction: column;
+    flex-shrink: 0;
+    overflow: hidden;
+    border-radius: 8px;
+    background: #fff;
+    color: #172b4d;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+}
+
+.modal-header {
+    height: 160px;
+    flex: 0 0 160px;
+    overflow: hidden;
+    border-bottom: 1px solid #e2e8f0;
+    background: #e2e8f0;
+}
+
+.modal-header .task-header,
+.modal-header .task-header.has-image {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    min-block-size: 0;
+    padding: 10px 12px 8px 20px;
+    background-repeat: no-repeat;
+    background-size: auto 100%;
+}
+
+.modal-header .task-header .status {
+    border-radius: 4px;
+    padding: 2px 6px;
+    font-size: 12px;
+}
+
+.modal-header .task-header .actions {
+    gap: 6px;
+}
+
+.modal-header .task-header .actions button,
+.modal-header .task-header .actions .task-cover-trigger {
+    display: grid;
+    inline-size: 26px;
+    block-size: 26px;
+    place-items: center;
+    margin: 0;
+    border: 0;
+    border-radius: 50%;
+    background: #fff;
+    padding: 0;
+    color: #172b4d;
+    cursor: pointer;
+}
+
+.modal-header .task-header .actions .task-cover-trigger {
+    list-style: none;
+}
+
+.modal-header .task-header .actions .task-cover-trigger::-webkit-details-marker {
+    display: none;
+}
+
+.modal-header .task-header .actions .task-cover-picker[open] .task-cover-trigger,
+.modal-header .task-header .actions button:hover,
+.modal-header .task-header .actions .task-cover-trigger:hover {
+    background: #f1f2f4;
+}
+
+.modal-header .task-header .actions button svg,
+.modal-header .task-header .actions .task-cover-trigger svg {
+    display: block;
+    inline-size: 14px;
+    block-size: 14px;
+}
+
+.modal-header .task-header .task-cover-menu {
+    position: absolute;
+    z-index: 1;
+    right: 8px;
+    bottom: 8px;
+}
+
+.modal-header .task-header .task-cover-menu button {
+    display: block;
+    min-height: 24px;
+    margin: 0;
+    border: 1px solid #dcdfe4;
+    border-radius: 4px;
+    background: #fff;
+    padding: 4px 8px;
+    color: #172b4d;
+    font: inherit;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.modal-header .task-header .task-cover-menu button:hover {
+    background: #f1f2f4;
+}
+
+.modal-body {
+    display: grid;
+    direction: ltr;
+    min-width: 0;
+    min-height: 0;
+    flex: 1;
+    grid-template-columns: minmax(0, 1.34fr) minmax(300px, 1fr);
+    overflow: hidden;
+    background: #fff;
+}
+
+.modal-main-column {
+    display: flex;
+    min-width: 0;
+    min-height: 0;
+    flex-direction: column;
+    overflow: hidden;
+    border-right: 1px solid #e2e8f0;
+    background: #fff;
+}
+
+.modal-main-header {
+    flex: 0 0 auto;
+    padding: 15px 20px 16px 14px;
+}
+
+.modal-main-content {
+    display: flex;
+    min-width: 0;
+    min-height: 0;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: 20px;
+    overflow-y: auto;
+    padding: 0 40px 24px 18px;
+}
+
+.modal-title-row {
     display: flex;
     align-items: center;
-    justify-content: center;
+    gap: 8px;
+}
+
+.modal-title-complete {
+    display: grid;
+    width: 16px;
+    height: 16px;
+    flex: 0 0 16px;
+    place-items: center;
+    color: #44546f;
+}
+
+.modal-title-complete svg {
+    width: 16px;
+    height: 16px;
+}
+
+.modal-task-title {
+    width: 100%;
+    min-width: 0;
+    border: 0;
+    border-radius: 4px;
+    background: transparent;
+    padding: 4px 6px;
+    color: #172b4d;
+    font: inherit;
+    font-size: 22px;
+    font-weight: 600;
+    padding-left: 0;
+}
+
+.modal-task-title:focus {
+    outline: 2px solid #388bff;
+}
+
+.modal-action-pills {
+    display: flex;
+    min-height: 26px;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 8px;
+    padding-left: 24px;
+}
+
+.modal-action-pills .task-toolbar-button,
+.modal-action-button,
+.custom-fields-section .task-toolbar-button,
+.task-checklist-section .task-checklist-toggle,
+.task-checklist-section .task-checklist-add-button {
+    display: inline-flex;
+    min-height: 26px;
+    align-items: center;
+    gap: 4px;
+    margin: 0;
+    border: 1px solid #dcdfe4;
+    border-radius: 4px;
+    background: #fff;
+    padding: 3px 7px;
+    color: #172b4d;
+    font: inherit;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.modal-action-pills .task-toolbar-button:hover,
+.modal-action-button:hover,
+.custom-fields-section .task-toolbar-button:hover,
+.task-checklist-section .task-checklist-toggle:hover,
+.task-checklist-section .task-checklist-add-button:hover {
+    background: #f4f5f7;
+}
+
+.modal-action-pills .task-toolbar-button svg,
+.modal-action-button svg {
+    display: block;
+    width: 14px;
+    height: 14px;
+}
+
+.modal-task-fields {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 12px;
+    padding-left: 24px;
+}
+
+.modal-task-fields .task-detail-field {
+    min-width: 0;
+    gap: 2px;
+}
+
+.modal-task-fields .task-detail-label {
+    display: block;
+    margin: 0;
+    color: #44546f;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.modal-task-fields .task-detail-options {
+    min-height: 26px;
+}
+
+.modal-action-pills .task-dates-field {
+    min-width: 0;
+    flex: 0 0 auto;
+}
+
+.modal-action-pills .task-dates-field .task-due-date-button {
+    min-height: 26px;
+    gap: 4px;
+    border-color: #dcdfe4;
+    border-radius: 4px;
+    padding: 3px 7px;
+    color: #172b4d;
+    font: inherit;
+    font-size: 12px;
+}
+
+.modal-action-pills .task-dates-field .task-due-date-icon {
+    display: inline-flex;
+    width: 14px;
+    height: 14px;
+    flex: 0 0 14px;
+    align-items: center;
+}
+
+.modal-action-pills .task-dates-field .task-due-date-icon svg {
+    display: block;
+    width: 14px;
+    height: 14px;
+}
+
+.modal-task-fields .task-members-field > .task-detail-options .task-member-avatar,
+.modal-task-fields .task-members-field .task-add-option {
+    width: 26px;
+    height: 26px;
+    flex: 0 0 26px;
+}
+
+.modal-task-fields .task-label-chip {
+    min-height: 26px;
+    padding: 4px 10px;
+    font-size: 12px;
+}
+
+.modal-task-fields .task-add-option {
+    width: 26px;
+    height: 26px;
+    flex: 0 0 26px;
+}
+
+.modal-task-fields .task-labels-field {
+    width: auto;
+    max-width: 100%;
+    min-width: 0;
+    flex: 0 1 max-content;
+}
+
+.modal-task-fields .task-label-options {
+    width: 100%;
+    flex-wrap: wrap;
+}
+
+.modal-main-content > .task-description-section {
+    margin: 0;
+}
+
+.modal-main-content .task-description-display {
+    width: calc(100% - 24px);
+    min-height: 45px;
+    margin-left: 24px;
+    padding: 8px 10px;
+    font-size: 12px;
+    line-height: 18px;
+}
+
+.modal-main-content .task-description-heading {
+    gap: 8px;
+    margin-bottom: 10px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.modal-main-content .task-description-heading svg {
+    width: 16px;
+    height: 16px;
+}
+
+.modal-main-content .task-description-editor {
+    margin-left: 24px;
+}
+
+.modal-section {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.section-header {
+    display: flex;
+    min-height: 24px;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.section-header h2 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    color: #172b4d;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.section-header h2 svg {
+    display: block;
+    width: 16px;
+    height: 16px;
+}
+
+.section-content {
+    display: flex;
+    min-height: 48px;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.description-section .section-content {
+    min-height: 96px;
+}
+
+.attachments-section .section-content {
+    min-height: 72px;
+}
+
+.modal-priority-label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0 0 2px 24px;
+    color: #44546f;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.modal-priority-label svg {
+    width: 14px;
+    height: 14px;
+}
+
+.modal-priority-select {
+    width: 130px;
+    min-width: 130px;
+    height: 28px;
+    border: 1px solid #8590a2;
+    border-radius: 4px;
+    background: #fff;
+    padding: 4px 8px;
+    color: #44546f;
+    font: inherit;
+    font-size: 12px;
+    margin-left: 24px;
+}
+
+.custom-fields-section {
+    gap: 0;
+}
+
+.custom-fields-section .section-header {
+    margin-bottom: 12px;
+}
+
+.custom-fields-edit-button:disabled {
+    opacity: 1;
+    cursor: default;
+}
+
+.task-checklist-section .section-header {
+    margin-bottom: 0;
+}
+
+.task-checklist-heading-toggle {
+    display: grid;
+    width: 16px;
+    height: 16px;
+    flex: 0 0 16px;
+    place-items: center;
+    margin: 0;
+    border: 0;
+    background: transparent;
+    padding: 0;
+    color: inherit;
+    cursor: pointer;
+}
+
+.task-checklist-heading-toggle:hover,
+.task-checklist-heading-toggle:active {
+    background: transparent;
+    color: inherit;
+}
+
+.task-checklist-heading-toggle:focus-visible {
+    outline: 2px solid #388bff;
+    outline-offset: 2px;
+}
+
+.task-checklist-heading-toggle svg {
+    display: block;
+    width: 16px;
+    height: 16px;
+}
+
+.task-checklist-toggle-default,
+.task-checklist-toggle-hover {
+    display: grid;
+    grid-area: 1 / 1;
+    transition: opacity 0.15s ease;
+}
+
+.task-checklist-toggle-hover {
+    opacity: 0;
+}
+
+.task-checklist-heading-toggle:hover .task-checklist-toggle-default {
+    opacity: 0;
+}
+
+.task-checklist-heading-toggle:hover .task-checklist-toggle-hover {
+    opacity: 1;
+}
+
+.task-checklist-section {
+    gap: 0;
+}
+
+.task-checklist-content[hidden] {
+    display: none;
+}
+
+.task-checklist {
+    min-width: 0;
+}
+
+.task-checklist h3 {
+    margin: 4px 0 8px;
+    color: #44546f;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.task-checklist-progress-row {
+    display: grid;
+    align-items: center;
+    grid-template-columns: 20px minmax(0, 1fr);
+    gap: 8px;
+    margin: 10px 0;
+    color: #626f86;
+    font-size: 11px;
+}
+
+.task-checklist-progress-track {
+    height: 4px;
+    overflow: hidden;
+    border-radius: 999px;
+    background: #e4e6ea;
+}
+
+.task-checklist-progress-fill {
+    height: 100%;
+    border-radius: inherit;
+    background: #172b4d;
+    transition: width 0.2s ease;
+}
+
+.modal-main-content .task-checklist-item {
+    gap: 10px;
+    margin: 0 0 10px;
+    padding: 0;
+}
+
+.task-checklist-item input {
+    accent-color: #0c66e4;
+}
+
+.task-checklist-add-button {
+    margin: 4px 0 0 24px;
+}
+
+.modal-main-content .task-add-todo-form {
+    display: grid;
+    grid-template-columns: max-content max-content minmax(0, 1fr);
+    align-items: center;
+    gap: 8px;
+    margin: 8px 0 0 24px;
+}
+
+.modal-main-content .task-add-todo-form input {
+    width: 100%;
+    height: 30px;
+    grid-column: 1 / -1;
+    border: 1px solid #c1c7d0;
+    border-radius: 4px;
+    background: #fff;
+    padding: 6px 8px;
+    color: #172b4d;
+    font: inherit;
+    font-size: 12px;
+}
+
+.modal-main-content .task-add-todo-form input:focus {
+    border-color: #388bff;
+    outline: 1px solid #388bff;
+}
+
+.modal-main-content .task-add-todo-form button[type="submit"] {
+    min-height: 26px;
+    margin: 0;
+    border: 0;
+    border-radius: 4px;
+    background: #0c66e4;
+    padding: 6px 10px;
+    color: #fff;
+    font: inherit;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.modal-main-content .task-add-todo-form button[type="submit"]:hover {
+    background: #0055cc;
+}
+
+.modal-main-content .task-add-todo-form button[type="submit"]:disabled {
+    background: #e9f2ff;
+    color: #0c66e4;
+    cursor: not-allowed;
+    opacity: 1;
+}
+
+.modal-main-content .task-add-todo-form button[type="button"] {
+    min-height: 26px;
+    margin: 0;
+    border: 0;
+    border-radius: 4px;
+    background: transparent;
+    padding: 6px 4px;
+    color: #44546f;
+    font: inherit;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.modal-main-content .task-add-todo-form button[type="button"]:hover {
+    background: #f1f2f4;
+}
+
+.modal-sidebar-column {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 10px;
     overflow-y: auto;
-    background: color-mix(in srgb, var(--board-text) 48%, transparent);
-    padding: 1.125rem;
+    background: #f1f2f4;
+    padding: 16px;
+}
 
-    & .task-details-modal {
-        display: flex;
-        width: min(87.5rem, calc(100vw - 2.25rem), 150dvh);
-        aspect-ratio: 16 / 9;
-        min-block-size: 0;
-        max-block-size: calc(100vh - 2.25rem);
-        max-block-size: calc(100dvh - 2.25rem);
-        flex-direction: column;
-        overflow: hidden;
-        margin-inline: auto;
-        border-radius: 0.75rem;
-        background: var(--board-surface);
-        color: var(--board-text);
-        box-shadow: 0 0.5rem 1.5rem color-mix(in srgb, var(--board-text) 25%, transparent);
+.sidebar-header {
+    display: flex;
+    min-height: 28px;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.sidebar-header h2 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+    color: #172b4d;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.sidebar-header h2 svg {
+    width: 16px;
+    height: 16px;
+}
+
+.comment-input-container {
+    display: flex;
+    min-height: 30px;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.comment-input-container textarea {
+    width: 100%;
+    min-height: 34px;
+    resize: vertical;
+    border: 1px solid #dcdfe4;
+    border-radius: 8px;
+    background: #fff;
+    padding: 8px 10px;
+    color: #172b4d;
+    font: inherit;
+    font-size: 12px;
+    box-shadow: 0 1px 2px rgba(9, 30, 66, 0.08);
+}
+
+.comment-input-container textarea:focus {
+    border-color: #388bff;
+    outline: 1px solid #388bff;
+}
+
+.comment-input-container button {
+    align-self: flex-start;
+    margin: 0;
+    border: 0;
+    border-radius: 4px;
+    background: #0c66e4;
+    padding: 7px 12px;
+    color: #fff;
+    font: inherit;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.activity-feed {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.task-activity-entry {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+}
+
+.task-activity-avatar {
+    display: grid;
+    width: 28px;
+    height: 28px;
+    flex: 0 0 28px;
+    place-items: center;
+    border-radius: 50%;
+    background: #172b4d;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.task-activity-entry > div {
+    min-width: 0;
+}
+
+.task-activity-entry p {
+    margin: 0 0 4px;
+    color: #44546f;
+    font-size: 12px;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+}
+
+.task-activity-entry p strong {
+    color: #172b4d;
+}
+
+.task-activity-entry time {
+    color: #44546f;
+    font-size: 11px;
+}
+
+.task-activity-empty,
+.task-save-error {
+    margin: 0;
+    color: #626f86;
+    font-size: 13px;
+}
+
+.task-save-error {
+    color: #ae2e24;
+}
+
+.modal-floating-dock {
+    display: none;
+}
+
+@media (max-width: 720px) {
+    .modal-backdrop {
+        align-items: flex-start;
+        padding: var(--app-header-height) 4px 4px;
     }
 
-    & .task-details-columns {
-        display: grid;
-        min-block-size: 0;
-        overflow: hidden;
-        grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
-        gap: 1.5rem;
-        padding: 1.5rem;
-        flex: 1 1 auto;
-
-        &.details-hidden {
-            grid-template-columns: minmax(0, 1fr);
-        }
+    .modal-dialog {
+        width: 100%;
+        height: calc(100vh - var(--app-header-height) - 4px);
+        max-height: none;
+        min-height: 0;
     }
 
-    & .task-details-main,
-    & .task-details-activity {
-        min-block-size: 0;
+    .modal-body {
+        grid-template-columns: minmax(0, 1fr);
         overflow-y: auto;
-        padding: 1.5rem 1.75rem;
-        scrollbar-color: var(--gray2) transparent;
-        scrollbar-width: thin;
     }
 
-    & .task-details-main {
-        position: relative;
-        background: var(--board-surface);
+    .modal-main-column {
+        overflow: visible;
+        border-right: 0;
+        border-bottom: 1px solid #e2e8f0;
     }
 
-    & .task-details-activity {
-        border-inline-start: 1px solid var(--board-border);
-        background: var(--board-hover);
+    .modal-main-header {
+        padding: 18px 20px 16px;
     }
 
-    & .task-details-title-row {
-        display: flex;
-        align-items: flex-start;
-        gap: 0.875rem;
-        margin-block-end: 1.625rem;
-    }
-
-    & .task-details-complete {
-        inline-size: 1.25rem;
-        block-size: 1.25rem;
+    .modal-main-content {
+        min-height: auto;
         flex: 0 0 auto;
-        margin-block-start: 0.3125rem;
-        color: var(--board-muted-text);
-
-        & svg {
-            display: block;
-            inline-size: 1.25rem;
-            block-size: 1.25rem;
-        }
+        overflow: visible;
+        padding: 0 20px 20px;
     }
 
-    & .task-details-title {
-        inline-size: 100%;
-        border: 0;
-        border-radius: 0.25rem;
-        background: transparent;
-        padding-inline: 0.25rem;
-        color: var(--board-text);
-        font-size: 1.75rem;
-        font-weight: 650;
-        line-height: 1.25;
-
-        &:focus {
-            outline: 2px solid var(--board-blue);
-        }
+    .modal-sidebar-column {
+        overflow: visible;
+        padding: 20px;
     }
 
-    & .task-details-attributes {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: flex-start;
-        gap: 1.125rem;
-        margin-block: 0 2rem;
-        margin-inline-start: 2.125rem;
-    }
-
-    & .task-details-actions {
-        display: flex;
-        flex: 0 0 100%;
-        flex-wrap: wrap;
-        align-items: center;
-        gap: 0.5rem;
-    }
-
-    & .task-toolbar-button {
-        display: inline-flex;
-        min-height: 1.75rem;
-        align-items: center;
-        gap: 0.25rem;
-        margin: 0;
-        border: 1px solid var(--board-border);
-        border-radius: 0.3125rem;
-        background: var(--board-surface);
-        padding: 0.25rem 0.4375rem;
-        color: var(--board-muted-text);
-        font: inherit;
-        font-size: 0.75rem;
-        white-space: nowrap;
-        cursor: pointer;
-        list-style: none;
-
-        &:hover,
-        &[aria-expanded="true"] {
-            background: var(--board-hover);
-        }
-
-        & span {
-            font-size: 1.0625rem;
-            line-height: 1;
-        }
-
-        & svg {
-            display: block;
-            inline-size: 1rem;
-            block-size: 1rem;
-            fill: none;
-            stroke: currentColor;
-            stroke-linecap: round;
-            stroke-linejoin: round;
-            stroke-width: 2;
-        }
-
-        & .icon--checklist {
-            inline-size: 1rem;
-            block-size: 1rem;
-            fill: currentColor;
-            stroke: none;
-        }
-
-        & .icon--clock {
-            inline-size: 0.875rem;
-            block-size: 0.875rem;
-        }
-    }
-
-    & .task-activity-heading {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 0.75rem;
-        margin-block-end: 1.125rem;
-
-        & h2 {
-            display: flex;
-            align-items: center;
-            gap: 0.75rem;
-            margin: 0;
-            color: var(--board-text);
-            font-size: 1rem;
-            font-weight: 650;
-
-            & span svg {
-                display: block;
-                inline-size: 1.125rem;
-                block-size: 1.125rem;
-            }
-        }
-
-        & > button {
-            flex: 0 0 auto;
-            margin: 0;
-            border: 1px solid var(--board-border);
-            border-radius: 0.3125rem;
-            background: transparent;
-            padding: 0.4375rem 0.625rem;
-            color: var(--board-muted-text);
-            font: inherit;
-            font-size: 0.8125rem;
-
-            &:hover {
-                background: var(--board-active);
-            }
-        }
-    }
-
-    & .task-comment-form {
-        margin-block-end: 1.25rem;
-
-        & textarea {
-            display: block;
-            inline-size: 100%;
-            min-block-size: 2.875rem;
-            resize: vertical;
-            border: 1px solid var(--board-border);
-            border-radius: 0.5625rem;
-            background: var(--board-surface);
-            padding: 0.75rem;
-            color: var(--board-text);
-            font: inherit;
-
-            &:focus {
-                border-color: var(--board-blue);
-                outline: 1px solid var(--board-blue);
-            }
-        }
-
-        & button {
-            margin-block-start: 0.5rem;
-            border-radius: 0.25rem;
-            background: var(--board-blue);
-            padding: 0.4375rem 0.75rem;
-            color: var(--board-surface);
-            font-size: 0.8125rem;
-
-            &:hover {
-                background: color-mix(in srgb, var(--board-blue) 88%, var(--gray4));
-            }
-        }
-    }
-
-    & .task-activity-list {
-        display: grid;
-        gap: 1.25rem;
-    }
-
-    & .task-activity-entry {
-        display: flex;
-        align-items: flex-start;
-        gap: 0.625rem;
-
-        & > div {
-            min-inline-size: 0;
-            padding-block-start: 0.1875rem;
-        }
-
-        & p {
-            margin-block-end: 0.25rem;
-            color: var(--board-text);
-            font-size: 0.875rem;
-            line-height: 1.45;
-            overflow-wrap: anywhere;
-        }
-
-        & time {
-            color: var(--board-blue);
-            font-size: 0.75rem;
-            text-decoration: underline;
-        }
-    }
-
-    & .task-activity-avatar {
-        display: grid;
-        inline-size: 2.375rem;
-        block-size: 2.375rem;
-        flex: 0 0 auto;
-        place-items: center;
-        border: 0;
-        border-radius: 50%;
-        background: var(--board-text);
-        color: var(--board-surface);
-        font-size: 0.875rem;
-        font-weight: 600;
-    }
-
-    & .task-activity-empty {
-        margin: 0;
-        color: var(--board-muted-text);
-        font-size: 0.8125rem;
-    }
-
-    & .task-save-error {
-        margin-block-start: 1.25rem;
-        color: var(--error);
-        font-size: 0.8125rem;
+    .modal-floating-dock {
+        display: none;
     }
 }
 
-@media (max-width: 48rem) {
-    .task-details {
-        align-items: flex-start;
-        padding: 0.5rem;
+@media (max-width: 480px) {
+    .modal-backdrop {
+        padding: var(--app-header-height) 4px 4px;
+    }
 
-        & .task-details-modal {
-            inline-size: 100%;
-            block-size: calc(100vh - 1rem);
-            block-size: calc(100dvh - 1rem);
-            aspect-ratio: auto;
-            max-block-size: calc(100vh - 1rem);
-            max-block-size: calc(100dvh - 1rem);
-            border-radius: 0.5625rem;
-        }
+    .modal-dialog {
+        height: calc(100vh - var(--app-header-height) - 4px);
+    }
 
-        & .task-details-columns {
-            display: block;
-            overflow-y: auto;
-            overscroll-behavior: contain;
-        }
+    .modal-main-column,
+    .modal-sidebar-column {
+        padding: 16px;
+    }
 
-        & .task-details-main,
-        & .task-details-activity {
-            overflow: visible;
-            padding: 1.25rem 1.125rem;
-        }
+    .modal-main-column {
+        padding: 0;
+    }
 
-        & .task-details-activity {
-            border-block-start: 1px solid var(--board-border);
-            border-inline-start: 0;
-        }
+    .modal-main-header {
+        padding: 16px 16px 12px;
+    }
 
-        & .task-details-title {
-            font-size: 1.4375rem;
-        }
-
-        & .task-details-attributes {
-            gap: 1rem;
-            margin-inline-start: 0;
-        }
+    .modal-main-content {
+        padding: 0 16px 16px;
     }
 }
