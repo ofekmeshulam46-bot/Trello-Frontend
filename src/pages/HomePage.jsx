@@ -76,16 +76,28 @@ export function HomePage() {
               <span className="home-feature-number">03</span>
               <h2>Simple Rearrangement</h2>
               <p>
-                Drag and drop groups and tasks to easily rearrange your
+                Drag and drop lists and tasks to easily rearrange your
                 workspace.
                 <p>
-                  Move tasks between lists, reorder groups, and organize your
+                  Move tasks between lists, reorder lists, and organize your
                   projects just the way you like.
                 </p>
               </p>
             </article>
           </div>
-
+          <section className="home-about-section">
+            <div>
+              <p className="home-about-eyebrow">Meet the team</p>
+              <h2>About Us</h2>
+              <p>
+                Learn more about the team, our vision, and the ideas behind this
+                Trello-inspired workspace.
+              </p>
+            </div>
+            <Link className="home-about-link" to="/about">
+              Read about us
+            </Link>
+          </section>
           <section className="home-explore-section" aria-label="Explore boards">
             <Link className="home-boards-link home-explore-link" to="/boards">
               Explore our boards
@@ -99,8 +111,8 @@ export function HomePage() {
             <div className="home-showcase-heading">
               <h2 id="home-showcase-title">A workspace for every project</h2>
               <p>
-                Start with a board, shape it with groups, and give every task
-                the details it needs.
+                Start with a board, shape it with lists, and give every task the
+                details it needs.
               </p>
             </div>
 
@@ -317,10 +329,10 @@ export function HomePage() {
                   <span className="home-guide-step-label">
                     04 / REARRANGE WORK
                   </span>
-                  <h3>Move tasks as plans change</h3>
+                  <h3>Move tasks and lists as plans change</h3>
                   <p>
                     Give each task a clear next step. Drag a task into another
-                    group when its status changes, or reorder cards to keep the
+                    list when its status changes, or reorder cards to keep the
                     most important work in view.
                   </p>
                 </div>
@@ -395,8 +407,8 @@ export function HomePage() {
                   </span>
                   <h3>Keep all the task context together</h3>
                   <p>
-                    Write a description, assign members and labels, add checklists ,due dates, labels, comments and follow 
-                    activity.
+                    Write a description, assign members and labels, add
+                    checklists ,due dates, labels, comments and follow activity.
                   </p>
                 </div>
                 <div
@@ -543,20 +555,6 @@ export function HomePage() {
           >
             <Link className="home-boards-link" to="/boards">
               See it in action
-            </Link>
-          </section>
-
-          <section className="home-about-section">
-            <div>
-              <p className="home-about-eyebrow">Meet the team</p>
-              <h2>About Us</h2>
-              <p>
-                Learn more about the team, our vision, and the ideas behind this
-                Trello-inspired workspace.
-              </p>
-            </div>
-            <Link className="home-about-link" to="/about">
-              Read about us
             </Link>
           </section>
         </div>
