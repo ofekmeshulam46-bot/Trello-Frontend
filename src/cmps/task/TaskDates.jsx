@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from "react"
 import DatePicker from "react-datepicker"
-import { ChevronDownIcon, CloseIcon } from "../../assets/icons/task-icons.jsx"
+import { ChevronDownIcon, ClockIcon, CloseIcon } from "../../assets/icons/task-icons.jsx"
 
-export function TaskDates({ dueDate = '', onChange }) {
+export function TaskDates({ dueDate = '', onChange, compact = false }) {
     const [isOpen, setIsOpen] = useState(false)
     const pickerRef = useRef(null)
 
@@ -32,17 +32,23 @@ export function TaskDates({ dueDate = '', onChange }) {
         ? due.toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' })
         : ''
 
-    return <div className="task-detail-field task-attribute-picker task-dates-field" ref={pickerRef}>
-        <span className="task-detail-label">Due date</span>
+    return <div
+        className={`task-detail-field task-attribute-picker task-dates-field${compact ? ' task-dates-field-compact' : ''}`}
+        ref={pickerRef}
+    >
+        {!compact && <span className="task-detail-label">Due date</span>}
         <button
             className="task-due-date-button"
             type="button"
+            aria-label={compact ? 'Open dates' : 'Set due date'}
+            title={compact ? 'Open dates' : undefined}
             aria-expanded={isOpen}
             onClick={() => setIsOpen(open => !open)}
         >
-            <span>{formattedDate || 'Set due date'}</span>
+            {compact && <span className="task-due-date-icon" aria-hidden="true">{ClockIcon}</span>}
+            <span>{compact ? (formattedDate || 'Dates') : (formattedDate || 'Set due date')}</span>
             {isOverdue && <span className="task-due-date-overdue">Overdue</span>}
-            <span className="task-due-date-chevron" aria-hidden="true">{ChevronDownIcon}</span>
+            {!compact && <span className="task-due-date-chevron" aria-hidden="true">{ChevronDownIcon}</span>}
         </button>
         {isOpen && (
             <div className="task-toolbar-popover task-date-picker" role="dialog" aria-label="Dates">
