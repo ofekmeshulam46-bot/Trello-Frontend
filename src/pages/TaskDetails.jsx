@@ -9,13 +9,10 @@ import { TaskLabels } from "../cmps/task/TaskLabels.jsx"
 import { TaskMembers } from "../cmps/task/TaskMembers.jsx"
 import { TaskHeader } from "../cmps/task/TaskHeader.jsx"
 import { TaskAddMenu } from "../cmps/task/TaskAddMenu.jsx"
+import { TaskChecklists } from "../cmps/task/TaskChecklists.jsx"
 import {
     AttachmentIcon,
     CircleIcon,
-    ChecklistIcon,
-    ChevronDownIcon,
-    ChevronRightIcon,
-    CloseIcon,
     CommentIcon,
     CustomFieldsIcon,
     PriorityIcon,
@@ -25,14 +22,6 @@ export function TaskDetails() {
     const [title, setTitle] = useState('')
     const [comment, setComment] = useState('')
     const [saveError, setSaveError] = useState('')
-    const [showCheckedItems, setShowCheckedItems] = useState(false)
-    const [activeChecklistId, setActiveChecklistId] = useState('')
-    const [newChecklistItemTitle, setNewChecklistItemTitle] = useState('')
-    const [isAddChecklistOpen, setIsAddChecklistOpen] = useState(false)
-    const [newChecklistTitle, setNewChecklistTitle] = useState('Checklist')
-    const [copyChecklistId, setCopyChecklistId] = useState('')
-    const [checklistCreateError, setChecklistCreateError] = useState('')
-    const [collapsedChecklistIds, setCollapsedChecklistIds] = useState([])
 
     const navigate = useNavigate()
     const { boardId, taskId } = useParams()
@@ -57,16 +46,12 @@ export function TaskDetails() {
     useEffect(() => {
         function onKeyDown(ev) {
             if (ev.key !== 'Escape') return
-            if (isAddChecklistOpen) {
-                setIsAddChecklistOpen(false)
-                return
-            }
             navigate(`/board/${boardId}`)
         }
 
         window.addEventListener('keydown', onKeyDown)
         return () => window.removeEventListener('keydown', onKeyDown)
-    }, [boardId, isAddChecklistOpen, navigate])
+    }, [boardId, navigate])
 
     function onClose() {
         navigate(`/board/${boardId}`)
@@ -87,109 +72,6 @@ export function TaskDetails() {
 
     async function onSaveField(field, value) {
         return onSaveFields({ [field]: value })
-    }
-
-    async function onToggleChecklistItem(checklistId, todoId, isDone) {
-        const updatedChecklists = checklists.map(checklist => checklist.id !== checklistId
-            ? checklist
-            : {
-                ...checklist,
-                todos: (checklist.todos || []).map(todo => todo.id === todoId
-                    ? { ...todo, isDone }
-                    : todo)
-            })
-
-        await onSaveField('checklists', updatedChecklists)
-    }
-
-    function onOpenChecklist() {
-        if (isAddChecklistOpen) {
-            setIsAddChecklistOpen(false)
-            return
-        }
-
-        setNewChecklistTitle('Checklist')
-        setCopyChecklistId('')
-        setChecklistCreateError('')
-        setActiveChecklistId('')
-        setIsAddChecklistOpen(true)
-    }
-
-    async function onCreateChecklist(ev) {
-        ev.preventDefault()
-        const checklistTitle = newChecklistTitle.trim()
-        if (!checklistTitle) return
-
-        const sourceChecklist = checklists.find(checklist => checklist.id === copyChecklistId)
-        const checklistId = makeId()
-        const newChecklist = {
-            id: checklistId,
-            title: checklistTitle,
-            todos: (sourceChecklist?.todos || []).map(todo => ({
-                id: makeId(),
-                title: todo.title,
-                isDone: false,
-            })),
-        }
-        const wasSaved = await onSaveField('checklists', [...checklists, newChecklist])
-        if (!wasSaved) {
-            setChecklistCreateError('Unable to create checklist. Please try again.')
-            return
-        }
-
-        setChecklistCreateError('')
-        setIsAddChecklistOpen(false)
-        setCollapsedChecklistIds(ids => ids.filter(id => id !== checklistId))
-        setActiveChecklistId(checklistId)
-        setNewChecklistItemTitle('')
-        requestAnimationFrame(() => {
-            document.getElementById(`task-checklist-${checklistId}`)?.scrollIntoView({ behavior: 'smooth' })
-        })
-    }
-
-    async function onDeleteChecklist(checklistId) {
-        const wasSaved = await onSaveField(
-            'checklists',
-            checklists.filter(checklist => checklist.id !== checklistId)
-        )
-        if (!wasSaved) return
-
-        setCollapsedChecklistIds(ids => ids.filter(id => id !== checklistId))
-        if (activeChecklistId === checklistId) {
-            setActiveChecklistId('')
-            setNewChecklistItemTitle('')
-        }
-    }
-
-    function onToggleChecklistExpanded(checklistId) {
-        setCollapsedChecklistIds(ids => ids.includes(checklistId)
-            ? ids.filter(id => id !== checklistId)
-            : [...ids, checklistId])
-    }
-
-    async function onAddChecklistItem(ev, checklist) {
-        ev.preventDefault()
-        const itemTitle = newChecklistItemTitle.trim()
-        if (!itemTitle) return
-
-        const input = ev.currentTarget.querySelector('input')
-        const updatedChecklists = checklists.map(currentChecklist =>
-            currentChecklist.id !== checklist.id
-                ? currentChecklist
-                : {
-                    ...currentChecklist,
-                    todos: [
-                        ...(currentChecklist.todos || []),
-                        { id: makeId(), title: itemTitle, isDone: false }
-                    ]
-                }
-        )
-
-        const wasSaved = await onSaveField('checklists', updatedChecklists)
-        if (wasSaved) {
-            setNewChecklistItemTitle('')
-            requestAnimationFrame(() => input?.focus())
-        }
     }
 
     async function onCreateLabel(labelData) {
@@ -301,275 +183,92 @@ export function TaskDetails() {
                             </div>
                         </div>
 
-                        <div className="modal-main-content">
-                            <div className="modal-action-pills" role="group" aria-label="Task actions">
-                                <TaskAddMenu />
-                                {!hasTaskDates && (
-                                    <TaskDates
-                                        compact
-                                        dueDate={task.dueDate || ''}
-                                        startDate={task.startDate || ''}
-                                        dueTime={task.dueTime || ''}
-                                        recurring={task.recurring || 'never'}
-                                        reminder={task.reminder || '1d'}
-                                        onChange={onSaveFields}
-                                    />
-                                )}
-                                <div className="task-checklist-action-wrap">
-                                    <button
-                                        className="task-toolbar-button modal-action-button"
-                                        type="button"
-                                        aria-haspopup="dialog"
-                                        aria-expanded={isAddChecklistOpen}
-                                        onClick={onOpenChecklist}
-                                    >
-                                        <span aria-hidden="true">{ChecklistIcon}</span>
-                                        Checklist
-                                    </button>
-                                    {isAddChecklistOpen && (
-                                        <form
-                                            className="task-checklist-create-popover"
-                                            role="dialog"
-                                            aria-label="Add checklist"
-                                            onSubmit={onCreateChecklist}
-                                        >
-                                            <header className="task-checklist-create-header">
-                                                <h3>Add checklist</h3>
-                                                <button
-                                                    type="button"
-                                                    aria-label="Close"
-                                                    onClick={() => setIsAddChecklistOpen(false)}
-                                                >
-                                                    {CloseIcon}
-                                                </button>
-                                            </header>
-                                            <label htmlFor="task-new-checklist-title">Title</label>
-                                            <input
-                                                id="task-new-checklist-title"
-                                                autoFocus
-                                                value={newChecklistTitle}
-                                                onFocus={ev => ev.currentTarget.select()}
-                                                onChange={ev => {
-                                                    setNewChecklistTitle(ev.target.value)
-                                                    setChecklistCreateError('')
-                                                }}
-                                                required
+                        <TaskChecklists
+                            checklists={checklists}
+                            onSave={updatedChecklists => onSaveField('checklists', updatedChecklists)}
+                        >
+                            {({ action, sections }) => (
+                                <div className="modal-main-content">
+                                    <div className="modal-action-pills" role="group" aria-label="Task actions">
+                                        <TaskAddMenu />
+                                        {!hasTaskDates && (
+                                            <TaskDates
+                                                compact
+                                                dueDate={task.dueDate || ''}
+                                                startDate={task.startDate || ''}
+                                                dueTime={task.dueTime || ''}
+                                                recurring={task.recurring || 'never'}
+                                                reminder={task.reminder || '1d'}
+                                                onChange={onSaveFields}
                                             />
-                                            <label htmlFor="task-copy-checklist">Copy items from...</label>
-                                            <select
-                                                id="task-copy-checklist"
-                                                value={copyChecklistId}
-                                                onChange={ev => setCopyChecklistId(ev.target.value)}
-                                            >
-                                                <option value="">(none)</option>
-                                                {checklists.map(checklist => (
-                                                    <option key={checklist.id} value={checklist.id}>
-                                                        {checklist.title || 'Checklist'}
-                                                    </option>
-                                                ))}
-                                            </select>
-                                            {checklistCreateError && (
-                                                <p className="task-checklist-create-error" role="alert">
-                                                    {checklistCreateError}
-                                                </p>
-                                            )}
-                                            <button className="task-checklist-create-submit" type="submit">
-                                                Add
-                                            </button>
-                                        </form>
-                                    )}
-                                </div>
-                                <button
-                                    className="task-toolbar-button"
-                                    type="button"
-                                    aria-label="Attachment"
-                                    title="Attachment"
-                                >
-                                    <span aria-hidden="true">{AttachmentIcon}</span>
-                                    Attachment
-                                </button>
-                            </div>
+                                        )}
+                                        {action}
+                                        <button
+                                            className="task-toolbar-button"
+                                            type="button"
+                                            aria-label="Attachment"
+                                            title="Attachment"
+                                        >
+                                            <span aria-hidden="true">{AttachmentIcon}</span>
+                                            Attachment
+                                        </button>
+                                    </div>
 
-                            <div className="modal-task-fields">
-                                <TaskMembers
-                                    members={board?.members || []}
-                                    memberIds={task.memberIds || []}
-                                    onChange={memberIds => onSaveField('memberIds', memberIds)}
-                                />
-                                <TaskLabels
-                                    labels={board?.labels || []}
-                                    labelIds={task.labelIds || []}
-                                    onChange={labelIds => onSaveField('labelIds', labelIds)}
-                                    onCreateLabel={onCreateLabel}
-                                />
-                                {hasTaskDates && (
-                                    <TaskDates
-                                        dueDate={task.dueDate || ''}
-                                        startDate={task.startDate || ''}
-                                        dueTime={task.dueTime || ''}
-                                        recurring={task.recurring || 'never'}
-                                        reminder={task.reminder || '1d'}
-                                        onChange={onSaveFields}
+                                    <div className="modal-task-fields">
+                                        <TaskMembers
+                                            members={board?.members || []}
+                                            memberIds={task.memberIds || []}
+                                            onChange={memberIds => onSaveField('memberIds', memberIds)}
+                                        />
+                                        <TaskLabels
+                                            labels={board?.labels || []}
+                                            labelIds={task.labelIds || []}
+                                            onChange={labelIds => onSaveField('labelIds', labelIds)}
+                                            onCreateLabel={onCreateLabel}
+                                        />
+                                        {hasTaskDates && (
+                                            <TaskDates
+                                                dueDate={task.dueDate || ''}
+                                                startDate={task.startDate || ''}
+                                                dueTime={task.dueTime || ''}
+                                                recurring={task.recurring || 'never'}
+                                                reminder={task.reminder || '1d'}
+                                                onChange={onSaveFields}
+                                            />
+                                        )}
+                                    </div>
+
+                                    <TaskDescription
+                                        savedDescription={task.description || ''}
+                                        onSaveDescription={description => onSaveField('description', description)}
                                     />
-                                )}
-                            </div>
 
-                            <TaskDescription
-                                savedDescription={task.description || ''}
-                                onSaveDescription={description => onSaveField('description', description)}
-                            />
-
-                            <section className="modal-section custom-fields-section">
-                                <div className="section-header">
-                                    <h2><span aria-hidden="true">{CustomFieldsIcon}</span>Custom Fields</h2>
-                                    
-                                </div>
-                                <label className="modal-priority-label" htmlFor="task-priority">
-                                    <span aria-hidden="true">{PriorityIcon}</span>
-                                    Priority
-                                </label>
-                                <select
-                                    className="modal-priority-select"
-                                    id="task-priority"
-                                    value={task.priority || ''}
-                                    onChange={ev => onSaveField('priority', ev.target.value)}
-                                >
-                                    <option value="">Select...</option>
-                                    <option value="low">Low</option>
-                                    <option value="medium">Medium</option>
-                                    <option value="high">High</option>
-                                    <option value="critical">Critical</option>
-                                </select>
-                            </section>
-
-                            {checklists.map(checklist => {
-                                const todos = checklist.todos || []
-                                const isExpanded = !collapsedChecklistIds.includes(checklist.id)
-                                const checkedCount = todos.filter(todo => todo.isDone).length
-                                const progress = todos.length
-                                    ? Math.round((checkedCount / todos.length) * 100)
-                                    : 0
-
-                                return (
-                                    <section
-                                        className="modal-section task-checklist-section"
-                                        id={`task-checklist-${checklist.id}`}
-                                        key={checklist.id}
-                                    >
+                                    <section className="modal-section custom-fields-section">
                                         <div className="section-header">
-                                            <h2>
-                                                <button
-                                                    className="task-checklist-heading-toggle"
-                                                    type="button"
-                                                    aria-label={`${isExpanded ? 'Collapse' : 'Expand'} ${checklist.title || 'Checklist'}`}
-                                                    aria-expanded={isExpanded}
-                                                    onClick={() => onToggleChecklistExpanded(checklist.id)}
-                                                >
-                                                    {isExpanded ? (
-                                                        <>
-                                                            <span className="task-checklist-toggle-default">{ChecklistIcon}</span>
-                                                            <span className="task-checklist-toggle-hover">{ChevronDownIcon}</span>
-                                                        </>
-                                                    ) : ChevronRightIcon}
-                                                </button>
-                                                {checklist.title || 'Checklist'}
-                                            </h2>
-                                            {isExpanded && (
-                                                <div className="task-checklist-actions">
-                                                    <button
-                                                        className="task-checklist-toggle"
-                                                        type="button"
-                                                        onClick={() => setShowCheckedItems(showing => !showing)}
-                                                    >
-                                                        {showCheckedItems ? 'Hide' : 'Show'} checked items ({checkedCount})
-                                                    </button>
-                                                    <button
-                                                        className="task-checklist-delete"
-                                                        type="button"
-                                                        onClick={() => onDeleteChecklist(checklist.id)}
-                                                    >
-                                                        Delete
-                                                    </button>
-                                                </div>
-                                            )}
+                                            <h2><span aria-hidden="true">{CustomFieldsIcon}</span>Custom Fields</h2>
                                         </div>
-                                        <div className="task-checklist-content" hidden={!isExpanded}>
-                                            <div className="task-checklist">
-                                                <div className="task-checklist-progress-row">
-                                                    <span>{progress}%</span>
-                                                    <div
-                                                        className="task-checklist-progress-track"
-                                                        role="progressbar"
-                                                        aria-label={`${checklist.title || 'Checklist'} progress`}
-                                                        aria-valuemin="0"
-                                                        aria-valuemax="100"
-                                                        aria-valuenow={progress}
-                                                    >
-                                                        <div
-                                                            className="task-checklist-progress-fill"
-                                                            style={{ width: `${progress}%` }}
-                                                        />
-                                                    </div>
-                                                </div>
-                                                {todos
-                                                    .filter(todo => showCheckedItems || !todo.isDone)
-                                                    .map(todo => (
-                                                        <label className="task-checklist-item" key={todo.id}>
-                                                            <input
-                                                                type="checkbox"
-                                                                checked={Boolean(todo.isDone)}
-                                                                onChange={ev => onToggleChecklistItem(
-                                                                    checklist.id,
-                                                                    todo.id,
-                                                                    ev.target.checked
-                                                                )}
-                                                            />
-                                                            <span>{todo.title}</span>
-                                                        </label>
-                                                    ))}
-
-                                                {activeChecklistId === checklist.id ? (
-                                                    <form
-                                                        className="task-add-todo-form"
-                                                        onSubmit={ev => onAddChecklistItem(ev, checklist)}
-                                                    >
-                                                        <input
-                                                            type="text"
-                                                            aria-label="New checklist item"
-                                                            placeholder="Add an item"
-                                                            value={newChecklistItemTitle}
-                                                            onChange={ev => setNewChecklistItemTitle(ev.target.value)}
-                                                            autoFocus
-                                                        />
-                                                        <button type="submit" disabled={!newChecklistItemTitle.trim()}>
-                                                            Add
-                                                        </button>
-                                                        <button
-                                                            type="button"
-                                                            onClick={() => {
-                                                                setActiveChecklistId('')
-                                                                setNewChecklistItemTitle('')
-                                                            }}
-                                                        >
-                                                            Cancel
-                                                        </button>
-                                                    </form>
-                                                ) : (
-                                                    <button
-                                                        className="task-checklist-add-button"
-                                                        type="button"
-                                                        onClick={() => setActiveChecklistId(checklist.id)}
-                                                    >
-                                                        Add an item
-                                                    </button>
-                                                )}
-                                            </div>
-                                        </div>
+                                        <label className="modal-priority-label" htmlFor="task-priority">
+                                            <span aria-hidden="true">{PriorityIcon}</span>
+                                            Priority
+                                        </label>
+                                        <select
+                                            className="modal-priority-select"
+                                            id="task-priority"
+                                            value={task.priority || ''}
+                                            onChange={ev => onSaveField('priority', ev.target.value)}
+                                        >
+                                            <option value="">Select...</option>
+                                            <option value="low">Low</option>
+                                            <option value="medium">Medium</option>
+                                            <option value="high">High</option>
+                                            <option value="critical">Critical</option>
+                                        </select>
                                     </section>
-                                )
-                            })}
 
-                        </div>
+                                    {sections}
+                                </div>
+                            )}
+                        </TaskChecklists>
                     </main>
 
                     <aside className="modal-sidebar-column">
