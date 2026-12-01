@@ -32,11 +32,20 @@
 .task-label-picker-panel {
     top: calc(100% + 6px);
     width: 340px;
+    box-sizing: border-box;
     max-width: calc(100vw - 48px);
     max-height: min(72vh, 560px);
     overflow-y: auto;
     gap: 8px;
     padding: 10px 12px 12px;
+}
+
+.task-member-picker {
+    width: 244px;
+    min-width: 0;
+    max-width: calc(100vw - 20px);
+    gap: 6px;
+    padding: 0 10px 16px;
 }
 
 .task-picker-header {
@@ -55,6 +64,11 @@
     font-weight: 650;
 }
 
+.task-member-picker .task-picker-header h3,
+.task-label-picker-panel .task-picker-header h3 {
+    font-size: 12px;
+}
+
 .task-picker-header button {
     position: absolute;
     top: 0;
@@ -70,6 +84,12 @@
     color: #44546f;
     font-size: 21px;
     line-height: 1;
+}
+
+.task-member-picker .task-picker-header button,
+.task-label-picker-panel .task-picker-header button {
+    width: 24px;
+    height: 24px;
 }
 
 .task-picker-header button:hover {
@@ -91,11 +111,32 @@
     box-shadow: 0 0 0 1px #388bff;
 }
 
+.task-member-picker .task-picker-search,
+.task-label-picker-panel .task-picker-search {
+    min-height: 30px;
+    border: 1px solid #c1c7d0;
+    border-radius: 4px;
+    padding: 4px 8px;
+    font-size: 12px;
+}
+
+.task-member-picker .task-picker-search:focus,
+.task-label-picker-panel .task-picker-search:focus {
+    border-color: #388bff;
+    outline: 1px solid #388bff;
+}
+
 .task-picker-section h4 {
     margin: 4px 0 8px;
     color: #626f86;
     font-size: 12px;
     font-weight: 650;
+}
+
+.task-member-picker .task-picker-section h4,
+.task-label-picker-panel .task-picker-section h4 {
+    margin: 4px 0;
+    font-size: 11px;
 }
 
 .task-picker-empty {
