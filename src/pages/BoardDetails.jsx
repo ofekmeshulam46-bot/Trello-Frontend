@@ -152,6 +152,7 @@ export function BoardDetails() {
     }}
     aria-label={board.isStarred ? 'Unstar board' : 'Star board'}
     title={board.isStarred ? 'Remove from starred boards' : 'Star board'}
+    aria-pressed={board.isStarred === true}
     style={{
         color: board.isStarred ? '#FFD700' : 'white'
     }}

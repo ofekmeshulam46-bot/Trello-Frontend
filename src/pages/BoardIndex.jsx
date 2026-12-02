@@ -1,21 +1,19 @@
-import { useEffect, useState } from 'react'
-import { useSelector } from 'react-redux'
-import { useLocation, useNavigate } from 'react-router-dom'
+import { useEffect, useState } from "react"
+import { useSelector } from "react-redux"
+import { useLocation, useNavigate } from "react-router-dom"
 
-import { BoardList } from '../cmps/BoardList.jsx'
-import { BoardEdit } from '../cmps/BoardEdit.jsx'
-import { BoardSidebar } from '../cmps/BoardSidebar.jsx'
-import {
-    StarIcon,
-} from '../assets/icons/BoardIndex/board-icons.jsx'
+import { BoardList } from "../cmps/BoardList.jsx"
+import { BoardEdit } from "../cmps/BoardEdit.jsx"
+import { BoardSidebar } from "../cmps/BoardSidebar.jsx"
+import { StarIcon } from "../assets/icons/BoardIndex/board-icons.jsx"
 
-import { showSuccessMsg, showErrorMsg } from '../services/event-bus.service.js'
-import { boardService } from '../services/board/board.service.local.js'
+import { showSuccessMsg, showErrorMsg } from "../services/event-bus.service.js"
+import { boardService } from "../services/board/board.service.local.js"
 import {
-    loadBoards,
-    removeBoard,
-    saveBoard,
-} from '../store/actions/board.actions.js'
+  loadBoards,
+  removeBoard,
+  saveBoard,
+} from "../store/actions/board.actions.js"
 
 export function BoardIndex() {
   const location = useLocation()
@@ -34,9 +32,11 @@ export function BoardIndex() {
   useEffect(() => {
     if (!location.state?.openCreateBoard) return
 
-    const createButton = document.querySelector('.app-header .board-create')
+    const createButton = document.querySelector(".app-header .board-create")
     if (!createButton) {
-      console.error('Cannot open create board modal: Create button was not found')
+      console.error(
+        "Cannot open create board modal: Create button was not found",
+      )
       navigate(location.pathname, { replace: true, state: null })
       return
     }
@@ -72,7 +72,7 @@ export function BoardIndex() {
   function onEditBoard(board, source) {
     const boardToClone = structuredClone(board)
     setCreateBoardToEdit(null)
-    if (source === 'starred') {
+    if (source === "starred") {
       setWorkspaceBoardToEdit(null)
       setStarredBoardToEdit(boardToClone)
       return
@@ -84,9 +84,11 @@ export function BoardIndex() {
   async function onSaveBoard(board) {
     try {
       const savedBoard = await saveBoard(board)
-      showSuccessMsg(board._id
-        ? `Board "${savedBoard.title}" has been updated`
-        : `Board "${savedBoard.title}" has been added`)
+      showSuccessMsg(
+        board._id
+          ? `Board "${savedBoard.title}" has been updated`
+          : `Board "${savedBoard.title}" has been added`,
+      )
       setStarredBoardToEdit(null)
       setWorkspaceBoardToEdit(null)
       setCreateBoardToEdit(null)
@@ -98,9 +100,7 @@ export function BoardIndex() {
   }
 
   async function onToggleStar(board) {
-    const isStarred = board.isStarred === true
-      ? false
-      : true
+    const isStarred = board.isStarred === true ? false : true
     const boardToUpdate = {
       ...structuredClone(board),
       isStarred,
@@ -121,11 +121,11 @@ export function BoardIndex() {
       <main className="board-main">
         {starredBoards.length > 0 && (
           <section className="board-section starred-boards-section">
-            <h3 className="board-section-title">
+            <h3 className="starred-boards-title">
               <span className="board-section-icon" aria-hidden="true">
                 {StarIcon}
               </span>
-              <span>Starred Boards</span>
+              <span className="starred-boards-label">Starred Boards</span>
             </h3>
             <BoardList
               boards={starredBoards}
@@ -135,7 +135,6 @@ export function BoardIndex() {
               onToggleStar={onToggleStar}
               showCreateBoard={false}
               showBoardActions={true}
-              listClassName="starred-boards-list"
               boardToEdit={starredBoardToEdit}
               listSource="starred"
               onSaveBoard={onSaveBoard}
@@ -145,28 +144,33 @@ export function BoardIndex() {
             />
           </section>
         )}
-
-        <h3 className="workspace-title">YOUR WORKSPACES</h3>
-        <div className="workspace-header">
-          <span className="workspace-logo">T</span>
-          <h3 className="workspace-name">Trello Workspace</h3>
+        <div className="workspace-group">
+          <h3 className="workspace-title">YOUR WORKSPACES</h3>
+          <section className="board-section workspace-boards-section">
+            <div className="workspace-header">
+              <span className="workspace-logo" aria-hidden="true">T</span>
+              <h3 className="workspace-name">Trello Workspace</h3>
+            </div>
+            <BoardList
+              boards={boards}
+              onRemoveBoard={onRemoveBoard}
+              onEditBoard={onEditBoard}
+              onAddBoard={onAddBoard}
+              onToggleStar={onToggleStar}
+              boardToEdit={
+                createBoardToEdit && !createModalPosition
+                  ? createBoardToEdit
+                  : workspaceBoardToEdit
+              }
+              listSource="workspace"
+              onSaveBoard={onSaveBoard}
+              onCancelEdit={() => {
+                setCreateBoardToEdit(null)
+                setWorkspaceBoardToEdit(null)
+              }}
+            />
+          </section>
         </div>
-        <BoardList
-          boards={boards}
-          onRemoveBoard={onRemoveBoard}
-          onEditBoard={onEditBoard}
-          onAddBoard={onAddBoard}
-          onToggleStar={onToggleStar}
-          boardToEdit={createBoardToEdit && !createModalPosition
-            ? createBoardToEdit
-            : workspaceBoardToEdit}
-          listSource="workspace"
-          onSaveBoard={onSaveBoard}
-          onCancelEdit={() => {
-            setCreateBoardToEdit(null)
-            setWorkspaceBoardToEdit(null)
-          }}
-        />
       </main>
       {createBoardToEdit && createModalPosition && (
         <BoardEdit

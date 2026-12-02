@@ -3,7 +3,6 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) 620px minmax(0, 1fr);
   height: 48px;
-  width: 100vw;
   box-sizing: border-box;
   align-items: center;
   column-gap: 8px;
