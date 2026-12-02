@@ -28,10 +28,10 @@ export function BoardSidebar() {
 
             <div className="sidebar-workspaces">
                 <h4>Workspaces</h4>
-                <button className="sidebar-workspace" type="button">
+                <div className="sidebar-workspace">
                     <span className="sidebar-workspace-logo">T</span>
                     <span>Trello Workspace</span>
-                </button>
+                </div>
             </div>
         </aside>
     )

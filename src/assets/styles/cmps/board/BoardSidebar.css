@@ -81,7 +81,6 @@
         align-items: center;
         gap: 10px;
 
-        border: 0;
         border-radius: 3px;
         background: transparent;
         margin: 0;
@@ -90,11 +89,6 @@
         font: inherit;
         font-size: 15px;
         text-align: start;
-        cursor: pointer;
-
-        &:hover {
-            background: var(--board-hover);
-        }
     }
 
     & .sidebar-workspace-logo {
