@@ -2,7 +2,6 @@ import { NavLink } from 'react-router-dom'
 
 import {
     BoardsIcon,
-    ChevronDownIcon,
     HomeIcon,
 } from '../assets/icons/BoardIndex/board-icons.jsx'
 
@@ -32,7 +31,6 @@ export function BoardSidebar() {
                 <button className="sidebar-workspace" type="button">
                     <span className="sidebar-workspace-logo">T</span>
                     <span>Trello Workspace</span>
-                    {ChevronDownIcon}
                 </button>
             </div>
         </aside>
