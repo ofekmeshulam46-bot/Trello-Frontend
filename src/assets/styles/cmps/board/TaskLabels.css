@@ -219,13 +219,6 @@
     cursor: pointer;
 }
 
-@media (max-width: 760px) {
-    .task-label-options {
-        max-width: 100%;
-        overflow-x: auto;
-    }
-}
-
 .modal-task-fields .task-label-chip {
     min-height: 26px;
     padding: 4px 10px;

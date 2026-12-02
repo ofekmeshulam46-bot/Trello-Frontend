@@ -404,7 +404,6 @@
         right: 0;
         z-index: 100;
         width: 280px;
-        box-sizing: border-box;
         padding: 16px;
         background: #fff;
         color: #172b4d;
@@ -464,31 +463,6 @@
     }
 }
 
-@media (max-width: 600px) {
-    .board-details {
-        & .board-toolbar {
-            padding-inline: 12px;
-        }
-
-        & .board-toolbar-actions {
-            gap: 1px;
-        }
-
-        & .board-toolbar-actions button:not(.board-share) {
-            display: none;
-        }
-
-        & .board-member:nth-child(n + 4) {
-            display: none;
-        }
-
-        & .group-preview {
-            max-height: calc(100vh - 160px);
-        }
-
-    }
-}
-
 /* Task Delete Button */
 
 .board-details .task-preview-wrapper {
@@ -545,7 +519,6 @@
 .board-details .add-task-input {
     width: 100%;
     min-height: 64px;
-    box-sizing: border-box;
     padding: 10px;
     resize: vertical;
     border: none;
@@ -605,7 +578,6 @@
     flex-direction: column;
     gap: 8px;
     width: 100%;
-    box-sizing: border-box;
     padding: 8px;
     border-radius: 10px;
     background: #f1f2f4;
@@ -613,7 +585,6 @@
 
 .board-details .add-group-input {
     width: 100%;
-    box-sizing: border-box;
     padding: 10px;
     border: 2px solid #0c66e4;
     border-radius: 4px;

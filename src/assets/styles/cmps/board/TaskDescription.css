@@ -272,29 +272,6 @@
     padding: 2px 4px;
 }
 
-@media (max-width: 760px) {
-    .task-description-editor,
-    .task-description-display {
-        width: 100%;
-        margin-left: 0;
-    }
-
-
-    .task-description-tool {
-        min-width: 25px;
-        font-size: 15px;
-    }
-
-    .task-description-text-style {
-        min-width: 42px;
-    }
-
-    .task-description-section .task-description-editor-frame textarea {
-        min-height: 160px;
-        padding: 20px;
-    }
-}
-
 .modal-main-content > .task-description-section {
     margin: 0;
 }

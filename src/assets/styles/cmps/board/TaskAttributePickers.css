@@ -32,7 +32,6 @@
 .task-label-picker-panel {
     top: calc(100% + 6px);
     width: 340px;
-    box-sizing: border-box;
     max-width: calc(100vw - 48px);
     max-height: min(72vh, 560px);
     overflow-y: auto;

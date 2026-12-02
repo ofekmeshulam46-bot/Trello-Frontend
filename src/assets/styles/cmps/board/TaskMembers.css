@@ -121,9 +121,3 @@
     font-size: 11px;
 }
 
-@media (max-width: 760px) {
-    .task-members-popover,
-    .task-member-picker {
-        left: 0;
-    }
-}

@@ -42,11 +42,14 @@ export function BoardIndex() {
     }
 
     const rect = createButton.getBoundingClientRect()
+    const zoom = Number.parseFloat(
+      window.getComputedStyle(document.documentElement).zoom,
+    ) || 1
     setStarredBoardToEdit(null)
     setWorkspaceBoardToEdit(null)
     setCreateModalPosition({
-      left: rect.left,
-      top: rect.bottom,
+      left: rect.left / zoom,
+      top: rect.bottom / zoom,
     })
     setCreateBoardToEdit(boardService.getEmptyBoard())
     navigate(location.pathname, { replace: true, state: null })
