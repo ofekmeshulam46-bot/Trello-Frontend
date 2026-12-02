@@ -23,6 +23,16 @@
     }
 }
 
+@media (min-width: 1452px) {
+    .home .home-main {
+        justify-items: start;
+    }
+
+    .home .home-content {
+        margin-inline-start: calc((100% - 780px - 320px) / 2);
+    }
+}
+
 @media (max-width: 900px) {
     .home {
         grid-template-columns: 220px minmax(0, 1fr);

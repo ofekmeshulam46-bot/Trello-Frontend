@@ -1,5 +1,7 @@
 .app-header {
   z-index: 100;
+  position: sticky;
+  top: 0; 
   display: grid;
   grid-template-columns: minmax(0, 1fr) 780px minmax(0, 1fr);
   height: 48px;

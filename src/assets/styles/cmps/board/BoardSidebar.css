@@ -1,5 +1,10 @@
 .board-sidebar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
     height: 100%;
+    --sidebar-section-inline-padding: 16px;
+    --sidebar-row-inline-padding: 12px;
 
     border-inline-end: 0;
     background: var(--board-surface);
@@ -9,12 +14,13 @@
         display: grid;
         gap: 1px;
 
-        padding: 24px 16px 16px;
+        padding: 24px var(--sidebar-section-inline-padding) 16px;
         border-block-end: 1px solid var(--board-border);
     }
 
     & .sidebar-nav-item {
-        display: flex;
+        display: grid;
+        grid-template-columns: 16px minmax(0, 1fr);
         width: 100%;
         height: 36px;
         align-items: center;
@@ -23,7 +29,7 @@
         border: 0;
         border-radius: 3px;
         background: transparent;
-        padding-inline: 12px;
+        padding-inline: var(--sidebar-row-inline-padding);
         color: var(--board-text);
         font: inherit;
         font-size: 15px;
@@ -53,11 +59,13 @@
     }
 
     & .sidebar-workspaces {
-        padding: 24px 16px 16px;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        padding: 24px var(--sidebar-section-inline-padding) 16px;
 
         & h4 {
             margin: 0 0 8px;
-            padding-inline: 12px;
+            padding-inline: var(--sidebar-row-inline-padding);
 
             color: var(--board-muted-text);
             font-size: 13px;
@@ -66,7 +74,8 @@
     }
 
     & .sidebar-workspace {
-        display: flex;
+        display: grid;
+        grid-template-columns: 24px minmax(0, 1fr) 18px;
         width: 100%;
         height: 36px;
         align-items: center;
@@ -75,7 +84,8 @@
         border: 0;
         border-radius: 3px;
         background: transparent;
-        padding-inline: 12px;
+        margin: 0;
+        padding-inline: var(--sidebar-row-inline-padding);
         color: var(--board-text);
         font: inherit;
         font-size: 15px;
@@ -105,10 +115,12 @@
         place-items: center;
         flex: 0 0 auto;
 
-        border-radius: 3px;
-        background: var(--board-green);
+        border-radius: 4px;
+        background: linear-gradient(180deg, #008f83 0%, #36c995 100%);
         color: var(--board-surface);
         font-size: 17px;
         font-weight: 700;
+        line-height: 1;
+        filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.22));
     }
 }
