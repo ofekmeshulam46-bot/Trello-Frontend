@@ -9,14 +9,14 @@ import { TaskLabels } from "../cmps/task/TaskLabels.jsx"
 import { TaskMembers } from "../cmps/task/TaskMembers.jsx"
 import { TaskHeader } from "../cmps/task/TaskHeader.jsx"
 import { TaskAddMenu } from "../cmps/task/TaskAddMenu.jsx"
-import { CircleIcon, ClockIcon, ChecklistIcon, CommentIcon } from "../assets/icons/task-icons.jsx"
+import { TaskChecklists } from "../cmps/task/TaskChecklists.jsx"
+import { TaskActivity } from "../cmps/task/TaskActivity.jsx"
+import { TaskTitle } from "../cmps/task/TaskTitle.jsx"
+import { TaskPriority } from "../cmps/task/TaskPriority.jsx"
+import { AttachmentIcon } from "../assets/icons/task-icons.jsx"
 
 export function TaskDetails() {
-    const [title, setTitle] = useState('')
-    const [comment, setComment] = useState('')
     const [saveError, setSaveError] = useState('')
-
-    const [areDetailsVisible, setAreDetailsVisible] = useState(true)
 
     const navigate = useNavigate()
     const { boardId, taskId } = useParams()
@@ -27,18 +27,17 @@ export function TaskDetails() {
         group.tasks.some(task => task.id === taskId)
     )
     const task = group?.tasks.find(task => task.id === taskId)
+    const hasTaskDates = Boolean(task?.dueDate || task?.startDate)
 
     const activities = (board?.activities || []).filter(activity => activity.task?.id === taskId)
 
     const comments = task?.comments || []
-
-    useEffect(() => {
-        setTitle(task?.title || '')
-    }, [task?.title])
+    const checklists = task?.checklists || []
 
     useEffect(() => {
         function onKeyDown(ev) {
-            if (ev.key === 'Escape') navigate(`/board/${boardId}`)
+            if (ev.key !== 'Escape') return
+            navigate(`/board/${boardId}`)
         }
 
         window.addEventListener('keydown', onKeyDown)
@@ -49,17 +48,21 @@ export function TaskDetails() {
         navigate(`/board/${boardId}`)
     }
 
-    async function onSaveField(field, value) {
+    async function onSaveFields(fields) {
         if (!task || !group) return false
         setSaveError('')
         try {
-            await saveTask(boardId, group.id, task.id, { [field]: value })
+            await saveTask(boardId, group.id, task.id, fields)
             return true
         } catch (err) {
             console.error('Unable to save task details', err)
             setSaveError('Unable to save your changes. Please try again.')
             return false
         }
+    }
+
+    async function onSaveField(field, value) {
+        return onSaveFields({ [field]: value })
     }
 
     async function onCreateLabel(labelData) {
@@ -92,10 +95,9 @@ export function TaskDetails() {
         }
     }
 
-    async function onAddComment(ev) {
-        ev.preventDefault()
-        const text = comment.trim()
-        if (!text) return
+    async function onAddComment(commentText) {
+        const text = commentText.trim()
+        if (!text) return false
         const activity = {
             id: makeId(),
             txt: text,
@@ -107,11 +109,12 @@ export function TaskDetails() {
 
         try {
             await addActivity(boardId, activity)
-            setComment('')
             setSaveError('')
+            return true
         } catch (err) {
             console.error('Unable to add task comment', err)
             setSaveError('Unable to post your comment. Please try again.')
+            return false
         }
     }
 
@@ -120,129 +123,119 @@ export function TaskDetails() {
         ...activities
     ].sort((a, b) => b.createdAt - a.createdAt)
 
-    function formatDate(date) {
-        if (!date) return ''
-        const parsedDate = new Date(date)
-        return Number.isNaN(parsedDate.getTime())
-            ? ''
-            : parsedDate.toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })
-    }
-
     if (!task) return null
 
-    return <div
-        className="task-details modal-overlay"
-        onMouseDown={ev => {
-            if (ev.target === ev.currentTarget) onClose()
-        }}
-    >
-        <section className="task-details-modal" role="dialog" aria-modal="true" aria-label="Task details">
-            <TaskHeader
-                task={task}
-                group={group}
-                onClose={onClose}
-            />
-
-
-            <div className={`task-details-columns${areDetailsVisible ? '' : ' details-hidden'}`}>
-                {areDetailsVisible && <main className="task-details-main">
-                    <div className="task-details-title-row">
-                        <span className="task-details-complete" aria-hidden="true">{CircleIcon}</span>
-                        <input
-                            className="task-details-title"
-                            aria-label="Task title"
-                            type="text"
-                            value={title}
-                            onChange={ev => setTitle(ev.target.value)}
-                            onBlur={() => {
-                                if (title !== task.title) onSaveField('title', title)
-                            }}
-                            onKeyDown={ev => {
-                                if (ev.key === 'Enter') ev.currentTarget.blur()
-                            }}
-                        />
-                    </div>
-
-                    <div className="task-details-attributes">
-                        <div className="task-details-actions">
-                            <TaskAddMenu />
-                            <button className="task-toolbar-button" type="button">
-                                <span aria-hidden="true">
-                                    {ClockIcon}
-                                </span>
-                                Dates
-                            </button>
-                            <button className="task-toolbar-button" type="button">
-                                <span aria-hidden="true">
-                                    {ChecklistIcon}
-                                </span>
-                                Checklist
-                            </button>
-                        </div>
-                        <TaskMembers
-                            members={board?.members || []}
-                            memberIds={task?.memberIds || []}
-                            onChange={memberIds => onSaveField('memberIds', memberIds)}
-                        />
-                        <TaskLabels
-                            labels={board?.labels || []}
-                            labelIds={task?.labelIds || []}
-                            onChange={labelIds => onSaveField('labelIds', labelIds)}
-                            onCreateLabel={onCreateLabel}
-                        />
-                        <TaskDates
-                            dueDate={task?.dueDate || ''}
-                            onChange={dueDate => onSaveField('dueDate', dueDate)}
-                        />
-                    </div>
-
-                    <TaskDescription
-                        savedDescription={task?.description || ''}
-                        onSaveDescription={value => onSaveField('description', value)}
+    return (
+        <div
+            className="modal-backdrop"
+            onMouseDown={ev => {
+                if (ev.target === ev.currentTarget) onClose()
+            }}
+        >
+            <div className="modal-dialog" role="dialog" aria-modal="true" aria-label="Task details">
+                <div className="modal-header">
+                    <TaskHeader
+                        task={task}
+                        group={group}
+                        onClose={onClose}
+                        onRemoveCover={() => onSaveField('style', {
+                            ...(task.style || {}),
+                            backgroundImage: '',
+                        })}
                     />
+                </div>
 
-                </main>}
+                <div className="modal-body">
+                    <main className="modal-main-column">
+                        <div className="modal-main-header">
+                            <TaskTitle
+                                savedTitle={task.title || ''}
+                                onSaveTitle={title => onSaveField('title', title)}
+                            />
+                        </div>
 
-                <aside className="task-details-activity">
-                    <div className="task-activity-heading">
-                        <h2><span aria-hidden="true">{CommentIcon}</span>Comments and activity</h2>
+                        <TaskChecklists
+                            checklists={checklists}
+                            onSave={updatedChecklists => onSaveField('checklists', updatedChecklists)}
+                        >
+                            {({ action, sections }) => (
+                                <div className="modal-main-content">
+                                    <div className="modal-action-pills" role="group" aria-label="Task actions">
+                                        <TaskAddMenu />
+                                        {!hasTaskDates && (
+                                            <TaskDates
+                                                compact
+                                                dueDate={task.dueDate || ''}
+                                                startDate={task.startDate || ''}
+                                                dueTime={task.dueTime || ''}
+                                                recurring={task.recurring || 'never'}
+                                                reminder={task.reminder || '1d'}
+                                                onChange={onSaveFields}
+                                            />
+                                        )}
+                                        {action}
+                                        <button
+                                            className="task-toolbar-button"
+                                            type="button"
+                                            aria-label="Attachment"
+                                            title="Attachment"
+                                        >
+                                            <span aria-hidden="true">{AttachmentIcon}</span>
+                                            Attachment
+                                        </button>
+                                    </div>
 
-                    </div>
-                    <form className="task-comment-form" onSubmit={onAddComment}>
-                        <textarea
-                            aria-label="Write a comment"
-                            placeholder="Write a comment..."
-                            value={comment}
-                            onChange={ev => setComment(ev.target.value)}
-                            rows="1"
-                        />
-                        {comment.trim() && <button type="submit">Save</button>}
-                    </form>
+                                    <div className="modal-task-fields">
+                                        <TaskMembers
+                                            members={board?.members || []}
+                                            memberIds={task.memberIds || []}
+                                            onChange={memberIds => onSaveField('memberIds', memberIds)}
+                                        />
+                                        <TaskLabels
+                                            labels={board?.labels || []}
+                                            labelIds={task.labelIds || []}
+                                            onChange={labelIds => onSaveField('labelIds', labelIds)}
+                                            onCreateLabel={onCreateLabel}
+                                        />
+                                        {hasTaskDates && (
+                                            <TaskDates
+                                                dueDate={task.dueDate || ''}
+                                                startDate={task.startDate || ''}
+                                                dueTime={task.dueTime || ''}
+                                                recurring={task.recurring || 'never'}
+                                                reminder={task.reminder || '1d'}
+                                                onChange={onSaveFields}
+                                            />
+                                        )}
+                                    </div>
 
-                    <div className="task-activity-list">
-                        {activityItems.map(item => (
-                            <article className="task-activity-entry" key={item.id}>
-                                <span className="task-activity-avatar">
-                                    {item.byMember?.fullname?.charAt(0).toUpperCase() || '?'}
-                                </span>
-                                <div>
-                                    <p>
-                                        <strong>{item.byMember?.fullname || 'A member'}</strong> {item.txt}
-                                    </p>
-                                    <time>{formatDate(item.createdAt)}</time>
+                                    <TaskDescription
+                                        savedDescription={task.description || ''}
+                                        onSaveDescription={description => onSaveField('description', description)}
+                                    />
+
+                                    <TaskPriority
+                                        priority={task.priority || ''}
+                                        onChange={priority => onSaveField('priority', priority)}
+                                    />
+
+                                    {sections}
                                 </div>
-                            </article>
-                        ))}
+                            )}
+                        </TaskChecklists>
+                    </main>
 
-                        {!activityItems.length && (
-                            <p className="task-activity-empty">
-                                Activity and comments will appear here.
-                            </p>
-                        )}
-                    </div>
-                    {saveError && <p className="task-save-error" role="alert">{saveError}</p>}
-                </aside>
+                    <aside className="modal-sidebar-column">
+                        <TaskActivity
+                            activityItems={activityItems}
+                            onAddComment={onAddComment}
+                            saveError={saveError}
+                        />
+                    </aside>
+                </div>
             </div>
-        </section>
-    </div>
+
+            <div className="modal-floating-dock" aria-hidden="true" />
+        </div>
+    )
 }

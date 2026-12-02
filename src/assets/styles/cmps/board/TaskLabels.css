@@ -1,55 +1,42 @@
-.task-label-pattern {
-    display: inline-block;
-    width: 24px;
-    height: 24px;
-    flex: 0 0 24px;
-    border-radius: 3px;
-    background-color: #172b4d20;
-}
-
-.task-label-pattern-0 {
-    background-image: repeating-linear-gradient(45deg, #172b4d 0 4px, transparent 4px 9px);
-}
-
-.task-label-pattern-1 {
-    background-image: radial-gradient(#172b4d 2px, transparent 2.5px);
-    background-size: 8px 8px;
-}
-
-.task-label-pattern-2 {
-    background-image: repeating-linear-gradient(90deg, #172b4d 0 4px, transparent 4px 8px);
-}
-
-.task-label-pattern-3 {
-    background-image: repeating-linear-gradient(135deg, #172b4d 0 4px, transparent 4px 8px);
-}
-
 .task-label-picker-panel {
-    width: 350px;
+    width: 244px;
+    min-width: 0;
+    max-width: calc(100vw - 20px);
+    gap: 6px;
+    padding: 0 10px 16px;
 }
 
-.task-label-create-trigger {
-    min-height: 38px;
+.task-label-picker-panel .task-label-create-trigger {
+    min-height: 30px;
     border: 1px solid #dfe1e6;
+    border-radius: 4px;
     background: #fff;
+    padding: 4px 8px;
+    color: #172b4d;
+    font: inherit;
+    font-size: 12px;
     text-align: center !important;
+}
+
+.task-label-picker-panel .task-label-create-trigger:hover {
+    background: #f1f2f4;
 }
 
 .task-label-create-form {
     display: grid;
-    gap: 10px;
-    padding: 8px 2px 2px;
+    gap: 12px;
+    padding: 8px 2px;
 }
 
 .task-label-create-preview {
     display: flex;
-    min-height: 38px;
+    min-height: 26px;
     align-items: center;
-    gap: 8px;
     overflow: hidden;
     border-radius: 4px;
-    padding: 5px 8px;
-    color: #172b4d;
+    padding: 4px 8px;
+    font-size: 12px;
+    font-weight: 600;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
@@ -67,12 +54,12 @@
 
 .task-label-create-colors {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 8px;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 5px 8px;
 }
 
 .task-label-create-colors button {
-    height: 30px;
+    height: 26px;
     border: 2px solid transparent;
     border-radius: 4px;
     cursor: pointer;
@@ -87,18 +74,59 @@
     box-shadow: inset 0 0 0 2px #fff;
 }
 
-.task-label-create-submit {
+.task-label-picker-panel .task-label-clear-color {
+    display: flex;
+    min-height: 30px;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    margin: 0;
+    border: 1px solid #dfe1e6;
+    border-radius: 4px;
+    background: #fff;
+    padding: 4px 8px;
+    color: #44546f;
+    font: inherit;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.task-label-picker-panel .task-label-clear-color svg {
+    display: block;
+    width: 12px;
+    height: 12px;
+}
+
+.task-label-picker-panel .task-label-clear-color:hover {
+    background: #f1f2f4;
+}
+
+.task-label-picker-panel .task-label-clear-color:disabled {
+    background: #f7f8f9;
+    color: #a6a9ad;
+    cursor: not-allowed;
+    opacity: 1;
+}
+
+.task-label-create-divider {
+    height: 1px;
+    background: #dfe1e6;
+}
+
+.task-label-picker-panel .task-label-create-submit {
+    min-height: 26px;
     justify-self: start;
     border: 0;
     border-radius: 4px;
     background: #0c66e4;
-    padding: 8px 14px;
+    padding: 4px 10px;
     color: #fff;
     font: inherit;
+    font-size: 12px;
     cursor: pointer;
 }
 
-.task-label-create-submit:disabled {
+.task-label-picker-panel .task-label-create-submit:disabled {
     background: #a6a9ad;
     cursor: not-allowed;
 }
@@ -133,65 +161,33 @@
 
 .task-label-picker-row {
     display: grid;
-    grid-template-columns: 24px minmax(0, 1fr);
+    grid-template-columns: 18px minmax(0, 1fr);
     align-items: center;
     gap: 8px;
-    min-height: 40px;
+    min-height: 30px;
     cursor: pointer;
 }
 
 .task-label-picker-row > input {
-    width: 18px;
-    height: 18px;
+    width: 14px;
+    height: 14px;
     margin: 0 0 0 3px;
 }
 
 .task-label-picker-swatch {
     display: flex;
     min-width: 0;
-    min-height: 36px;
+    min-height: 26px;
     align-items: center;
     overflow: hidden;
-    border-radius: 5px;
+    border-radius: 4px;
     gap: 7px;
-    padding: 5px 8px;
+    padding: 4px 8px;
     color: #172b4d;
-    font-size: 14px;
+    font-size: 12px;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
-
-.task-label-edit-mark {
-    display: grid;
-    width: 24px;
-    height: 30px;
-    place-items: center;
-    color: #626f86;
-    font-size: 19px;
-}
-
-.task-label-swatch {
-    width: 22px;
-    height: 22px;
-    flex: 0 0 auto;
-    border-radius: 4px;
-}
-
-.task-labels-section h2 {
-    margin: 0 0 8px 34px;
-    color: #626f86;
-    font-size: 12px;
-}
-
-.task-labels-list {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 6px;
-    margin-left: 34px;
-}
-
-
 
 .task-labels-field {
     min-width: max-content;
@@ -223,58 +219,28 @@
     cursor: pointer;
 }
 
-.task-label-picker {
-    position: relative;
-}
-
-.task-label-picker summary {
-    list-style: none;
-}
-
-.task-label-picker summary::-webkit-details-marker {
-    display: none;
-}
-
-.task-label-menu {
-    position: absolute;
-    z-index: 2;
-    top: 40px;
-    left: 0;
-    display: grid;
-    min-width: 150px;
-    gap: 4px;
-    border: 1px solid #dfe1e6;
-    border-radius: 8px;
-    background: #fff;
-    padding: 6px;
-    box-shadow: 0 4px 12px #091e4226;
-}
-
-.task-label-menu button {
-    margin: 0;
-    border-radius: 4px;
-    background: transparent;
-    padding: 8px;
-    color: #172b4d;
-    text-align: left;
-}
-
-.task-label-menu button:hover {
-    background: #f1f2f4;
-}
-
 @media (max-width: 760px) {
     .task-label-options {
         max-width: 100%;
         overflow-x: auto;
     }
+}
 
-    .task-labels-list {
-        margin-left: 0;
-    }
+.modal-task-fields .task-label-chip {
+    min-height: 26px;
+    padding: 4px 10px;
+    font-size: 12px;
+}
 
-    .task-labels-section h2 {
-        margin-left: 0;
-    }
+.modal-task-fields .task-labels-field {
+    width: auto;
+    max-width: 100%;
+    min-width: 0;
+    flex: 0 1 max-content;
+}
+
+.modal-task-fields .task-label-options {
+    width: 100%;
+    flex-wrap: wrap;
 }
 

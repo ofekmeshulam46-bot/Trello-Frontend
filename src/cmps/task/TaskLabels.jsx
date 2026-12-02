@@ -2,22 +2,43 @@ import { useEffect, useRef, useState } from "react"
 import { CloseIcon, LabelsIcon, PlusIcon } from "../../assets/icons/task-icons.jsx"
 
 const LABEL_COLORS = [
-    '#61bd4f',
-    '#f2d600',
-    '#ff9f1a',
-    '#eb5a46',
-    '#c377e0',
-    '#0079bf',
-    '#00c2e0',
-    '#344563',
+    '#baf3db', '#f8e6a0', '#ffe2bd', '#ffd5d2', '#dfd2fd',
+    '#4bce97', '#e2b203', '#fea362', '#f87168', '#9f8fef',
+    '#1f845a', '#946f00', '#b65c02', '#c9372c', '#8f4fc2',
+    '#cce0ff', '#c6edfb', '#d3f1a7', '#fdd0ec', '#dcdfe4',
+    '#579dff', '#60c6d2', '#8bd63d', '#e774bb', '#8590a2',
+    '#0c66e4', '#1f7a8c', '#5f7c00', '#ae4787', '#6c757d',
 ]
+
+function getLabelTextColor(color) {
+    const [red, green, blue] = color.match(/[0-9a-f]{2}/gi).map(channel => parseInt(channel, 16))
+    const luminanceOf = value => {
+        const normalized = value / 255
+        return normalized <= 0.04045
+            ? normalized / 12.92
+            : ((normalized + 0.055) / 1.055) ** 2.4
+    }
+    const backgroundLuminance = (
+        0.2126 * luminanceOf(red)
+        + 0.7152 * luminanceOf(green)
+        + 0.0722 * luminanceOf(blue)
+    )
+    const darkTextLuminance = (
+        0.2126 * luminanceOf(23)
+        + 0.7152 * luminanceOf(43)
+        + 0.0722 * luminanceOf(77)
+    )
+    const whiteContrast = 1.05 / (backgroundLuminance + 0.05)
+    const darkContrast = (backgroundLuminance + 0.05) / (darkTextLuminance + 0.05)
+    return whiteContrast > darkContrast ? '#fff' : '#172b4d'
+}
 
 export function TaskLabels({ labels = [], labelIds = [], onChange, onCreateLabel }) {
     const [isOpen, setIsOpen] = useState(false)
     const [searchText, setSearchText] = useState('')
     const [isCreatingLabel, setIsCreatingLabel] = useState(false)
     const [newLabelTitle, setNewLabelTitle] = useState('')
-    const [newLabelColor, setNewLabelColor] = useState(LABEL_COLORS[0])
+    const [newLabelColor, setNewLabelColor] = useState('')
     const [createError, setCreateError] = useState('')
     const pickerRef = useRef(null)
 
@@ -57,7 +78,7 @@ export function TaskLabels({ labels = [], labelIds = [], onChange, onCreateLabel
         }
 
         setCreateError('')
-        const wasCreated = await onCreateLabel({ title, color: newLabelColor })
+        const wasCreated = await onCreateLabel({ title, color: newLabelColor || undefined })
         if (!wasCreated) {
             setCreateError('Unable to create label. Please try again.')
             return
@@ -66,7 +87,7 @@ export function TaskLabels({ labels = [], labelIds = [], onChange, onCreateLabel
         setIsCreatingLabel(false)
         setSearchText('')
         setNewLabelTitle('')
-        setNewLabelColor(LABEL_COLORS[0])
+        setNewLabelColor('')
     }
 
     return <div className="task-detail-field task-attribute-picker task-labels-field" ref={pickerRef}>
@@ -85,7 +106,10 @@ export function TaskLabels({ labels = [], labelIds = [], onChange, onCreateLabel
                         setIsOpen(true)
                         setIsCreatingLabel(false)
                     }}
-                    style={label.color ? { backgroundColor: label.color } : undefined}
+                    style={label.color ? {
+                        backgroundColor: label.color,
+                        color: getLabelTextColor(label.color),
+                    } : undefined}
                 >
                    
                     {label.title}
@@ -130,10 +154,12 @@ export function TaskLabels({ labels = [], labelIds = [], onChange, onCreateLabel
                     <form className="task-label-create-form" onSubmit={onSubmitNewLabel}>
                         <span
                             className="task-label-create-preview"
-                            style={{ backgroundColor: newLabelColor }}
+                            style={{
+                                backgroundColor: newLabelColor || '#dfe1e6',
+                                color: getLabelTextColor(newLabelColor || '#dfe1e6'),
+                            }}
                         >
-                            <span className="task-label-pattern task-label-pattern-0" aria-hidden="true" />
-                            {newLabelTitle.trim() || 'Label preview'}
+                            {newLabelTitle.trim()}
                         </span>
                         <label htmlFor="task-new-label-title">Title</label>
                         <input
@@ -163,6 +189,16 @@ export function TaskLabels({ labels = [], labelIds = [], onChange, onCreateLabel
                                 />
                             ))}
                         </div>
+                        <button
+                            className="task-label-clear-color"
+                            type="button"
+                            disabled={!newLabelColor}
+                            onClick={() => setNewLabelColor('')}
+                        >
+                            <span aria-hidden="true">{CloseIcon}</span>
+                            Remove color
+                        </button>
+                        <div className="task-label-create-divider" aria-hidden="true" />
                         {createError && <p className="task-label-create-error" role="alert">{createError}</p>}
                         <button className="task-label-create-submit" type="submit" disabled={!newLabelTitle.trim()}>
                             Create
@@ -189,7 +225,10 @@ export function TaskLabels({ labels = [], labelIds = [], onChange, onCreateLabel
                                     />
                                     <span
                                         className="task-label-picker-swatch"
-                                        style={{ backgroundColor: label.color || '#dfe1e6' }}
+                                        style={{
+                                            backgroundColor: label.color || '#dfe1e6',
+                                            color: getLabelTextColor(label.color || '#dfe1e6'),
+                                        }}
                                     >
                                         
                                         {label.title}
