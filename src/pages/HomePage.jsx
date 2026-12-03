@@ -44,7 +44,7 @@ function HomeBoardToolbar() {
 
 export function HomePage() {
   return (
-    <section className="home">
+    <section className="home board-sidebar-layout">
       <BoardSidebar />
       <main className="home-main">
         <div className="home-content">
