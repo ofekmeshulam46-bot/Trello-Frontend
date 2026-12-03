@@ -79,7 +79,7 @@
     margin: 0;
     padding: 0;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 235px), 235px));
-    max-width: 976px; /* 4 × 235px columns + 3 × 12px gap */
+    max-width: 1000px; /* 4 × 235px columns + 3 × 20px gap */
 
     justify-content: flex-start;
   }
