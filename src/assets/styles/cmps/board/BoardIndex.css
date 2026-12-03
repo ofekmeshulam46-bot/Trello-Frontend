@@ -75,7 +75,7 @@
 
   & .board-list {
     display: grid;
-    gap: 12px;
+    gap: 20px;
     margin: 0;
     padding: 0;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 235px), 235px));
