@@ -2,6 +2,7 @@ import { BoardPreview } from './BoardPreview.jsx'
 import { BoardEdit } from './BoardEdit.jsx'
 import EditPenIcon from '../assets/icons/edit-pen.svg'
 import EmptyCircleIcon from '../assets/icons/BoardIndex/empty-circle.svg'
+import TrashCanIcon from '../assets/icons/trash-can.svg'
 import PropTypes from 'prop-types'
 
 export function BoardList({
@@ -31,7 +32,7 @@ export function BoardList({
                 onClick={() => onRemoveBoard(board._id, board.title)}
                 aria-label={`Remove ${board.title}`}
               >
-                x
+                <img className="board-remove-icon" src={TrashCanIcon} alt="" aria-hidden="true" />
               </button>
             </div>
           )}
