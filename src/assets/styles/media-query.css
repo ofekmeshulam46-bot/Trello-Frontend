@@ -19,7 +19,7 @@
 
 @media (min-width: 1800px) {
     html {
-        zoom: 1.1;
+        zoom: 1.2;
     }
 
     .board-sidebar-layout {
@@ -30,7 +30,7 @@
 
 @media (min-width: 2200px) {
     html {
-        zoom: 1.15;
+        zoom: 1.25;
     }
 }
 
@@ -273,7 +273,6 @@
 }
 
 @media (max-width: 760px) {
-    .task-members-popover,
     .task-member-picker {
         left: 0;
     }
@@ -291,15 +290,6 @@
     .task-description-display {
         width: 100%;
         margin-left: 0;
-    }
-
-    .task-description-tool {
-        min-width: 25px;
-        font-size: 15px;
-    }
-
-    .task-description-text-style {
-        min-width: 42px;
     }
 
     .task-description-section .task-description-editor-frame textarea {
