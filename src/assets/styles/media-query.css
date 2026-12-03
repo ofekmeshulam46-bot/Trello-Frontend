@@ -21,6 +21,10 @@
     html {
         zoom: 1.1;
     }
+
+    .board-index {
+        --board-sidebar-width: 245.82px;
+    }
 }
 
 @media (min-width: 1452px) {
@@ -172,7 +176,8 @@
 
 @media (max-width: 900px) {
     .board-index {
-        grid-template-columns: 220px minmax(0, 1fr);
+        --board-sidebar-width: 220px;
+        grid-template-columns: var(--board-sidebar-width) minmax(0, 1fr);
     }
 }
 
