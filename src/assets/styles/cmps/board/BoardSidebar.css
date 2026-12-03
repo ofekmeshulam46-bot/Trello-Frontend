@@ -1,3 +1,10 @@
+.board-sidebar-layout {
+    --board-sidebar-width: 272px;
+
+    display: grid;
+    grid-template-columns: var(--board-sidebar-width) minmax(0, 1fr);
+}
+
 .board-sidebar {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -14,7 +21,8 @@
         display: grid;
         gap: 1px;
 
-        padding: 24px var(--sidebar-section-inline-padding) 16px;
+        padding-block: 24px 16px;
+        padding-inline: 0;
         border-block-end: 1px solid var(--board-border);
     }
 
@@ -29,7 +37,7 @@
         border: 0;
         border-radius: 3px;
         background: transparent;
-        padding-inline: var(--sidebar-row-inline-padding);
+        padding-inline: calc(var(--sidebar-section-inline-padding) + var(--sidebar-row-inline-padding));
         color: var(--board-text);
         font: inherit;
         font-size: 15px;
@@ -40,10 +48,18 @@
         &.active {
             background: var(--board-active);
             color: var(--board-blue);
+            border-top-left-radius: 8px;
+            border-top-right-radius: 8px;
+            border-bottom-left-radius: 8px;
+            border-bottom-right-radius: 8px;
         }
 
-        &:hover {
+        &:not(.active):hover {
             background: var(--board-hover);
+            border-top-left-radius: 8px;
+            border-top-right-radius: 8px;
+            border-bottom-left-radius: 8px;
+            border-bottom-right-radius: 8px;
         }
     }
 

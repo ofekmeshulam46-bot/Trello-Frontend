@@ -118,7 +118,7 @@ export function BoardIndex() {
   }
 
   return (
-    <section className="board-index">
+    <section className="board-index board-sidebar-layout">
       <BoardSidebar />
 
       <main className="board-main">

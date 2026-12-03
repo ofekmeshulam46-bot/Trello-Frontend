@@ -1,8 +1,4 @@
 .board-index {
-  display: grid;
-  --board-sidebar-width: 272px;
-  grid-template-columns: var(--board-sidebar-width) minmax(0, 1fr);
-
   height: calc(100vh - 48px);
   min-height: calc(100vh - 48px);
   width: 100%;
