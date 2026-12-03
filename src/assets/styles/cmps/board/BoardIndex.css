@@ -14,7 +14,7 @@
     max-width: 1844px;
     padding-block-start: 63px;
     padding-block-end: 0;
-    padding-inline-start: clamp(16px, calc(25vw - 130px), 210px);
+    padding-inline-start: clamp(16px, calc(25vw - 130px), 170px);
     padding-inline-end: 0;
   }
 
