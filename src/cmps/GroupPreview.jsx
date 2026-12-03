@@ -10,7 +10,10 @@ export function GroupPreview({ group, labels = [], boardId, onGroupDragStart }) 
     const [editedTitle, setEditedTitle] = useState('')
     const [isAddingTask, setIsAddingTask] = useState(false)
     const [newTaskTitle, setNewTaskTitle] = useState('')
+    const [isGroupMenuOpen, setIsGroupMenuOpen] = useState(false)
     const addTaskRef = useRef(null)
+    const groupMenuRef = useRef(null)
+    const groupMenuTriggerRef = useRef(null)
     const isSavingTaskRef = useRef(false)
     const taskInputRef = useRef(null)
 
@@ -35,6 +38,30 @@ export function GroupPreview({ group, labels = [], boardId, onGroupDragStart }) 
         }
     }, [isAddingTask])
 
+    useEffect(() => {
+        if (!isGroupMenuOpen) return
+
+        function handleOutsideClick(ev) {
+            if (groupMenuRef.current && !groupMenuRef.current.contains(ev.target)) {
+                setIsGroupMenuOpen(false)
+            }
+        }
+
+        function handleEscape(ev) {
+            if (ev.key === 'Escape') {
+                setIsGroupMenuOpen(false)
+                groupMenuTriggerRef.current?.focus()
+            }
+        }
+
+        document.addEventListener('pointerdown', handleOutsideClick)
+        document.addEventListener('keydown', handleEscape)
+
+        return () => {
+            document.removeEventListener('pointerdown', handleOutsideClick)
+            document.removeEventListener('keydown', handleEscape)
+        }
+    }, [isGroupMenuOpen])
 
 
     async function onSaveGroupTitle() {
@@ -94,11 +121,7 @@ export function GroupPreview({ group, labels = [], boardId, onGroupDragStart }) 
     }
 
     async function onRemoveGroup() {
-        const confirmed = window.confirm(
-            `Are you sure you want to delete "${group.title}" and all ${group.tasks?.length || 0} cards inside it?`
-        )
-
-        if (!confirmed) return
+        setIsGroupMenuOpen(false)
 
         try {
             await removeGroup(boardId, group.id)
@@ -123,13 +146,6 @@ export function GroupPreview({ group, labels = [], boardId, onGroupDragStart }) 
         }}
     >
         <header className="group-header">
-            <span
-                className="group-drag-handle"
-                title="Drag to move list"
-                aria-label="Drag to move list"
-            >
-                ⠿
-            </span>
             {isEditing ? (
                 <input
                     type="text"
@@ -161,8 +177,37 @@ export function GroupPreview({ group, labels = [], boardId, onGroupDragStart }) 
                 </h2>
             )}
             <span className="group-task-count">{tasks.length}</span>
-            <button onClick={onRemoveGroup}>Delete</button>
-            <button type="button" aria-label={`More options for ${group.title}`}>•••</button>
+            <div className="group-menu-container" ref={groupMenuRef}>
+                <button
+                    ref={groupMenuTriggerRef}
+                    className="group-menu-trigger"
+                    type="button"
+                    aria-label={`More options for ${group.title}`}
+                    aria-haspopup="menu"
+                    aria-expanded={isGroupMenuOpen}
+                    aria-controls={`group-menu-${group.id}`}
+                    onClick={() => setIsGroupMenuOpen(prev => !prev)}
+                >
+                    •••
+                </button>
+                {isGroupMenuOpen && (
+                    <div
+                        id={`group-menu-${group.id}`}
+                        className="group-menu"
+                        role="menu"
+                        aria-label={`Actions for ${group.title}`}
+                    >
+                        <button
+                            type="button"
+                            role="menuitem"
+                            onClick={onRemoveGroup}
+                            autoFocus
+                        >
+                            Delete
+                        </button>
+                    </div>
+                )}
+            </div>
         </header>
         <TaskList
             tasks={tasks}
