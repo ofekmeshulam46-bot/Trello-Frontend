@@ -132,7 +132,7 @@ export function GroupPreview({ group, labels = [], boardId, onGroupDragStart }) 
     }
 
     return <article
-        className="group-preview"
+        className={`group-preview${isGroupMenuOpen ? ' group-menu-open' : ''}`}
         draggable="true"
         onDragStart={ev => {
             if (ev.target.closest(

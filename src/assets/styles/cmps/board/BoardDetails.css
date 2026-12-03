@@ -132,14 +132,19 @@
     }
 
     & .group-preview {
+        position: relative;
         display: flex;
         max-height: calc(100vh - 180px);
         flex-direction: column;
-        overflow: hidden;
+        overflow: visible;
         border-radius: 11px;
         background: var(--list-bg);
         padding: 8px;
         box-shadow: 0 2px 6px #091e4226;
+    }
+
+    & .group-preview.group-menu-open {
+        z-index: 2;
     }
 
     & .group-header {
@@ -195,10 +200,10 @@
     & .group-menu {
         position: absolute;
         top: calc(100% + 4px);
-        right: 0;
-        z-index: 20;
+        left: 0;
+        z-index: 1;
         min-width: 120px;
-        padding: 4px;
+        padding: 4px 0;
         border: 1px solid #dfe1e6;
         border-radius: 8px;
         background: #fff;
@@ -212,7 +217,7 @@
         align-items: center;
         padding: 8px 12px;
         border: 0;
-        border-radius: 4px;
+        border-radius: 0;
         background: transparent;
         color: #172b4d;
         font-size: 13px;
@@ -222,8 +227,7 @@
 
     & .group-menu button:hover,
     & .group-menu button:focus-visible {
-        background: #ffebe6;
-        color: #c9372c;
+        background: var(--board-hover);
     }
 
     & .group-cards {
@@ -245,6 +249,17 @@
         background: #fff;
         padding: 9px 10px;
         box-shadow: var(--card-shadow);
+        transition: box-shadow 0.16s ease;
+    }
+
+    & .task-details-link:hover,
+    & .task-details-link:focus-visible {
+        text-decoration: none;
+    }
+
+    & .task-details-link:hover .task-card,
+    & .task-details-link:focus-visible .task-card {
+        box-shadow: var(--card-shadow), inset 0 0 0 1px #0c66e4;
     }
 
     & .task-cover {
@@ -378,7 +393,7 @@
         position: absolute;
         top: calc(100% + 8px);
         right: 0;
-        z-index: 100;
+        z-index: 5;
         width: 280px;
         padding: 16px;
         background: #fff;
@@ -449,7 +464,7 @@
     position: absolute;
     top: 6px;
     right: 6px;
-    z-index: 10;
+    z-index: 1;
 
     display: flex;
     align-items: center;
@@ -634,12 +649,12 @@
     border-radius: 3px;
     background: #0c66e4;
     pointer-events: none;
-    z-index: 5;
+    z-index: 1;
 }
 
 .board-details .task-list > li.drop-before::before {
     top: 0;
-    z-index: 20;
+    z-index: 2;
 }
 
 .board-details .task-list > li.drop-after::after {
