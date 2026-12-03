@@ -11,7 +11,6 @@ import { CarDetails } from "./pages/CarDetails"
 import { UserDetails } from "./pages/UserDetails"
 
 import { AppHeader } from "./cmps/AppHeader"
-import { AppFooter } from "./cmps/AppFooter"
 import { UserMsg } from "./cmps/UserMsg.jsx"
 import { LoginSignup, Login, Signup } from "./pages/LoginSignup.jsx"
 import { BoardIndex } from "./pages/BoardIndex.jsx"
@@ -53,7 +52,6 @@ export function RootCmp() {
           </Route>
         </Routes>
       </main>
-      {!isBoardPage && <AppFooter />}
     </div>
   )
 }
