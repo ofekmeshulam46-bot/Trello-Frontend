@@ -1,3 +1,4 @@
+import { useEffect } from "react"
 import { Routes, Route, useLocation } from "react-router"
 
 import { HomePage } from "./pages/HomePage"
@@ -20,6 +21,10 @@ import { TaskDetails } from "./pages/TaskDetails.jsx"
 export function RootCmp() {
   const { pathname } = useLocation()
   const isBoardPage = pathname.startsWith("/board/")
+
+  useEffect(() => {
+    window.scrollTo(0, 0)
+  }, [pathname])
 
   return (
     <div className={`main-container${isBoardPage ? " board-page" : ""}`}>
