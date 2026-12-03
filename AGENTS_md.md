@@ -456,6 +456,7 @@ Change the **values** for your project's palette, but keep the **variable names*
 ### 8.5 Layout & helpers
 - `.main-container` (in `RootCmp`) is a 3-column grid. Children sit in the center column by default. Add **`.full`** to make an element full-bleed (`app-header full`, `app-footer full`).
 - Pages rendering `BoardSidebar` must use the shared `.board-sidebar-layout` class. Keep its base grid track and shared styling in `BoardSidebar.css`, and its responsive breakpoints in `media-query.css`; do not define page-specific sidebar sizing.
+- The `/boards` and `/board/:boardId` shells use `--page-viewport-height` from `RootCmp.css`. Keep its `media-query.css` value synchronized with the `html` zoom (83.333333vh for zoom 1.2) and use it instead of raw `100vh` for those page-height calculations. `RootCmp` hides the document scrollbar on board details only while neither axis overflows.
 - Flex helpers (`basics/helpers.css`): `.flex`, `.flex.column`, `.flex.justify-center`, `.flex.align-center`, and `.full` inside `.flex` means `flex: 1`. Add new utility classes there.
 - `.debug` on any element outlines all of its descendants, for layout debugging.
 - Global base styles (buttons, links, lists, images, inputs) live in `basics/`. Change them there, not per component.
