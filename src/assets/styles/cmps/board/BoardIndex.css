@@ -220,10 +220,15 @@
     transform: scale(1.2);
   }
 
-  & .board-edit:hover .board-edit-icon,
-  & .board-edit:focus-visible .board-edit-icon,
-  & .board-remove:hover .board-remove-icon,
-  & .board-remove:focus-visible .board-remove-icon {
+  & .board-edit:hover .board-edit-pen,
+  & .board-edit:focus-visible .board-edit-pen,
+  & .board-edit:hover .board-edit-circle,
+  & .board-edit:focus-visible .board-edit-circle {
+    transform: translate(-50%, -50%) scale(1.1);
+  }
+
+  & .board-remove:hover,
+  & .board-remove:focus-visible {
     transform: scale(1.1);
   }
 
@@ -307,8 +312,8 @@
     right: 34px;
     z-index: 5;
     display: none;
-    width: 32px;
-    height: 32px;
+    width: 33px;
+    height: 33px;
     place-items: center;
     border: 0;
     padding: 0;
@@ -323,7 +328,6 @@
     display: block;
     width: 25px;
     height: 25px;
-    transition: transform 0.16s ease;
   }
 
   & .board-edit-circle,
@@ -333,6 +337,7 @@
     left: 50%;
     display: block;
     transform: translate(-50%, -50%);
+    transition: transform 0.16s ease;
   }
 
   & .board-edit-circle {
@@ -354,18 +359,18 @@
 
   & .board-remove {
     display: grid;
-    width: 25px;
-    height: 25px;
+    width: 23px;
+    height: 23px;
     align-items: center;
     justify-items: center;
     border: 0;
     padding: 0;
     margin: 0;
-    background: rgba(9, 30, 66, 0.52);
+    background: rgba(230, 230, 230, 0.96);
     color: var(--board-text);
     cursor: pointer;
     border-radius: 2px;
-    transition: background-color 0.16s ease;
+    transition: background-color 0.16s ease, transform 0.16s ease;
 
     &:hover,
     &:focus-visible {
@@ -377,9 +382,8 @@
     display: block;
     height: 21px;
     width: auto;
-    filter: brightness(0.9) contrast(1.25) drop-shadow(0 1px 1px rgba(0, 0, 0, 0.35));
-    transform-origin: bottom center;
-    transition: transform 0.16s ease;
+    opacity: 0.70;
+    filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.4));
   }
 
   & .board-card:hover .board-actions,
