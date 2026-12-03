@@ -26,9 +26,9 @@
     align-content: start;
     min-width: 0;
     max-width: 1844px;
-    padding-block-start: clamp(24px, 4vw, 56px);
+    padding-block-start: 63px;
     padding-block-end: 0;
-    padding-inline-start: clamp(16px, calc(20vw - 130px), 150px);
+    padding-inline-start: clamp(16px, calc(25vw - 130px), 210px);
     padding-inline-end: 0;
   }
 
@@ -295,7 +295,9 @@
   }
 
   & .board-star:hover > svg,
-  & .board-star:focus-visible > svg {
+  & .board-star:focus-visible > svg,
+  & .board-edit:hover .board-edit-icon,
+  & .board-edit:focus-visible .board-edit-icon {
     transform: scale(1.1);
   }
 
@@ -381,9 +383,52 @@
   }
 
   & .board-edit {
-    /* padding: 0 6px; */
-    padding: 0px 12px 0px 5px;
+    position: absolute;
+    top: -6px;
+    right: 34px;
+    z-index: 5;
+    display: none;
+    width: 32px;
+    height: 32px;
+    place-items: center;
+    border: 0;
+    padding: 0;
     margin-inline: 0;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  & .board-edit-icon {
+    position: relative;
+    display: block;
+    width: 26px;
+    height: 26px;
+    transition: transform 0.16s ease;
+  }
+
+  & .board-edit-circle,
+  & .board-edit-pen {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    display: block;
+    transform: translate(-50%, -50%);
+  }
+
+  & .board-edit-circle {
+    width: 26px;
+    height: 26px;
+    filter: drop-shadow(0 0 1px rgba(0, 0, 0, 0.28));
+  }
+
+  & .board-edit-pen {
+    width: 18px;
+    height: 18px;
+  }
+
+  & .board-card:hover > .board-edit,
+  & .board-card:focus-within > .board-edit {
+    display: grid;
   }
 
   & .board-remove {

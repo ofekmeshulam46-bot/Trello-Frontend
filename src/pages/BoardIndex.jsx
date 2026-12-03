@@ -128,7 +128,7 @@ export function BoardIndex() {
               <span className="board-section-icon" aria-hidden="true">
                 {StarIcon}
               </span>
-              <span className="starred-boards-label">Starred Boards</span>
+              <span className="starred-boards-label">Starred boards</span>
             </h3>
             <BoardList
               boards={starredBoards}

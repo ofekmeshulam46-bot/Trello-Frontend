@@ -149,7 +149,7 @@ export function HomePage() {
                     </aside>
                     <div className="home-shot-board-list">
                       <section className="home-shot-starred-section">
-                        <strong>☆ &nbsp;Starred Boards</strong>
+                        <strong>☆ &nbsp;Starred boards</strong>
                         <div className="home-shot-board-cards">
                           {featuredBoards.slice(0, 2).map((board) => (
                             <article
