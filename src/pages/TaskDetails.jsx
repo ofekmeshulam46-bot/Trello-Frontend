@@ -14,9 +14,11 @@ import { TaskActivity } from "../cmps/task/TaskActivity.jsx"
 import { TaskTitle } from "../cmps/task/TaskTitle.jsx"
 import { TaskPriority } from "../cmps/task/TaskPriority.jsx"
 import { AttachmentIcon } from "../assets/icons/task-icons.jsx"
+import { TaskUpload } from "../cmps/task/TaskUpload.jsx"
 
 export function TaskDetails() {
     const [saveError, setSaveError] = useState('')
+     const [isOpen, setIsOpen] = useState(false)
 
     const navigate = useNavigate()
     const { boardId, taskId } = useParams()
@@ -179,10 +181,16 @@ export function TaskDetails() {
                                             type="button"
                                             aria-label="Attachment"
                                             title="Attachment"
+                                            onClick={() => setIsOpen(!isOpen)}
                                         >
                                             <span aria-hidden="true">{AttachmentIcon}</span>
                                             Attachment
                                         </button>
+                                        {isOpen && (
+                                            <div className="task-upload-container">
+                                                <TaskUpload />
+                                            </div>
+                                        )}
                                     </div>
 
                                     <div className="modal-task-fields">
