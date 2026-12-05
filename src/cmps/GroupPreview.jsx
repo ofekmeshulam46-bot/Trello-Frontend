@@ -7,6 +7,7 @@ import {
 } from "../store/actions/board.actions.js"
 import { useState, useRef, useEffect } from 'react'
 import PropTypes from 'prop-types'
+import { draggable } from '@atlaskit/pragmatic-drag-and-drop/element/adapter'
 
 const GROUP_COLORS = [
     { name: 'Green', hex: '#22a06b' },
@@ -31,7 +32,7 @@ const GROUP_ACTIONS = [
     'Watch',
 ]
 
-export function GroupPreview({ group, labels = [], boardId, onGroupDragStart }) {
+export function GroupPreview({ group, labels = [], boardId, onGroupDragStart, onGroupDragEnd }) {
 
     const tasks = group.tasks
     const [isEditing, setIsEditing] = useState(false)
@@ -47,10 +48,29 @@ export function GroupPreview({ group, labels = [], boardId, onGroupDragStart }) 
             : backgroundColor || '#8590a2'
     })
     const addTaskRef = useRef(null)
+    const groupElementRef = useRef(null)
+    const groupTitleRef = useRef(null)
     const groupMenuRef = useRef(null)
     const groupMenuTriggerRef = useRef(null)
     const isSavingTaskRef = useRef(false)
     const taskInputRef = useRef(null)
+
+    useEffect(() => {
+        const element = groupElementRef.current
+        const dragHandle = groupTitleRef.current
+        if (!element || !dragHandle) return
+
+        return draggable({
+            element,
+            dragHandle,
+            getInitialData: () => ({
+                type: 'group',
+                groupId: group.id,
+            }),
+            onDragStart: () => onGroupDragStart(group.id),
+            onDrop: onGroupDragEnd,
+        })
+    }, [group.id, isEditing, onGroupDragEnd, onGroupDragStart])
 
 
 
@@ -191,19 +211,9 @@ export function GroupPreview({ group, labels = [], boardId, onGroupDragStart }) 
     }
 
     return <article
+        ref={groupElementRef}
         className={`group-preview${isGroupMenuOpen ? ' group-menu-open' : ''}`}
         style={{ backgroundColor: group.style?.backgroundColor || 'var(--list-bg)' }}
-        draggable="true"
-        onDragStart={ev => {
-            if (ev.target.closest(
-                '.task-list, .task-card, button, input, textarea, a, form'
-            )) {
-                ev.preventDefault()
-                return
-            }
-            ev.stopPropagation()
-            onGroupDragStart(ev, group.id)
-        }}
     >
         <header className="group-header">
             {isEditing ? (
@@ -226,6 +236,7 @@ export function GroupPreview({ group, labels = [], boardId, onGroupDragStart }) 
                 />
             ) : (
                 <h2
+                    ref={groupTitleRef}
                     onClick={() => {
                         setEditedTitle(group.title)
                         setIsEditing(true)
@@ -468,8 +479,12 @@ GroupPreview.propTypes = {
         id: PropTypes.string.isRequired,
         title: PropTypes.string.isRequired,
         tasks: PropTypes.array,
+        style: PropTypes.shape({
+            backgroundColor: PropTypes.string,
+        }),
     }).isRequired,
     labels: PropTypes.array,
     boardId: PropTypes.string.isRequired,
     onGroupDragStart: PropTypes.func.isRequired,
+    onGroupDragEnd: PropTypes.func.isRequired,
 }

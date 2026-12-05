@@ -896,3 +896,29 @@
 .board-details .group-list > li.group-dragging {
   opacity: 0.4;
 }
+
+.board-details .group-list > li.group-drop-before,
+.board-details .group-list > li.group-drop-after {
+  position: relative;
+}
+
+.board-details .group-list > li.group-drop-before::before,
+.board-details .group-list > li.group-drop-after::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  border-radius: 4px;
+  background: #0c66e4;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.board-details .group-list > li.group-drop-before::before {
+  left: -8px;
+}
+
+.board-details .group-list > li.group-drop-after::after {
+  right: -8px;
+}

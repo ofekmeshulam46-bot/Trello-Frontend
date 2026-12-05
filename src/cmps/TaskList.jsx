@@ -1,320 +1,235 @@
-import { useState, useEffect } from 'react'
-import { TaskPreview } from "./TaskPreview.jsx"
-import { moveTask, transferTask } from "../store/actions/board.actions.js"
+import { useCallback, useEffect, useRef, useState } from 'react'
+import PropTypes from 'prop-types'
+import { draggable, dropTargetForElements } from '@atlaskit/pragmatic-drag-and-drop/element/adapter'
+import { combine } from '@atlaskit/pragmatic-drag-and-drop/utils/combine'
+import { autoScrollForElements } from '@atlaskit/pragmatic-drag-and-drop-auto-scroll/element'
+import { showErrorMsg } from '../services/event-bus.service.js'
+import { moveTask, transferTask } from '../store/actions/board.actions.js'
+import { TaskPreview } from './TaskPreview.jsx'
 
-export function TaskList({ tasks, labels = [], boardId, groupId }) {
-
+export function TaskList({ tasks = [], labels = [], boardId, groupId }) {
+    const groupCardsRef = useRef(null)
+    const taskListRef = useRef(null)
     const [dropIndicator, setDropIndicator] = useState(null)
     const [draggingTaskId, setDraggingTaskId] = useState(null)
 
-    useEffect(() => {
-        function handleActiveDropList(ev) {
-            if (ev.detail.groupId !== groupId) {
-                setDropIndicator(null)
-            }
-        }
-
-        document.addEventListener(
-            'trello-active-drop-list',
-            handleActiveDropList
-        )
-
-        return () => {
-            document.removeEventListener(
-                'trello-active-drop-list',
-                handleActiveDropList
-            )
-        }
-    }, [groupId])
-
-    function onTaskDragStart(ev, taskId) {
-
-        setDraggingTaskId(taskId)
-
-        ev.stopPropagation()
-
-        ev.dataTransfer.effectAllowed = 'move'
-        ev.dataTransfer.setData(
-            'application/x-trello-task',
-            JSON.stringify({
-                taskId,
-                sourceGroupId: groupId
-            })
-        )
-    }
-
-
-    function onTaskDragOver(ev, targetTaskId = null) {
-        if (!ev.dataTransfer.types.includes('application/x-trello-task')) {
-            return
-        }
-
-        ev.preventDefault()
-        ev.stopPropagation()
-        ev.dataTransfer.dropEffect = 'move'
-
-        document.dispatchEvent(
-            new CustomEvent('trello-active-drop-list', {
-                detail: { groupId }
-            })
-        )
-
-        if (targetTaskId) {
-            const rect = ev.currentTarget.getBoundingClientRect()
-            const middleY = rect.top + rect.height / 2
-
-            const position =
-                ev.clientY > middleY ? 'after' : 'before'
-
-            setDropIndicator(prev => {
-                if (
-                    prev?.taskId === targetTaskId &&
-                    prev?.position === position
-                ) return prev
-
-                return { taskId: targetTaskId, position }
-            })
-
-            return
-        }
-
-        // Handle empty spaces between cards
-        const taskElements = [
-            ...ev.currentTarget.querySelectorAll('.task-list > li')
-        ]
-
-        const targetIndex = taskElements.findIndex(element => {
-            const rect = element.getBoundingClientRect()
-            return ev.clientY < rect.top + rect.height / 2
-        })
-
-        if (!tasks.length) {
-            setDropIndicator({ taskId: null, position: 'empty' })
-            return
-        }
-
-        if (targetIndex === -1) {
-            setDropIndicator({
-                taskId: tasks[tasks.length - 1].id,
-                position: 'after'
-            })
-        } else {
-            setDropIndicator({
-                taskId: tasks[targetIndex].id,
-                position: 'before'
-            })
-        }
-    }
-
-
-
-
-    async function onTaskDrop(ev, targetTaskId = null) {
-        if (!ev.dataTransfer.types.includes('application/x-trello-task')) {
-            return
-        }
-
-        ev.preventDefault()
-        ev.stopPropagation()
-        setDropIndicator(null)
-
-        let dragData
+    const onDropTask = useCallback(async (sourceData, targetTaskId, position) => {
+        const { taskId, groupId: sourceGroupId } = sourceData
+        if (
+            typeof taskId !== 'string' ||
+            typeof sourceGroupId !== 'string' ||
+            taskId === targetTaskId
+        ) return
 
         try {
-            dragData = JSON.parse(
-                ev.dataTransfer.getData('application/x-trello-task')
-            )
-        } catch (err) {
-            console.error('Invalid drag data:', err)
-            return
-        }
-
-        const { taskId, sourceGroupId } = dragData
-
-        if (!taskId || !sourceGroupId) return
-
-        try {
-
             if (sourceGroupId === groupId) {
-                // Reorder within the same list
-                if (!targetTaskId || taskId === targetTaskId) return
-
-                const rect = ev.currentTarget.getBoundingClientRect()
-                const middleY = rect.top + rect.height / 2
-
-                const position =
-                    ev.clientY > middleY ? 'after' : 'before'
-
-                await moveTask(
-                    boardId,
-                    groupId,
-                    taskId,
-                    targetTaskId,
-                    position
-                )
-            } else {
-
-                let insertBeforeTaskId = targetTaskId
-
                 if (targetTaskId) {
-                    const rect = ev.currentTarget.getBoundingClientRect()
-                    const middleY = rect.top + rect.height / 2
+                    await moveTask(boardId, groupId, taskId, targetTaskId, position)
+                } else {
+                    const lastTask = tasks[tasks.length - 1]
+                    if (!lastTask || lastTask.id === taskId) return
 
-                    // If dropped on the lower half,
-                    // insert before the NEXT card instead
-                    if (ev.clientY > middleY) {
-                        const targetIndex = tasks.findIndex(
-                            task => task.id === targetTaskId
-                        )
-
-                        insertBeforeTaskId =
-                            tasks[targetIndex + 1]?.id ?? null
-                    }
+                    await moveTask(boardId, groupId, taskId, lastTask.id, 'after')
                 }
-
-                await transferTask(
-                    boardId,
-                    sourceGroupId,
-                    groupId,
-                    taskId,
-                    insertBeforeTaskId
-                )
+                return
             }
-        } catch (err) {
-            console.error('Failed to move task:', err)
-            alert('Could not move card')
-        }
-    }
 
+            let insertBeforeTaskId = targetTaskId
+            if (targetTaskId && position === 'after') {
+                const targetIndex = tasks.findIndex(task => task.id === targetTaskId)
+                insertBeforeTaskId = tasks[targetIndex + 1]?.id ?? null
+            }
 
-    async function onTaskDropInGap(ev) {
-        if (!ev.dataTransfer.types.includes('application/x-trello-task')) {
-            return
-        }
-
-        ev.preventDefault()
-        ev.stopPropagation()
-        setDropIndicator(null)
-
-        let dragData
-
-        try {
-            dragData = JSON.parse(
-                ev.dataTransfer.getData('application/x-trello-task')
+            await transferTask(
+                boardId,
+                sourceGroupId,
+                groupId,
+                taskId,
+                insertBeforeTaskId
             )
         } catch (err) {
-            console.error('Invalid drag data:', err)
-            return
+            console.error('Failed to move task:', err)
+            showErrorMsg('Could not move card')
+        } finally {
+            setDropIndicator(null)
         }
+    }, [boardId, groupId, tasks])
 
-        const { taskId, sourceGroupId } = dragData
+    useEffect(() => {
+        const groupCards = groupCardsRef.current
+        const taskList = taskListRef.current
+        if (!groupCards || !taskList) return
 
-        if (!taskId || !sourceGroupId) return
+        const cleanups = [
+            autoScrollForElements({
+                element: groupCards,
+                canScroll: ({ source }) => source.data.type === 'task',
+            }),
+            dropTargetForElements({
+                element: groupCards,
+                canDrop: ({ source }) => source.data.type === 'task',
+                getData: () => ({ type: 'task-list', groupId }),
+                onDrag: ({ location, self }) => {
+                    if (location.current.dropTargets[0]?.element !== self.element) return
 
-        // Find the task cards inside this list
-        const taskElements = [
-            ...ev.currentTarget.querySelectorAll('.task-list > li')
+                    const destination = getTaskDropDestination(
+                        taskList,
+                        location.current.input.clientY
+                    )
+
+                    setDropIndicator(previous =>
+                        previous?.taskId === destination.taskId &&
+                        previous?.position === destination.position
+                            ? previous
+                            : destination
+                    )
+                },
+                onDragLeave: () => setDropIndicator(null),
+                onDrop: ({ source, location, self }) => {
+                    if (location.current.dropTargets[0]?.element !== self.element) return
+
+                    const destination = getTaskDropDestination(
+                        taskList,
+                        location.current.input.clientY
+                    )
+
+                    onDropTask(
+                        source.data,
+                        destination.taskId,
+                        destination.position
+                    )
+                },
+            }),
         ]
 
-        // Find the first card whose midpoint is below the cursor
-        const targetIndex = taskElements.findIndex(element => {
-            const rect = element.getBoundingClientRect()
-            return ev.clientY < rect.top + rect.height / 2
+        const taskItems = Array.from(
+            taskList.querySelectorAll(':scope > li[data-task-id]')
+        )
+
+        taskItems.forEach(taskItem => {
+            const taskId = taskItem.dataset.taskId
+
+            cleanups.push(
+                draggable({
+                    element: taskItem,
+                    getInitialData: () => ({
+                        type: 'task',
+                        taskId,
+                        groupId,
+                    }),
+                    onDragStart: () => setDraggingTaskId(taskId),
+                    onDrop: () => {
+                        setDraggingTaskId(null)
+                        setDropIndicator(null)
+                    },
+                }),
+                dropTargetForElements({
+                    element: taskItem,
+                    canDrop: ({ source }) => source.data.type === 'task',
+                    getData: () => ({
+                        type: 'task-card',
+                        taskId,
+                        groupId,
+                    }),
+                    onDrag: ({ location, self }) => {
+                        if (location.current.dropTargets[0]?.element !== self.element) return
+
+                        const rect = taskItem.getBoundingClientRect()
+                        const position = location.current.input.clientY < rect.top + rect.height / 2
+                            ? 'before'
+                            : 'after'
+
+                        setDropIndicator(previous =>
+                            previous?.taskId === taskId && previous?.position === position
+                                ? previous
+                                : { taskId, position }
+                        )
+                    },
+                    onDragLeave: () => {
+                        setDropIndicator(previous =>
+                            previous?.taskId === taskId ? null : previous
+                        )
+                    },
+                    onDrop: ({ source, location, self }) => {
+                        if (location.current.dropTargets[0]?.element !== self.element) return
+
+                        const rect = taskItem.getBoundingClientRect()
+                        const position = location.current.input.clientY < rect.top + rect.height / 2
+                            ? 'before'
+                            : 'after'
+
+                        onDropTask(source.data, taskId, position)
+                    },
+                })
+            )
         })
 
-        // If no card is below the cursor, insert at the end
-        const insertIndex =
-            targetIndex === -1 ? tasks.length : targetIndex
+        return combine(...cleanups)
+    }, [groupId, onDropTask, tasks])
 
-        try {
-            if (sourceGroupId === groupId) {
-                // Reorder inside the same list
-                if (!tasks.length) return
-
-                if (insertIndex === tasks.length) {
-                    await moveTask(
-                        boardId,
-                        groupId,
-                        taskId,
-                        tasks[tasks.length - 1].id,
-                        'after'
-                    )
-                } else {
-                    await moveTask(
-                        boardId,
-                        groupId,
-                        taskId,
-                        tasks[insertIndex].id,
-                        'before'
-                    )
-                }
-            } else {
-                // Move from another list
-                const targetTaskId =
-                    tasks[insertIndex]?.id ?? null
-
-                await transferTask(
-                    boardId,
-                    sourceGroupId,
-                    groupId,
-                    taskId,
-                    targetTaskId
-                )
-            }
-        } catch (err) {
-            console.error('Failed to move task:', err)
-            alert('Could not move card')
-        }
-    }
-
-
-
+    const groupCardsClassName = [
+        'group-cards',
+        dropIndicator?.position === 'empty' ? 'drop-empty' : '',
+    ].filter(Boolean).join(' ')
 
     return (
-        <section
-            className={`group-cards ${dropIndicator?.position === 'empty' ? 'drop-empty' : ''
-                }`}
-            onDragOver={ev => {
-                // Card drag events are handled by the card itself
-                if (ev.target.closest('.task-list > li')) return
-
-                onTaskDragOver(ev)
-            }}
-            onDrop={onTaskDropInGap}
-            onDragLeave={ev => {
-                if (!ev.currentTarget.contains(ev.relatedTarget)) {
-                    setDropIndicator(null)
-                }
-            }}
-        >
-
-            <ul className="task-list">
-                {tasks.map(task =>
+        <section className={groupCardsClassName} ref={groupCardsRef}>
+            <ul className="task-list" ref={taskListRef}>
+                {tasks.map(task => (
                     <li
                         key={task.id}
-                        draggable
+                        data-task-id={task.id}
                         className={[
                             dropIndicator?.taskId === task.id
                                 ? `drop-${dropIndicator.position}`
                                 : '',
-                            draggingTaskId === task.id ? 'task-dragging' : ''
+                            draggingTaskId === task.id ? 'task-dragging' : '',
                         ].filter(Boolean).join(' ')}
-                        onDragStart={ev => onTaskDragStart(ev, task.id)}
-                        onDragOver={ev => onTaskDragOver(ev, task.id)}
-                        onDrop={ev => onTaskDrop(ev, task.id)}
-                        onDragEnd={() => {
-                            setDraggingTaskId(null)
-                            setDropIndicator(null)
-                        }}
                     >
                         <TaskPreview
                             task={task}
                             labels={labels}
                             boardId={boardId}
-                            groupId={groupId} />
+                            groupId={groupId}
+                        />
                     </li>
-                )}
+                ))}
             </ul>
         </section>
     )
+}
+
+function getTaskDropDestination(taskList, clientY) {
+    const taskItems = Array.from(
+        taskList.querySelectorAll(':scope > li[data-task-id]')
+    )
+
+    const targetItem = taskItems.find(taskItem => {
+        const rect = taskItem.getBoundingClientRect()
+        return clientY < rect.top + rect.height / 2
+    })
+
+    if (targetItem) {
+        return {
+            taskId: targetItem.dataset.taskId,
+            position: 'before',
+        }
+    }
+
+    const lastTaskItem = taskItems[taskItems.length - 1]
+    if (!lastTaskItem) return { taskId: null, position: 'empty' }
+
+    return {
+        taskId: lastTaskItem.dataset.taskId,
+        position: 'after',
+    }
+}
+
+TaskList.propTypes = {
+    tasks: PropTypes.arrayOf(PropTypes.shape({
+        id: PropTypes.string.isRequired,
+    })).isRequired,
+    labels: PropTypes.array,
+    boardId: PropTypes.string.isRequired,
+    groupId: PropTypes.string.isRequired,
 }
