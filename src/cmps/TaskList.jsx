@@ -4,6 +4,7 @@ import { draggable, dropTargetForElements } from '@atlaskit/pragmatic-drag-and-d
 import { combine } from '@atlaskit/pragmatic-drag-and-drop/utils/combine'
 import { autoScrollForElements } from '@atlaskit/pragmatic-drag-and-drop-auto-scroll/element'
 import { disableNativeDragPreview } from '@atlaskit/pragmatic-drag-and-drop/utils/disable-native-drag-preview'
+import { getDragLayoutRect } from '../services/board/board.drag-and-drop.js'
 import { TaskPreview } from './TaskPreview.jsx'
 
 export function TaskList({
@@ -99,7 +100,7 @@ export function TaskList({
                     onDrag: ({ source, location, self }) => {
                         if (location.current.dropTargets[0]?.element !== self.element) return
 
-                        const rect = taskItem.getBoundingClientRect()
+                        const rect = getDragLayoutRect(taskItem)
                         const position = location.current.input.clientY < rect.top + rect.height / 2
                             ? 'before'
                             : 'after'
@@ -114,7 +115,7 @@ export function TaskList({
                     onDrop: ({ source, location, self }) => {
                         if (location.current.dropTargets[0]?.element !== self.element) return
 
-                        const rect = taskItem.getBoundingClientRect()
+                        const rect = getDragLayoutRect(taskItem)
                         const position = location.current.input.clientY < rect.top + rect.height / 2
                             ? 'before'
                             : 'after'
@@ -165,7 +166,7 @@ function getTaskDropDestination(taskList, clientY) {
     )
 
     const targetItem = taskItems.find(taskItem => {
-        const rect = taskItem.getBoundingClientRect()
+        const rect = getDragLayoutRect(taskItem)
         return clientY < rect.top + rect.height / 2
     })
 
