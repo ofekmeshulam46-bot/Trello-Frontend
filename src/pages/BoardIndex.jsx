@@ -5,7 +5,7 @@ import { useLocation, useNavigate } from "react-router-dom"
 import { BoardList } from "../cmps/BoardList.jsx"
 import { BoardEdit } from "../cmps/BoardEdit.jsx"
 import { BoardSidebar } from "../cmps/BoardSidebar.jsx"
-import { StarIcon } from "../assets/icons/BoardIndex/board-icons.jsx"
+import { StarIcon } from "../assets/icons/main-icons/star-icon.jsx"
 
 import { showSuccessMsg, showErrorMsg } from "../services/event-bus.service.js"
 import { boardService } from "../services/board/board.service.local.js"

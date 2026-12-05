@@ -33,11 +33,11 @@
 
 
     & .board-toolbar {
-        display: flex;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
         min-height: 48px;
         flex: 0 0 auto;
         align-items: center;
-        justify-content: space-between;
         gap: 12px;
         background: #0c66c2b8;
         padding: 6px 18px;
@@ -45,6 +45,7 @@
     }
 
     & .board-toolbar h1 {
+        min-width: 0;
         overflow: hidden;
         margin: 0;
         font-size: 17px;
@@ -53,7 +54,13 @@
         white-space: nowrap;
     }
 
-    & .board-toolbar-actions,
+    & .board-toolbar-actions {
+        display: grid;
+        grid-template-columns: auto auto auto;
+        align-items: center;
+        gap: 5px;
+    }
+
     & .board-members {
         display: flex;
         align-items: center;
@@ -69,11 +76,63 @@
         border-radius: 4px;
         background: transparent;
         color: inherit;
-        font-size: 17px;
+        font-size: 13px;
     }
 
     & .board-toolbar-actions button:hover {
         background: #ffffff25;
+    }
+
+    & .board-toolbar-actions .board-toolbar-star {
+        position: relative;
+        align-self: center;
+        justify-self: center;
+        color: #fff;
+        line-height: 0;
+    }
+
+    & .board-toolbar-actions .board-toolbar-star:hover,
+    & .board-toolbar-actions .board-toolbar-star:focus-visible {
+        background: transparent;
+    }
+
+    & .board-toolbar-actions .board-toolbar-star::before {
+        content: '';
+        position: absolute;
+        top: calc(50% + 2px);
+        left: 50%;
+        width: 26px;
+        height: 26px;
+        transform: translate(-50%, -50%);
+        border-radius: 2px;
+        background: transparent;
+        transition: background-color 0.16s ease;
+    }
+
+    & .board-toolbar-actions .board-toolbar-star:hover::before,
+    & .board-toolbar-actions .board-toolbar-star:focus-visible::before {
+        background: rgba(230, 230, 230, 0.96);
+    }
+
+    & .board-toolbar-actions .board-toolbar-star.starred {
+        color: var(--ds-icon-accent-orange, #E06C00);
+    }
+
+    & .board-toolbar-actions .board-toolbar-star > svg {
+        position: relative;
+        display: block;
+        width: 16px;
+        height: 16px;
+        transition: transform 0.16s ease;
+    }
+
+    & .board-toolbar-actions .board-toolbar-star:hover > svg,
+    & .board-toolbar-actions .board-toolbar-star:focus-visible > svg {
+        transform: scale(1.1);
+    }
+
+    & .board-toolbar-star.starred svg polygon {
+        fill: var(--ds-icon-accent-orange, #E06C00);
     }
 
     & .board-toolbar-actions .board-share {
@@ -409,10 +468,7 @@
         text-decoration: none;
     }
 
-    & .task-details-link:hover .task-card,
-    & .task-details-link:focus-visible .task-card {
-        box-shadow: var(--card-shadow), inset 0 0 0 1px #0c66e4;
-    }
+
 
     & .task-cover {
         height: 96px;
