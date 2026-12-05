@@ -1,59 +1,24 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useEffect, useRef } from 'react'
 import PropTypes from 'prop-types'
 import { draggable, dropTargetForElements } from '@atlaskit/pragmatic-drag-and-drop/element/adapter'
 import { combine } from '@atlaskit/pragmatic-drag-and-drop/utils/combine'
 import { autoScrollForElements } from '@atlaskit/pragmatic-drag-and-drop-auto-scroll/element'
-import { showErrorMsg } from '../services/event-bus.service.js'
-import { moveTask, transferTask } from '../store/actions/board.actions.js'
+import { disableNativeDragPreview } from '@atlaskit/pragmatic-drag-and-drop/utils/disable-native-drag-preview'
 import { TaskPreview } from './TaskPreview.jsx'
 
-export function TaskList({ tasks = [], labels = [], boardId, groupId }) {
+export function TaskList({
+    tasks = [],
+    labels = [],
+    boardId,
+    groupId,
+    draggingTaskId,
+    onTaskDragStart,
+    onTaskDragEnd,
+    onDropTask,
+    onPreviewTaskMove,
+}) {
     const groupCardsRef = useRef(null)
     const taskListRef = useRef(null)
-    const [dropIndicator, setDropIndicator] = useState(null)
-    const [draggingTaskId, setDraggingTaskId] = useState(null)
-
-    const onDropTask = useCallback(async (sourceData, targetTaskId, position) => {
-        const { taskId, groupId: sourceGroupId } = sourceData
-        if (
-            typeof taskId !== 'string' ||
-            typeof sourceGroupId !== 'string' ||
-            taskId === targetTaskId
-        ) return
-
-        try {
-            if (sourceGroupId === groupId) {
-                if (targetTaskId) {
-                    await moveTask(boardId, groupId, taskId, targetTaskId, position)
-                } else {
-                    const lastTask = tasks[tasks.length - 1]
-                    if (!lastTask || lastTask.id === taskId) return
-
-                    await moveTask(boardId, groupId, taskId, lastTask.id, 'after')
-                }
-                return
-            }
-
-            let insertBeforeTaskId = targetTaskId
-            if (targetTaskId && position === 'after') {
-                const targetIndex = tasks.findIndex(task => task.id === targetTaskId)
-                insertBeforeTaskId = tasks[targetIndex + 1]?.id ?? null
-            }
-
-            await transferTask(
-                boardId,
-                sourceGroupId,
-                groupId,
-                taskId,
-                insertBeforeTaskId
-            )
-        } catch (err) {
-            console.error('Failed to move task:', err)
-            showErrorMsg('Could not move card')
-        } finally {
-            setDropIndicator(null)
-        }
-    }, [boardId, groupId, tasks])
 
     useEffect(() => {
         const groupCards = groupCardsRef.current
@@ -69,7 +34,7 @@ export function TaskList({ tasks = [], labels = [], boardId, groupId }) {
                 element: groupCards,
                 canDrop: ({ source }) => source.data.type === 'task',
                 getData: () => ({ type: 'task-list', groupId }),
-                onDrag: ({ location, self }) => {
+                onDrag: ({ source, location, self }) => {
                     if (location.current.dropTargets[0]?.element !== self.element) return
 
                     const destination = getTaskDropDestination(
@@ -77,14 +42,13 @@ export function TaskList({ tasks = [], labels = [], boardId, groupId }) {
                         location.current.input.clientY
                     )
 
-                    setDropIndicator(previous =>
-                        previous?.taskId === destination.taskId &&
-                        previous?.position === destination.position
-                            ? previous
-                            : destination
+                    onPreviewTaskMove(
+                        source.data,
+                        groupId,
+                        destination.taskId,
+                        destination.position
                     )
                 },
-                onDragLeave: () => setDropIndicator(null),
                 onDrop: ({ source, location, self }) => {
                     if (location.current.dropTargets[0]?.element !== self.element) return
 
@@ -95,6 +59,7 @@ export function TaskList({ tasks = [], labels = [], boardId, groupId }) {
 
                     onDropTask(
                         source.data,
+                        groupId,
                         destination.taskId,
                         destination.position
                     )
@@ -117,11 +82,11 @@ export function TaskList({ tasks = [], labels = [], boardId, groupId }) {
                         taskId,
                         groupId,
                     }),
-                    onDragStart: () => setDraggingTaskId(taskId),
-                    onDrop: () => {
-                        setDraggingTaskId(null)
-                        setDropIndicator(null)
+                    onGenerateDragPreview: ({ nativeSetDragImage }) => {
+                        disableNativeDragPreview({ nativeSetDragImage })
                     },
+                    onDragStart: () => onTaskDragStart(taskId),
+                    onDrop: onTaskDragEnd,
                 }),
                 dropTargetForElements({
                     element: taskItem,
@@ -131,7 +96,7 @@ export function TaskList({ tasks = [], labels = [], boardId, groupId }) {
                         taskId,
                         groupId,
                     }),
-                    onDrag: ({ location, self }) => {
+                    onDrag: ({ source, location, self }) => {
                         if (location.current.dropTargets[0]?.element !== self.element) return
 
                         const rect = taskItem.getBoundingClientRect()
@@ -139,15 +104,11 @@ export function TaskList({ tasks = [], labels = [], boardId, groupId }) {
                             ? 'before'
                             : 'after'
 
-                        setDropIndicator(previous =>
-                            previous?.taskId === taskId && previous?.position === position
-                                ? previous
-                                : { taskId, position }
-                        )
-                    },
-                    onDragLeave: () => {
-                        setDropIndicator(previous =>
-                            previous?.taskId === taskId ? null : previous
+                        onPreviewTaskMove(
+                            source.data,
+                            groupId,
+                            taskId,
+                            position
                         )
                     },
                     onDrop: ({ source, location, self }) => {
@@ -158,31 +119,30 @@ export function TaskList({ tasks = [], labels = [], boardId, groupId }) {
                             ? 'before'
                             : 'after'
 
-                        onDropTask(source.data, taskId, position)
+                        onDropTask(source.data, groupId, taskId, position)
                     },
                 })
             )
         })
 
         return combine(...cleanups)
-    }, [groupId, onDropTask, tasks])
-
-    const groupCardsClassName = [
-        'group-cards',
-        dropIndicator?.position === 'empty' ? 'drop-empty' : '',
-    ].filter(Boolean).join(' ')
+    }, [
+        groupId,
+        onDropTask,
+        onPreviewTaskMove,
+        onTaskDragEnd,
+        onTaskDragStart,
+        tasks,
+    ])
 
     return (
-        <section className={groupCardsClassName} ref={groupCardsRef}>
+        <section className="group-cards" ref={groupCardsRef}>
             <ul className="task-list" ref={taskListRef}>
                 {tasks.map(task => (
                     <li
                         key={task.id}
                         data-task-id={task.id}
                         className={[
-                            dropIndicator?.taskId === task.id
-                                ? `drop-${dropIndicator.position}`
-                                : '',
                             draggingTaskId === task.id ? 'task-dragging' : '',
                         ].filter(Boolean).join(' ')}
                     >
@@ -232,4 +192,9 @@ TaskList.propTypes = {
     labels: PropTypes.array,
     boardId: PropTypes.string.isRequired,
     groupId: PropTypes.string.isRequired,
+    draggingTaskId: PropTypes.string,
+    onTaskDragStart: PropTypes.func.isRequired,
+    onTaskDragEnd: PropTypes.func.isRequired,
+    onDropTask: PropTypes.func.isRequired,
+    onPreviewTaskMove: PropTypes.func.isRequired,
 }

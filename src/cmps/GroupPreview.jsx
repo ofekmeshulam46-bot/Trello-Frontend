@@ -8,6 +8,7 @@ import {
 import { useState, useRef, useEffect } from 'react'
 import PropTypes from 'prop-types'
 import { draggable } from '@atlaskit/pragmatic-drag-and-drop/element/adapter'
+import { disableNativeDragPreview } from '@atlaskit/pragmatic-drag-and-drop/utils/disable-native-drag-preview'
 
 const GROUP_COLORS = [
     { name: 'Green', hex: '#22a06b' },
@@ -32,7 +33,18 @@ const GROUP_ACTIONS = [
     'Watch',
 ]
 
-export function GroupPreview({ group, labels = [], boardId, onGroupDragStart, onGroupDragEnd }) {
+export function GroupPreview({
+    group,
+    labels = [],
+    boardId,
+    draggingTaskId,
+    onGroupDragStart,
+    onGroupDragEnd,
+    onTaskDragStart,
+    onTaskDragEnd,
+    onDropTask,
+    onPreviewTaskMove,
+}) {
 
     const tasks = group.tasks
     const [isEditing, setIsEditing] = useState(false)
@@ -67,6 +79,9 @@ export function GroupPreview({ group, labels = [], boardId, onGroupDragStart, on
                 type: 'group',
                 groupId: group.id,
             }),
+            onGenerateDragPreview: ({ nativeSetDragImage }) => {
+                disableNativeDragPreview({ nativeSetDragImage })
+            },
             onDragStart: () => onGroupDragStart(group.id),
             onDrop: onGroupDragEnd,
         })
@@ -402,7 +417,13 @@ export function GroupPreview({ group, labels = [], boardId, onGroupDragStart, on
             tasks={tasks}
             labels={labels}
             boardId={boardId}
-            groupId={group.id} />
+            groupId={group.id}
+            draggingTaskId={draggingTaskId}
+            onTaskDragStart={onTaskDragStart}
+            onTaskDragEnd={onTaskDragEnd}
+            onDropTask={onDropTask}
+            onPreviewTaskMove={onPreviewTaskMove}
+        />
 
 
         {isAddingTask ? (
@@ -487,4 +508,9 @@ GroupPreview.propTypes = {
     boardId: PropTypes.string.isRequired,
     onGroupDragStart: PropTypes.func.isRequired,
     onGroupDragEnd: PropTypes.func.isRequired,
+    draggingTaskId: PropTypes.string,
+    onTaskDragStart: PropTypes.func.isRequired,
+    onTaskDragEnd: PropTypes.func.isRequired,
+    onDropTask: PropTypes.func.isRequired,
+    onPreviewTaskMove: PropTypes.func.isRequired,
 }

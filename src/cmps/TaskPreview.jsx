@@ -1,5 +1,6 @@
 
 import { Link } from 'react-router-dom'
+import PropTypes from 'prop-types'
 import { removeTask } from '../store/actions/board.actions.js'
 
 export function TaskPreview({ task, labels = [], boardId, groupId }) {
@@ -123,4 +124,37 @@ export function TaskPreview({ task, labels = [], boardId, groupId }) {
             </button>
         </div>
     )
+}
+
+TaskPreview.propTypes = {
+    task: PropTypes.shape({
+        id: PropTypes.string.isRequired,
+        title: PropTypes.string.isRequired,
+        description: PropTypes.string,
+        labelIds: PropTypes.arrayOf(PropTypes.string),
+        checklists: PropTypes.arrayOf(PropTypes.shape({
+            todos: PropTypes.arrayOf(PropTypes.shape({
+                isDone: PropTypes.bool,
+            })),
+        })),
+        dueDate: PropTypes.oneOfType([
+            PropTypes.string,
+            PropTypes.number,
+            PropTypes.instanceOf(Date),
+        ]),
+        comments: PropTypes.array,
+        byMember: PropTypes.shape({
+            fullname: PropTypes.string,
+        }),
+        style: PropTypes.shape({
+            backgroundImage: PropTypes.string,
+        }),
+    }).isRequired,
+    labels: PropTypes.arrayOf(PropTypes.shape({
+        id: PropTypes.string.isRequired,
+        title: PropTypes.string,
+        color: PropTypes.string,
+    })),
+    boardId: PropTypes.string.isRequired,
+    groupId: PropTypes.string.isRequired,
 }
