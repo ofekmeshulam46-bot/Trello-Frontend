@@ -99,7 +99,7 @@
     & .board-toolbar-actions .board-toolbar-star::before {
         content: '';
         position: absolute;
-        top: calc(50% + 2px);
+        top: calc(50% + 0.5px);
         left: 50%;
         width: 26px;
         height: 26px;
