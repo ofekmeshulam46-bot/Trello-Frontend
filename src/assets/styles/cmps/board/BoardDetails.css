@@ -909,14 +909,13 @@
   list-style: none;
 }
 
-.board-details.board-drag-preview-container > .board-drag-preview.group-preview {
-  transform: rotate(2deg);
-  box-shadow: 0 12px 26px rgba(9, 30, 66, 0.3);
+.board-details.board-drag-preview-container
+  > li.board-drag-preview[data-task-id] {
+  transform: rotate(1.5deg);
 }
 
-.board-details.board-drag-preview-container > li.board-drag-preview[data-task-id] {
-  transform: rotate(1.5deg);
-  filter: drop-shadow(0 12px 20px rgba(9, 30, 66, 0.3));
+.board-details.board-drag-preview-container > li.board-drag-preview .task-card {
+  box-shadow: 0 12px 20px rgba(9, 30, 66, 0.3);
 }
 
 @media (prefers-reduced-motion: reduce) {

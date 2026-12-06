@@ -381,30 +381,59 @@ export function GroupList({ groups, labels = [], boardId }) {
         return combine(...cleanups)
     }, [groups, onMoveGroup, onPreviewGroupMove])
 
-    useEffect(() => {
-        let dragPreview
+useEffect(() => {
+    let dragPreview
 
-        const cleanupMonitor = monitorForElements({
-            canMonitor: ({ source }) => source.data.type === 'group' || source.data.type === 'task',
-            onDragStart: ({ source, location }) => {
-                dragPreview?.destroy()
-                dragPreview = createBoardDragPreview(source.element, location.initial.input)
-            },
-            onDrop: () => {
-                dragPreview?.destroy()
-                dragPreview = null
-                if (!pendingDropRef.current) setPreviewGroups(null)
-                if (!pendingDropRef.current) pendingMoveRef.current = null
-                setDraggingGroupId(null)
-                setDraggingTaskId(null)
-            },
-        })
+    function finishDrag() {
+        dragPreview?.destroy()
+        dragPreview = null
+        if (!pendingDropRef.current) setPreviewGroups(null)
+        if (!pendingDropRef.current) pendingMoveRef.current = null
+        setDraggingGroupId(null)
+        setDraggingTaskId(null)
+    }
 
-        return () => {
+    const cleanupMonitor = monitorForElements({
+        canMonitor: ({ source }) => source.data.type === 'group' || source.data.type === 'task',
+        onDragStart: ({ source, location }) => {
             dragPreview?.destroy()
-            cleanupMonitor()
-        }
-    }, [])
+            dragPreview = createBoardDragPreview(source.element, location.initial.input)
+            source.element.addEventListener('dragend', finishDrag, { once: true })
+        },
+        onDrop: finishDrag,
+    })
+
+    return () => {
+        dragPreview?.destroy()
+        cleanupMonitor()
+    }
+}, [])
+
+
+    // useEffect(() => {
+    //     let dragPreview
+
+    //     const cleanupMonitor = monitorForElements({
+    //         canMonitor: ({ source }) => source.data.type === 'group' || source.data.type === 'task',
+    //         onDragStart: ({ source, location }) => {
+    //             dragPreview?.destroy()
+    //             dragPreview = createBoardDragPreview(source.element, location.initial.input)
+    //         },
+    //         onDrop: () => {
+    //             dragPreview?.destroy()
+    //             dragPreview = null
+    //             if (!pendingDropRef.current) setPreviewGroups(null)
+    //             if (!pendingDropRef.current) pendingMoveRef.current = null
+    //             setDraggingGroupId(null)
+    //             setDraggingTaskId(null)
+    //         },
+    //     })
+
+    //     return () => {
+    //         dragPreview?.destroy()
+    //         cleanupMonitor()
+    //     }
+    // }, [])
 
     useEffect(() => {
         if (!isAddingGroup) return
