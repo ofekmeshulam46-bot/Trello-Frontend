@@ -4,12 +4,14 @@ import { useParams } from 'react-router'
 import { loadBoard, saveBoard } from '../store/actions/board.actions'
 import { GroupList } from '../cmps/GroupList'
 import { Outlet } from 'react-router-dom'
+import { StarIcon } from '../assets/icons/main-icons/star-icon.jsx'
 
 export function BoardDetails() {
     const [isEditingTitle, setIsEditingTitle] = useState(false)
     const [editedTitle, setEditedTitle] = useState('')
     const [isShareOpen, setIsShareOpen] = useState(false)
     const shareRef = useRef(null)
+    const cancelTitleEditRef = useRef(false)
     const boardDetailsRef = useRef(null)
     const { boardId } = useParams()
     const board = useSelector(storeState => storeState.boardModule.board)
@@ -79,6 +81,10 @@ export function BoardDetails() {
     if (!board) return <p>Loading board...</p>
 
     async function onSaveTitle() {
+    if (cancelTitleEditRef.current) {
+        cancelTitleEditRef.current = false
+        return
+    }
     const newTitle = editedTitle.trim()
 
     setIsEditingTitle(false)
@@ -103,14 +109,13 @@ export function BoardDetails() {
                     value={editedTitle}
                     autoFocus
                     onChange={(ev) => setEditedTitle(ev.target.value)}
-                    onBlur={() => {  //saves when we click outside the title
-                        if (isEditingTitle) onSaveTitle()
-                    }}
+                    onBlur={onSaveTitle}
                     onKeyDown={(ev) => {
                         if (ev.key === 'Enter') {
                             ev.currentTarget.blur()
                         }
                         if (ev.key === 'Escape') {
+                            cancelTitleEditRef.current = true
                             setIsEditingTitle(false)
                             ev.currentTarget.blur()
                         }
@@ -119,6 +124,7 @@ export function BoardDetails() {
             ) : (
                 <h1
                     onClick={() => {                //switches to editing mnode when we click the title
+                        cancelTitleEditRef.current = false
                         setEditedTitle(board.title || '')
                         setIsEditingTitle(true)
                     }}
@@ -136,29 +142,25 @@ export function BoardDetails() {
                         </span>
                     )}
                 </span>
-                <button type="button">⚡</button>
-                <button type="button">☰</button>
                 <button
-    type="button"
-    onClick={async () => {
-        try {
-            await saveBoard({
-                ...board,
-                isStarred: !board.isStarred
-            })
-        } catch (err) {
-            console.error('Failed to update starred status:', err)
-        }
-    }}
-    aria-label={board.isStarred ? 'Unstar board' : 'Star board'}
-    title={board.isStarred ? 'Remove from starred boards' : 'Star board'}
-    aria-pressed={board.isStarred === true}
-    style={{
-        color: board.isStarred ? '#FFD700' : 'white'
-    }}
->
-    {board.isStarred ? '★' : '☆'}
-</button>
+                    className={`board-toolbar-star${board.isStarred ? ' starred' : ''}`}
+                    type="button"
+                    onClick={async () => {
+                        try {
+                            await saveBoard({
+                                ...board,
+                                isStarred: !board.isStarred
+                            })
+                        } catch (err) {
+                            console.error('Failed to update starred status:', err)
+                        }
+                    }}
+                    aria-label={board.isStarred ? 'Unstar board' : 'Star board'}
+                    title={board.isStarred ? 'Remove from starred boards' : 'Star board'}
+                    aria-pressed={board.isStarred === true}
+                >
+                    {StarIcon}
+                </button>
                 <div className="board-share-container" ref={shareRef}>
     <button
         className="board-share"

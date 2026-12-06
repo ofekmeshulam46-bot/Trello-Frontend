@@ -1,145 +1,439 @@
 
-import { useState, useRef, useEffect } from 'react'
+import { useState, useRef, useEffect, useLayoutEffect, useCallback } from 'react'
 import { GroupPreview } from './GroupPreview.jsx'
-import { addGroup, moveGroup } from '../store/actions/board.actions.js'
+import {
+    addGroup,
+    moveGroup,
+    moveTask,
+    transferTask,
+} from '../store/actions/board.actions.js'
+import { showErrorMsg } from '../services/event-bus.service.js'
 import PropTypes from 'prop-types'
+import {
+    dropTargetForElements,
+    monitorForElements,
+} from '@atlaskit/pragmatic-drag-and-drop/element/adapter'
+import { combine } from '@atlaskit/pragmatic-drag-and-drop/utils/combine'
+import { autoScrollForElements, autoScrollWindowForElements } from '@atlaskit/pragmatic-drag-and-drop-auto-scroll/element'
+import {
+    getDragLayoutRect,
+    moveTaskBetweenGroups,
+    reorderGroups,
+    reorderTasks,
+} from '../services/board/board.drag-and-drop.js'
+import { createBoardDragPreview } from '../services/board/board.drag-preview.js'
 
 
 export function GroupList({ groups, labels = [], boardId }) {
     const [isAddingGroup, setIsAddingGroup] = useState(false)
     const [newGroupTitle, setNewGroupTitle] = useState('')
     const addGroupRef = useRef(null)
+    const boardGroupsRef = useRef(null)
+    const groupListRef = useRef(null)
     const isSavingGroupRef = useRef(false)
     const [draggingGroupId, setDraggingGroupId] = useState(null)
+    const [draggingTaskId, setDraggingTaskId] = useState(null)
+    const [previewGroups, setPreviewGroups] = useState(null)
+    const pendingDropRef = useRef(false)
+    const pendingMoveRef = useRef(null)
+    const groupsRef = useRef(groups)
+    const displayedGroupsRef = useRef(groups)
+    const dragLayoutRef = useRef(null)
 
+    groupsRef.current = groups
+    displayedGroupsRef.current = previewGroups || groups
 
-    function onGroupDragStart(ev, groupId) {
+    const onGroupDragStart = useCallback(groupId => {
+        pendingMoveRef.current = null
+        setPreviewGroups(groupsRef.current)
         setDraggingGroupId(groupId)
+    }, [])
 
-        ev.dataTransfer.effectAllowed = 'move'
-        ev.dataTransfer.setData('application/x-trello-group', groupId)
-        ev.dataTransfer.setData('text/plain', groupId)
-    }
+    const onGroupDragEnd = useCallback(() => {
+        setDraggingGroupId(null)
+    }, [])
 
-    function getDraggedGroupId(ev) {
-        return ev.dataTransfer.getData('application/x-trello-group')
-            || ev.dataTransfer.getData('text/plain')
-    }
+    const onMoveGroup = useCallback(async (draggedGroupId, targetGroupId, position) => {
+        if (!draggedGroupId || !targetGroupId || draggedGroupId === targetGroupId) return
 
-    function isGroupDrag(ev) {
-        const types = Array.from(ev.dataTransfer.types)
-        return types.includes('application/x-trello-group')
-            || types.includes('text/plain')
-    }
+        pendingDropRef.current = true
+        try {
+            await moveGroup(boardId, draggedGroupId, targetGroupId, position)
+        } catch (err) {
+            console.error('Failed to move group:', err)
+            showErrorMsg('Could not move list')
+        } finally {
+            pendingDropRef.current = false
+            pendingMoveRef.current = null
+            setPreviewGroups(null)
+            onGroupDragEnd()
+        }
+    }, [boardId, onGroupDragEnd])
 
-    function onGroupDragOver(ev) {
-        ev.preventDefault()
-        ev.dataTransfer.dropEffect = 'move'
-    }
-
-    async function onGroupDrop(ev, targetGroupId) {
-        if (!isGroupDrag(ev)) return
-
-        ev.preventDefault()
-        ev.stopPropagation()
-
-        const draggedGroupId = getDraggedGroupId(ev)
-
-        if (!draggedGroupId || draggedGroupId === targetGroupId) {
-            setDraggingGroupId(null)
-            return
+    const onPreviewGroupMove = useCallback((draggedGroupId, targetGroupId, position) => {
+        if (draggedGroupId !== targetGroupId) {
+            pendingMoveRef.current = {
+                type: 'group',
+                targetGroupId,
+                position,
+            }
         }
 
-        const rect = ev.currentTarget.getBoundingClientRect()
-        const middleX = rect.left + rect.width / 2
+        dragLayoutRef.current = {
+            type: 'group',
+            positions: getDragItemPositions(groupListRef.current, 'group'),
+        }
 
-        const position = ev.clientX < middleX
-            ? 'before'
-            : 'after'
-
-        try {
-            await moveGroup(
-                boardId,
+        setPreviewGroups(previous => {
+            const currentGroups = previous || groupsRef.current
+            const nextGroups = reorderGroups(
+                currentGroups,
                 draggedGroupId,
                 targetGroupId,
                 position
             )
-        } catch (err) {
-            console.error('Failed to move group:', err)
-            alert('Could not move list')
-        } finally {
-            setDraggingGroupId(null)
-        }
-    }
 
-    async function onGroupDropInGap(ev) {
-        if (!isGroupDrag(ev)) return
-
-        ev.preventDefault()
-        ev.stopPropagation()
-
-        const draggedGroupId = getDraggedGroupId(ev)
-
-        if (!groups.some(group => group.id === draggedGroupId)) {
-            setDraggingGroupId(null)
-            return
-        }
-
-        // Get all actual list elements, excluding "Add another list"
-        const groupElements = [
-            ...ev.currentTarget.querySelectorAll(
-                ':scope > li:not(.add-group)'
-            )
-        ]
-
-        // Find the first list whose midpoint is to the right of the cursor
-        const targetIndex = groupElements.findIndex(element => {
-            const rect = element.getBoundingClientRect()
-            const middleX = rect.left + rect.width / 2
-
-            return ev.clientX < middleX
+            return hasSameGroupOrder(currentGroups, nextGroups)
+                ? previous
+                : nextGroups
         })
+    }, [])
 
-        try {
-            if (targetIndex === -1) {
-                // Drop after the last list
-                const lastGroup = groups[groups.length - 1]
+    const onTaskDragStart = useCallback(taskId => {
+        pendingMoveRef.current = null
+        setPreviewGroups(groupsRef.current)
+        setDraggingTaskId(taskId)
+    }, [])
 
-                if (!lastGroup) return
+    const onTaskDragEnd = useCallback(() => {
+        setDraggingTaskId(null)
+    }, [])
 
-                await moveGroup(
-                    boardId,
-                    draggedGroupId,
-                    lastGroup.id,
-                    'after'
+    const onPreviewTaskMove = useCallback((sourceData, targetGroupId, targetTaskId, position) => {
+        const { taskId, groupId: sourceGroupId } = sourceData
+        if (typeof taskId !== 'string' || typeof sourceGroupId !== 'string') return
+
+        if (targetTaskId !== taskId) {
+            pendingMoveRef.current = {
+                type: 'task',
+                targetGroupId,
+                targetTaskId,
+                position,
+            }
+        }
+
+        dragLayoutRef.current = {
+            type: 'task',
+            positions: getDragItemPositions(groupListRef.current, 'task'),
+        }
+
+        setPreviewGroups(previous => {
+            const currentGroups = previous || groupsRef.current
+            const currentSourceGroup = currentGroups.find(group =>
+                group.tasks.some(task => task.id === taskId)
+            )
+            const currentSourceGroupId = currentSourceGroup?.id || sourceGroupId
+            let nextGroups
+
+            if (currentSourceGroupId === targetGroupId) {
+                nextGroups = reorderTasks(
+                    currentGroups,
+                    targetGroupId,
+                    taskId,
+                    targetTaskId,
+                    position
                 )
             } else {
-                // Drop before the list at targetIndex
-                await moveGroup(
-                    boardId,
-                    draggedGroupId,
-                    groups[targetIndex].id,
-                    'before'
+                const targetGroup = currentGroups.find(group => group.id === targetGroupId)
+                let insertBeforeTaskId = targetTaskId
+
+                if (targetTaskId && position === 'after') {
+                    const targetIndex = targetGroup?.tasks.findIndex(
+                        task => task.id === targetTaskId
+                    ) ?? -1
+                    insertBeforeTaskId = targetGroup?.tasks
+                        .slice(targetIndex + 1)
+                        .find(task => task.id !== taskId)?.id ?? null
+                }
+
+                nextGroups = moveTaskBetweenGroups(
+                    currentGroups,
+                    currentSourceGroupId,
+                    targetGroupId,
+                    taskId,
+                    insertBeforeTaskId
                 )
             }
 
-            GroupList.propTypes = {
-                groups: PropTypes.arrayOf(PropTypes.shape({
-                    id: PropTypes.string.isRequired,
-                })).isRequired,
-                labels: PropTypes.array,
-                boardId: PropTypes.string.isRequired,
+            return hasSameTaskOrder(currentGroups, nextGroups)
+                ? previous
+                : nextGroups
+        })
+    }, [])
+
+    const onDropTask = useCallback(async (sourceData, targetGroupId, targetTaskId, position) => {
+        const { taskId, groupId: sourceGroupId } = sourceData
+        if (targetTaskId === taskId && pendingMoveRef.current?.type === 'task') {
+            targetGroupId = pendingMoveRef.current.targetGroupId
+            targetTaskId = pendingMoveRef.current.targetTaskId
+            position = pendingMoveRef.current.position
+        }
+
+        if (
+            typeof taskId !== 'string' ||
+            typeof sourceGroupId !== 'string' ||
+            taskId === targetTaskId
+        ) return
+
+        pendingDropRef.current = true
+        try {
+            if (sourceGroupId === targetGroupId) {
+                if (targetTaskId) {
+                    await moveTask(boardId, targetGroupId, taskId, targetTaskId, position)
+                } else {
+                    const group = displayedGroupsRef.current.find(
+                        item => item.id === targetGroupId
+                    )
+                    const lastTask = group?.tasks
+                        .filter(task => task.id !== taskId)
+                        .slice(-1)[0]
+                    if (lastTask) {
+                        await moveTask(boardId, targetGroupId, taskId, lastTask.id, 'after')
+                    }
+                }
+                return
             }
 
+            const targetGroup = displayedGroupsRef.current.find(
+                group => group.id === targetGroupId
+            )
+            let insertBeforeTaskId = targetTaskId
 
+            if (targetTaskId && position === 'after') {
+                const targetIndex = targetGroup?.tasks.findIndex(
+                    task => task.id === targetTaskId
+                ) ?? -1
+                insertBeforeTaskId = targetGroup?.tasks
+                    .slice(targetIndex + 1)
+                    .find(task => task.id !== taskId)?.id ?? null
+            }
+
+            await transferTask(
+                boardId,
+                sourceGroupId,
+                targetGroupId,
+                taskId,
+                insertBeforeTaskId
+            )
         } catch (err) {
-            console.error('Failed to move group:', err)
-            alert('Could not move list')
+            console.error('Failed to move task:', err)
+            showErrorMsg('Could not move card')
         } finally {
+            pendingDropRef.current = false
+            pendingMoveRef.current = null
+            setPreviewGroups(null)
+            setDraggingTaskId(null)
             setDraggingGroupId(null)
         }
+    }, [boardId])
+
+    useLayoutEffect(() => {
+        const layout = dragLayoutRef.current
+        dragLayoutRef.current = null
+        if (!layout || !groupListRef.current) return
+
+        const isGroup = layout.type === 'group'
+        const selector = isGroup
+            ? ':scope > li[data-group-id]'
+            : '.task-list > li[data-task-id]'
+        const idAttribute = isGroup ? 'groupId' : 'taskId'
+        const items = groupListRef.current.querySelectorAll(selector)
+
+        items.forEach(item => {
+            const previousRect = layout.positions.get(item.dataset[idAttribute])
+            if (!previousRect) return
+
+            item.style.transition = 'none'
+            item.style.transform = 'none'
+            const rect = item.getBoundingClientRect()
+            const x = previousRect.left - rect.left
+            const y = previousRect.top - rect.top
+
+            if (Math.abs(x) < 1 && Math.abs(y) < 1) {
+                item.style.transition = ''
+                item.style.transform = ''
+                return
+            }
+
+            item.style.transform = `translate3d(${x}px, ${y}px, 0)`
+            item.getBoundingClientRect()
+            item.style.transition = ''
+            item.style.transform = ''
+        })
+    }, [previewGroups])
+
+    useEffect(() => {
+        const scrollContainer = boardGroupsRef.current
+        if (!scrollContainer) return
+
+        return combine(
+            autoScrollForElements({
+                element: scrollContainer,
+                canScroll: ({ source }) => source.data.type === 'group' || source.data.type === 'task',
+            }),
+            autoScrollWindowForElements({
+                canScroll: ({ source }) => source.data.type === 'group' || source.data.type === 'task',
+            })
+        )
+    }, [])
+
+    useEffect(() => {
+        const groupList = groupListRef.current
+        if (!groupList) return
+
+        const cleanups = [
+            dropTargetForElements({
+                element: groupList,
+                canDrop: ({ source }) => source.data.type === 'group',
+                getData: () => ({ type: 'group-list' }),
+                onDrag: ({ source, location, self }) => {
+                    if (location.current.dropTargets[0]?.element !== self.element) return
+
+                    const destination = getGroupDropDestination(
+                        groupList,
+                        source.data.groupId,
+                        location.current.input.clientX
+                    )
+
+                    if (destination) {
+                        onPreviewGroupMove(
+                            source.data.groupId,
+                            destination.targetGroupId,
+                            destination.position
+                        )
+                    }
+                },
+                onDrop: ({ source, location, self }) => {
+                    if (location.current.dropTargets[0]?.element !== self.element) return
+
+                    const destination = pendingMoveRef.current?.type === 'group'
+                        ? pendingMoveRef.current
+                        : getGroupDropDestination(
+                            groupList,
+                            source.data.groupId,
+                            location.current.input.clientX
+                        )
+
+                    if (destination) {
+                        onMoveGroup(
+                            source.data.groupId,
+                            destination.targetGroupId,
+                            destination.position
+                        )
+                    }
+                },
+            })
+        ]
+
+        const groupItems = Array.from(
+            groupList.querySelectorAll(':scope > li[data-group-id]')
+        )
+
+        groupItems.forEach(groupItem => {
+            const groupId = groupItem.dataset.groupId
+
+            cleanups.push(dropTargetForElements({
+                element: groupItem,
+                canDrop: ({ source }) => source.data.type === 'group',
+                getData: () => ({ type: 'group', groupId }),
+                onDrag: ({ source, location, self }) => {
+                    if (location.current.dropTargets[0]?.element !== self.element) return
+
+                    const rect = getDragLayoutRect(groupItem)
+                    const position = location.current.input.clientX < rect.left + rect.width / 2
+                        ? 'before'
+                        : 'after'
+
+                    onPreviewGroupMove(source.data.groupId, groupId, position)
+                },
+                onDrop: ({ source, location, self }) => {
+                    if (location.current.dropTargets[0]?.element !== self.element) return
+
+                    const destination = pendingMoveRef.current?.type === 'group'
+                        ? pendingMoveRef.current
+                        : {
+                            targetGroupId: groupId,
+                            position: getGroupDropPosition(
+                                groupItem,
+                                location.current.input.clientX
+                            ),
+                        }
+
+                    onMoveGroup(
+                        source.data.groupId,
+                        destination.targetGroupId,
+                        destination.position
+                    )
+                },
+            }))
+        })
+
+        return combine(...cleanups)
+    }, [groups, onMoveGroup, onPreviewGroupMove])
+
+useEffect(() => {
+    let dragPreview
+
+    function finishDrag() {
+        dragPreview?.destroy()
+        dragPreview = null
+        if (!pendingDropRef.current) setPreviewGroups(null)
+        if (!pendingDropRef.current) pendingMoveRef.current = null
+        setDraggingGroupId(null)
+        setDraggingTaskId(null)
     }
 
+    const cleanupMonitor = monitorForElements({
+        canMonitor: ({ source }) => source.data.type === 'group' || source.data.type === 'task',
+        onDragStart: ({ source, location }) => {
+            dragPreview?.destroy()
+            dragPreview = createBoardDragPreview(source.element, location.initial.input)
+            source.element.addEventListener('dragend', finishDrag, { once: true })
+        },
+        onDrop: finishDrag,
+    })
+
+    return () => {
+        dragPreview?.destroy()
+        cleanupMonitor()
+    }
+}, [])
+
+
+    // useEffect(() => {
+    //     let dragPreview
+
+    //     const cleanupMonitor = monitorForElements({
+    //         canMonitor: ({ source }) => source.data.type === 'group' || source.data.type === 'task',
+    //         onDragStart: ({ source, location }) => {
+    //             dragPreview?.destroy()
+    //             dragPreview = createBoardDragPreview(source.element, location.initial.input)
+    //         },
+    //         onDrop: () => {
+    //             dragPreview?.destroy()
+    //             dragPreview = null
+    //             if (!pendingDropRef.current) setPreviewGroups(null)
+    //             if (!pendingDropRef.current) pendingMoveRef.current = null
+    //             setDraggingGroupId(null)
+    //             setDraggingTaskId(null)
+    //         },
+    //     })
+
+    //     return () => {
+    //         dragPreview?.destroy()
+    //         cleanupMonitor()
+    //     }
+    // }, [])
 
     useEffect(() => {
         if (!isAddingGroup) return
@@ -190,52 +484,39 @@ export function GroupList({ groups, labels = [], boardId }) {
     }
 
     return (
-        <section className="board-groups">
+        <section
+            className={[
+                'board-groups',
+                draggingGroupId ? 'is-dragging-group' : '',
+                draggingTaskId ? 'is-dragging-task' : '',
+            ].filter(Boolean).join(' ')}
+            ref={boardGroupsRef}
+        >
 
             <ul
+                ref={groupListRef}
                 className="group-list"
-                onDragOver={ev => {
-                    if (!isGroupDrag(ev)) return
-
-                    const listItem = ev.target.closest('.group-list > li')
-
-                    // Existing lists handle their own drag-over events
-                    if (listItem && !listItem.classList.contains('add-group')) {
-                        return
-                    }
-
-                    ev.preventDefault()
-                    ev.dataTransfer.dropEffect = 'move'
-                }}
-                onDrop={ev => {
-                    const listItem = ev.target.closest('.group-list > li')
-
-                    if (listItem && !listItem.classList.contains('add-group')) {
-                        return
-                    }
-
-                    onGroupDropInGap(ev)
-                }}
             >
 
-                {groups.map(group => (
+                {(previewGroups || groups).map(group => (
                     <li
                         key={group.id}
                         data-group-id={group.id}
-                        className={
-                            draggingGroupId === group.id
-                                ? 'group-dragging'
-                                : ''
-                        }
-                        onDragOver={onGroupDragOver}
-                        onDrop={ev => onGroupDrop(ev, group.id)}
-                        onDragEnd={() => setDraggingGroupId(null)}
+                        className={[
+                            draggingGroupId === group.id ? 'group-dragging' : '',
+                        ].filter(Boolean).join(' ')}
                     >
                         <GroupPreview
                             group={group}
                             labels={labels}
                             boardId={boardId}
+                            draggingTaskId={draggingTaskId}
                             onGroupDragStart={onGroupDragStart}
+                            onGroupDragEnd={onGroupDragEnd}
+                            onTaskDragStart={onTaskDragStart}
+                            onTaskDragEnd={onTaskDragEnd}
+                            onDropTask={onDropTask}
+                            onPreviewTaskMove={onPreviewTaskMove}
                         />
                     </li>
                 ))}
@@ -295,4 +576,78 @@ export function GroupList({ groups, labels = [], boardId }) {
             </ul>
         </section>
     )
+}
+
+function getGroupDropDestination(groupList, draggedGroupId, clientX) {
+    const groupItems = Array.from(
+        groupList.querySelectorAll(':scope > li[data-group-id]')
+    ).filter(groupItem => groupItem.dataset.groupId !== draggedGroupId)
+
+    const targetItem = groupItems.find(groupItem => {
+        const rect = getDragLayoutRect(groupItem)
+        return clientX < rect.left + rect.width / 2
+    })
+
+    if (targetItem) {
+        return {
+            targetGroupId: targetItem.dataset.groupId,
+            position: 'before',
+        }
+    }
+
+    const lastGroupItem = groupItems[groupItems.length - 1]
+    if (!lastGroupItem) return null
+
+    return {
+        targetGroupId: lastGroupItem.dataset.groupId,
+        position: 'after',
+    }
+}
+
+function getGroupDropPosition(groupItem, clientX) {
+    const rect = getDragLayoutRect(groupItem)
+    return clientX < rect.left + rect.width / 2 ? 'before' : 'after'
+}
+
+function hasSameGroupOrder(firstGroups, secondGroups) {
+    return firstGroups.length === secondGroups.length &&
+        firstGroups.every((group, index) => group.id === secondGroups[index]?.id)
+}
+
+function hasSameTaskOrder(firstGroups, secondGroups) {
+    return firstGroups.length === secondGroups.length &&
+        firstGroups.every((group, groupIndex) => {
+            const nextGroup = secondGroups[groupIndex]
+            return group.id === nextGroup?.id &&
+                group.tasks.length === nextGroup.tasks.length &&
+                group.tasks.every((task, taskIndex) =>
+                    task.id === nextGroup.tasks[taskIndex]?.id
+                )
+        })
+}
+
+function getDragItemPositions(groupList, type) {
+    if (!groupList) return new Map()
+
+    const isGroup = type === 'group'
+    const selector = isGroup
+        ? ':scope > li[data-group-id]'
+        : '.task-list > li[data-task-id]'
+    const idAttribute = isGroup ? 'groupId' : 'taskId'
+    const positions = new Map()
+
+    groupList.querySelectorAll(selector).forEach(item => {
+        const { left, top } = item.getBoundingClientRect()
+        positions.set(item.dataset[idAttribute], { left, top })
+    })
+
+    return positions
+}
+
+GroupList.propTypes = {
+    groups: PropTypes.arrayOf(PropTypes.shape({
+        id: PropTypes.string.isRequired,
+    })).isRequired,
+    labels: PropTypes.array,
+    boardId: PropTypes.string.isRequired,
 }

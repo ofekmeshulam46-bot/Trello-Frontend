@@ -1,4 +1,23 @@
 
+export function getDragLayoutRect(element) {
+    const rect = element.getBoundingClientRect()
+    const transform = getComputedStyle(element).transform
+    if (transform === 'none') return rect
+
+    const matrix = new DOMMatrixReadOnly(transform)
+    const x = matrix.m41
+    const y = matrix.m42
+
+    return {
+        left: rect.left - x,
+        right: rect.right - x,
+        top: rect.top - y,
+        bottom: rect.bottom - y,
+        width: rect.width,
+        height: rect.height,
+    }
+}
+
 export function reorderGroups(groups, draggedGroupId, targetGroupId, position = 'before') {
     const updatedGroups = [...groups]
 
