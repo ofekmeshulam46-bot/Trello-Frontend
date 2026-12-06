@@ -39,23 +39,27 @@
 
 .task-upload-header button {
     position: absolute;
-    top: 7px;
+    top: 8px;
     right: 8px;
     display: grid;
-    width: 26px;
-    height: 26px;
+    width: 22px;
+    height: 22px;
+    min-height: 0;
     place-items: center;
     border: 0;
     border-radius: 4px;
-    background: transparent;
-    color: #626f86;
+    margin: 0;
+    background: #dfe1e6;
+    padding: 0;
+    color: #44546f;
     font: inherit;
-    font-size: 20px;
+    font-size: 16px;
+    line-height: 1;
     cursor: pointer;
 }
 
 .task-upload-header button:hover {
-    background: #f1f2f4;
+    background: #c1c7d0;
 }
 
 .task-upload-content {
