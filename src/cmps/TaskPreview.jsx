@@ -40,6 +40,7 @@ export function TaskPreview({ task, labels = [], boardId, groupId }) {
         <div className="task-preview-wrapper">
             <Link
                 className="task-details-link"
+                draggable={false}
                 to={`/board/${boardId}/task/${task.id}`}
                 draggable="false"
             >

@@ -11,6 +11,7 @@ export function BoardDetails() {
     const [editedTitle, setEditedTitle] = useState('')
     const [isShareOpen, setIsShareOpen] = useState(false)
     const shareRef = useRef(null)
+    const cancelTitleEditRef = useRef(false)
     const boardDetailsRef = useRef(null)
     const { boardId } = useParams()
     const board = useSelector(storeState => storeState.boardModule.board)
@@ -80,6 +81,10 @@ export function BoardDetails() {
     if (!board) return <p>Loading board...</p>
 
     async function onSaveTitle() {
+    if (cancelTitleEditRef.current) {
+        cancelTitleEditRef.current = false
+        return
+    }
     const newTitle = editedTitle.trim()
 
     setIsEditingTitle(false)
@@ -104,14 +109,13 @@ export function BoardDetails() {
                     value={editedTitle}
                     autoFocus
                     onChange={(ev) => setEditedTitle(ev.target.value)}
-                    onBlur={() => {  //saves when we click outside the title
-                        if (isEditingTitle) onSaveTitle()
-                    }}
+                    onBlur={onSaveTitle}
                     onKeyDown={(ev) => {
                         if (ev.key === 'Enter') {
                             ev.currentTarget.blur()
                         }
                         if (ev.key === 'Escape') {
+                            cancelTitleEditRef.current = true
                             setIsEditingTitle(false)
                             ev.currentTarget.blur()
                         }
@@ -120,6 +124,7 @@ export function BoardDetails() {
             ) : (
                 <h1
                     onClick={() => {                //switches to editing mnode when we click the title
+                        cancelTitleEditRef.current = false
                         setEditedTitle(board.title || '')
                         setIsEditingTitle(true)
                     }}
