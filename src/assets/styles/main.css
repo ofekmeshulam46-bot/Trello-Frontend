@@ -11,12 +11,10 @@
 
 @import "cmps/AboutUs";
 @import "cmps/HomePage";
-@import "cmps/UserDetails";
 @import "cmps/LoginSignup";
 @import "cmps/Chat";
 
 @import "cmps/AppHeader";
-@import "cmps/AppFooter";
 @import "cmps/UserMsg";
 
 @import "cmps/board/BoardIndex";  
@@ -35,6 +33,9 @@
 @import "cmps/board/BoardDetails.css";
 
 @import "cmps/board/TaskDetails";
+@import "cmps/board/TaskTitle.css";
+@import "cmps/board/TaskPriority.css";
+@import "cmps/board/TaskActivity.css";
 @import "cmps/board/TaskHeader";
 @import "cmps/board/TaskAddMenu";
 @import "cmps/board/TaskAttributePickers.css";
@@ -45,5 +46,5 @@
 @import "cmps/board/TaskCheckList.css";
 @import "cmps/board/TaskDescription.css";
 
-
+@import "media-query";
 

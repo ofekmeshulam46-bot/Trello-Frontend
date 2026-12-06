@@ -23,4 +23,8 @@
   --board-active: #e9f2ff;
   --board-blue: #0c66e4;
   --board-green: #37c5a0;
+  --board-section-heading-font:
+    normal 653 1rem / 1.25rem "Atlassian Sans", ui-sans-serif,
+    -apple-system, BlinkMacSystemFont, "Segoe UI", Ubuntu,
+    "Helvetica Neue", sans-serif;
 }

@@ -4,6 +4,7 @@ import { useParams } from 'react-router'
 import { loadBoard, saveBoard } from '../store/actions/board.actions'
 import { GroupList } from '../cmps/GroupList'
 import { Outlet } from 'react-router-dom'
+import { StarIcon } from '../assets/icons/main-icons/star-icon.jsx'
 
 export function BoardDetails() {
     const [isEditingTitle, setIsEditingTitle] = useState(false)
@@ -141,28 +142,25 @@ export function BoardDetails() {
                         </span>
                     )}
                 </span>
-                <button type="button">⚡</button>
-                <button type="button">☰</button>
                 <button
-    type="button"
-    onClick={async () => {
-        try {
-            await saveBoard({
-                ...board,
-                isStarred: !board.isStarred
-            })
-        } catch (err) {
-            console.error('Failed to update starred status:', err)
-        }
-    }}
-    aria-label={board.isStarred ? 'Unstar board' : 'Star board'}
-    title={board.isStarred ? 'Remove from starred boards' : 'Star board'}
-    style={{
-        color: board.isStarred ? '#FFD700' : 'white'
-    }}
->
-    {board.isStarred ? '★' : '☆'}
-</button>
+                    className={`board-toolbar-star${board.isStarred ? ' starred' : ''}`}
+                    type="button"
+                    onClick={async () => {
+                        try {
+                            await saveBoard({
+                                ...board,
+                                isStarred: !board.isStarred
+                            })
+                        } catch (err) {
+                            console.error('Failed to update starred status:', err)
+                        }
+                    }}
+                    aria-label={board.isStarred ? 'Unstar board' : 'Star board'}
+                    title={board.isStarred ? 'Remove from starred boards' : 'Star board'}
+                    aria-pressed={board.isStarred === true}
+                >
+                    {StarIcon}
+                </button>
                 <div className="board-share-container" ref={shareRef}>
     <button
         className="board-share"

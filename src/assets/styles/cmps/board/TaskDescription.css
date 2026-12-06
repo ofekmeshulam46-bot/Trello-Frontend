@@ -6,11 +6,10 @@
 .task-description-section .task-description-heading {
     display: flex;
     align-items: center;
-    gap: 12px;
     margin: 0 0 16px;
     color: #172b4d;
-    font-size: 16px;
-    font-weight: 650;
+    font-size: 14px;
+    
 }
 
 .task-description-toggle {
@@ -110,7 +109,7 @@
 .task-description-editor-frame {
     overflow: hidden;
     border: 1px solid #a6a9ad;
-    border-radius: 8px;
+    border-radius: 4px;
     background: #fff;
 }
 
@@ -119,54 +118,21 @@
     box-shadow: 0 0 0 1px #0c66e4;
 }
 
-.task-description-tool {
-    display: inline-flex;
-    min-width: 30px;
-    height: 32px;
-    align-items: center;
-    justify-content: center;
-    border-radius: 4px;
-    color: #44546f;
-    font-size: 17px;
-    white-space: nowrap;
-}
-
-.task-description-text-style {
-    min-width: 54px;
-    justify-content: flex-start;
-    font-size: 18px;
-}
-
-.task-description-bold {
-    font-size: 20px;
-    font-weight: 700;
-}
-
-.task-description-italic {
-    font-family: Georgia, serif;
-    font-size: 18px;
-    font-style: italic;
-}
-
-.task-description-color-mark {
-    color: #6554c0;
-    text-shadow: 1px 1px #00b8d9, -1px -1px #ff7452;
-}
-
 .task-description-section .task-description-editor-frame textarea {
     display: block;
     width: 100%;
-    min-height: 250px;
+    min-height: 160px;
     margin: 0;
     resize: vertical;
     border: 0;
     border-radius: 0;
     outline: 0;
     background: #fff;
-    padding: 22px;
+    padding: 20px;
     color: #172b4d;
     font: inherit;
-    line-height: 1.65;
+    font-size: 12px;
+    line-height: 1.5;
 }
 
 .task-description-section .task-description-editor-frame textarea:focus {
@@ -187,21 +153,20 @@
 
 .task-description-editor-actions {
     justify-content: space-between;
-    gap: 12px;
-    margin-top: 8px;
+    gap: 8px;
+    margin-top: 6px;
 }
 
 .task-description-editor-actions-main {
-    gap: 8px;
+    gap: 6px;
 }
 
-.task-description-editor-actions button,
-.task-description-format-help summary {
+.task-description-editor-actions button {
     margin: 0;
-    border-radius: 5px;
-    padding: 8px 12px;
+    border-radius: 4px;
+    padding: 4px 8px;
     font: inherit;
-    font-size: 14px;
+    font-size: 12px;
     cursor: pointer;
 }
 
@@ -229,68 +194,29 @@
     opacity: 0.65;
 }
 
-.task-description-format-help {
-    position: relative;
+.modal-main-content > .task-description-section {
+    margin: 0;
 }
 
-.task-description-format-help summary {
-    border: 1px solid #dfe1e6;
-    color: #44546f;
-    list-style: none;
+.modal-main-content .task-description-display {
+    width: calc(100% - 24px);
+    min-height: 45px;
+    margin-left: 24px;
+    padding: 8px 10px;
+    font-size: 12px;
+    line-height: 18px;
 }
 
-.task-description-format-help summary::-webkit-details-marker {
-    display: none;
+.modal-main-content .task-description-heading {
+    gap: 8px;
+    font-weight: 600;
 }
 
-.task-description-format-help summary:hover {
-    background: #f1f2f4;
+.modal-main-content .task-description-heading svg {
+    width: 16px;
+    height: 16px;
 }
 
-.task-description-format-help > div {
-    position: absolute;
-    z-index: 3;
-    right: 0;
-    bottom: calc(100% + 8px);
-    width: 230px;
-    border: 1px solid #dfe1e6;
-    border-radius: 8px;
-    background: #fff;
-    padding: 12px;
-    box-shadow: 0 4px 12px #091e4226;
-    color: #172b4d;
-    font-size: 13px;
-}
-
-.task-description-format-help p {
-    margin: 8px 0 0;
-}
-
-.task-description-format-help code {
-    border-radius: 3px;
-    background: #f1f2f4;
-    padding: 2px 4px;
-}
-
-@media (max-width: 760px) {
-    .task-description-editor,
-    .task-description-display {
-        width: 100%;
-        margin-left: 0;
-    }
-
-
-    .task-description-tool {
-        min-width: 25px;
-        font-size: 15px;
-    }
-
-    .task-description-text-style {
-        min-width: 42px;
-    }
-
-    .task-description-section .task-description-editor-frame textarea {
-        min-height: 200px;
-        padding: 16px;
-    }
+.modal-main-content .task-description-editor {
+    margin-left: 24px;
 }

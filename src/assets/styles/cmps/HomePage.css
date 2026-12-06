@@ -3,15 +3,12 @@
         linear-gradient(135deg, rgb(12 102 194 / 42%), rgb(39 155 193 / 36%)),
         url("https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?auto=format&fit=crop&w=1920&q=90");
 
-    display: grid;
-    grid-template-columns: 320px minmax(0, 1fr);
     min-height: calc(100vh - 48px);
     background: var(--board-surface);
 
     & .home-main {
         display: grid;
         justify-items: center;
-        box-sizing: border-box;
         padding: 64px 48px;
         color: var(--board-text);
     }
@@ -43,7 +40,6 @@
 
     & .home-feature {
         min-height: 150px;
-        box-sizing: border-box;
         border: 1px solid var(--board-border);
         border-radius: 8px;
         background: var(--board-surface);
@@ -370,7 +366,6 @@
 
         & > input {
             width: 100%;
-            box-sizing: border-box;
             border: 1px solid #8590a2;
             border-radius: 3px;
             padding: 8px;
@@ -430,7 +425,6 @@
         & .home-shot-color-swatch {
             width: 100%;
             height: 36px;
-            box-sizing: border-box;
             border: 1px solid transparent;
             border-radius: 3px;
             object-fit: cover;
@@ -628,7 +622,6 @@
 
         & .home-shot-create-list {
             width: 84%;
-            box-sizing: border-box;
             gap: 4px;
             justify-self: start;
             padding: 6px;
@@ -679,32 +672,6 @@
 
         & .home-shot-add-card {
             font-size: 9px;
-        }
-    }
-
-    & .home-shot-task-composer {
-        display: grid;
-        gap: 8px;
-        border: 1px solid #dfe1e6;
-        border-radius: 4px;
-        background: #fff;
-        padding: 8px;
-        color: #626f86;
-        font-size: 8px;
-        box-shadow: 0 3px 8px #091e421a;
-
-        & footer {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            color: #626f86;
-        }
-
-        & footer strong {
-            border-radius: 3px;
-            background: #0c66e4;
-            padding: 5px 7px;
-            color: #fff;
         }
     }
 
@@ -803,7 +770,6 @@
         left: 37%;
         display: grid;
         width: min(230px, calc(50% - 50px));
-        box-sizing: border-box;
         gap: 10px;
         border: 1px solid #dfe1e6;
         border-radius: 7px;
@@ -842,7 +808,6 @@
 
     & .home-task-drop-placeholder {
         width: min(230px, 100%);
-        box-sizing: border-box;
         min-height: 108px;
         margin-block-end: 10px;
         border: 1px solid #a5adba;
@@ -1289,134 +1254,4 @@
     }
 
 
-}
-
-@media (max-width: 900px) {
-    .home {
-        grid-template-columns: 220px minmax(0, 1fr);
-
-        & .home-main {
-            padding: 32px 20px;
-        }
-
-        & .home-feature-grid {
-            grid-template-columns: 1fr;
-        }
-
-        & .home-feature {
-            min-height: 0;
-        }
-
-        & .home-guide-step {
-            grid-template-columns: 1fr;
-            gap: 20px;
-            padding: 20px;
-        }
-
-        & .home-guide-step:nth-child(even) {
-            grid-template-columns: 1fr;
-
-            & .home-guide-copy,
-            & .home-guide-visual {
-                grid-column: auto;
-                grid-row: auto;
-            }
-        }
-
-        & .home-task-window-main,
-        & .home-task-window-activity {
-            padding: 14px;
-        }
-
-        & .home-board-create-modal {
-            width: min(250px, 72%);
-        }
-
-        & .home-about-section {
-            align-items: flex-start;
-            flex-direction: column;
-        }
-    }
-}
-
-@media (max-width: 600px) {
-    .home {
-        & .home-main {
-            padding: 24px 16px;
-        }
-
-        & .home-shot-board-toolbar {
-            gap: 4px;
-            padding-inline: 8px;
-        }
-
-        & .home-shot-board-toolbar h4 {
-            font-size: 9px;
-        }
-
-        & .home-shot-toolbar-actions {
-            gap: 4px;
-        }
-
-        & .home-shot-toolbar-members span {
-            width: 18px;
-            height: 18px;
-            flex-basis: 18px;
-            font-size: 7px;
-        }
-
-        & .home-shot-toolbar-share {
-            padding: 5px 6px;
-            font-size: 8px;
-        }
-
-        & .home-rearrange-visual {
-            grid-template-columns: minmax(0, 1fr);
-        }
-
-        & .home-task-window-body {
-            grid-template-columns: 1fr;
-        }
-
-        & .home-task-window-activity {
-            border-block-start: 1px solid #dfe1e6;
-            border-inline-start: 0;
-        }
-
-        & .home-task-meta-row {
-            grid-template-columns: 1fr;
-        }
-
-        & .home-task-details-visual {
-            min-height: 0;
-        }
-
-        & .home-guide-visual {
-            min-height: 0;
-        }
-
-        & .home-rearrange-column {
-            width: 100%;
-            box-sizing: border-box;
-        }
-
-        & .home-rearrange-visual {
-            padding: 14px;
-        }
-
-        & .home-rearrange-visual > .home-shot-board-toolbar {
-            margin-inline: -14px;
-            padding-inline: 26px;
-        }
-
-        & .home-dragged-task {
-            top: 50%;
-            left: 28%;
-            width: calc(100% - 52px);
-        }
-
-        & .home-task-drop-placeholder {
-            width: 100%;
-        }
-    }
 }

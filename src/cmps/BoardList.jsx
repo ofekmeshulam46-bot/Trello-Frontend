@@ -1,5 +1,8 @@
 import { BoardPreview } from './BoardPreview.jsx'
 import { BoardEdit } from './BoardEdit.jsx'
+import EditPenIcon from '../assets/icons/edit-pen.svg'
+import EmptyCircleIcon from '../assets/icons/BoardIndex/empty-circle.svg'
+import TrashCanIcon from '../assets/icons/trash-can.svg'
 import PropTypes from 'prop-types'
 
 export function BoardList({
@@ -29,17 +32,22 @@ export function BoardList({
                 onClick={() => onRemoveBoard(board._id, board.title)}
                 aria-label={`Remove ${board.title}`}
               >
-                x
-              </button>
-              <button
-                className="board-edit"
-                type="button"
-                onClick={() => onEditBoard(board, listSource)}
-                aria-label={`Edit ${board.title}`}
-              >
-                Edit
+                <img className="board-remove-icon" src={TrashCanIcon} alt="" aria-hidden="true" />
               </button>
             </div>
+          )}
+          {showBoardActions && (
+            <button
+              className="board-edit"
+              type="button"
+              onClick={() => onEditBoard(board, listSource)}
+              aria-label={`Edit ${board.title}`}
+            >
+              <span className="board-edit-icon" aria-hidden="true">
+                <img className="board-edit-circle" src={EmptyCircleIcon} alt="" />
+                <img className="board-edit-pen" src={EditPenIcon} alt="" />
+              </span>
+            </button>
           )}
           {boardToEdit && boardToEdit._id === board._id && (
             <BoardEdit

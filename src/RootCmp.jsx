@@ -1,3 +1,4 @@
+import { useEffect, useLayoutEffect } from "react"
 import { Routes, Route, useLocation } from "react-router"
 
 import { HomePage } from "./pages/HomePage"
@@ -11,19 +12,65 @@ import { CarDetails } from "./pages/CarDetails"
 import { UserDetails } from "./pages/UserDetails"
 
 import { AppHeader } from "./cmps/AppHeader"
-import { AppFooter } from "./cmps/AppFooter"
 import { UserMsg } from "./cmps/UserMsg.jsx"
 import { LoginSignup, Login, Signup } from "./pages/LoginSignup.jsx"
-import { BoardIndex } from "./pages/Boardindex.jsx"
+import { BoardIndex } from "./pages/BoardIndex.jsx"
 import { BoardDetails } from "./pages/BoardDetails.jsx"
 import { TaskDetails } from "./pages/TaskDetails.jsx"
 
 export function RootCmp() {
   const { pathname } = useLocation()
   const isBoardPage = pathname.startsWith("/board/")
+  const isBoardIndexPage = pathname === "/boards"
+
+  useEffect(() => {
+    window.scrollTo(0, 0)
+  }, [pathname])
+
+  useLayoutEffect(() => {
+    const root = document.documentElement
+    const hiddenScrollbarClass = "board-page-scrollbar-hidden"
+
+    if (!isBoardPage) {
+      root.classList.remove(hiddenScrollbarClass)
+      return
+    }
+
+    function updateScrollbarVisibility() {
+      const hasOverflow =
+        root.scrollHeight > root.clientHeight ||
+        root.scrollWidth > root.clientWidth
+      root.classList.toggle(hiddenScrollbarClass, !hasOverflow)
+    }
+
+    updateScrollbarVisibility()
+
+    const observer = new ResizeObserver(updateScrollbarVisibility)
+    observer.observe(document.body)
+    const app = document.querySelector(".main-container")
+    if (app) observer.observe(app)
+    const mutationObserver = new MutationObserver(updateScrollbarVisibility)
+    mutationObserver.observe(document.body, {
+      attributes: true,
+      attributeFilter: ["class", "style"],
+      characterData: true,
+      childList: true,
+      subtree: true,
+    })
+    window.addEventListener("resize", updateScrollbarVisibility)
+
+    return () => {
+      observer.disconnect()
+      mutationObserver.disconnect()
+      window.removeEventListener("resize", updateScrollbarVisibility)
+      root.classList.remove(hiddenScrollbarClass)
+    }
+  }, [isBoardPage])
 
   return (
-    <div className={`main-container${isBoardPage ? " board-page" : ""}`}>
+    <div
+      className={`main-container${isBoardPage ? " board-page" : ""}${isBoardIndexPage ? " board-index-page" : ""}`}
+    >
       <AppHeader />
       <UserMsg />
 
@@ -53,7 +100,6 @@ export function RootCmp() {
           </Route>
         </Routes>
       </main>
-      {!isBoardPage && <AppFooter />}
     </div>
   )
 }

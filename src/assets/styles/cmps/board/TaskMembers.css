@@ -2,51 +2,23 @@
     flex: 0 0 auto;
 }
 
-.task-members-popover label {
-    display: flex;
-    align-items: center;
-    gap: 9px;
-    border-radius: 4px;
-    padding: 5px 6px;
-    color: #172b4d;
-    font-size: 13px;
-    cursor: pointer;
-}
-
-.task-members-popover label:hover {
-    background: #f1f2f4;
-}
-
-.task-members-popover input {
-    width: 16px;
-    height: 16px;
-    margin: 0;
-}
-
-.task-members-popover > strong {
-    padding: 4px 6px;
-    color: #44546f;
-    font-size: 12px;
-    font-weight: 650;
-}
-
-.task-members-popover .task-member-avatar {
-    width: 28px;
-    height: 28px;
-    font-size: 11px;
+.modal-task-fields .task-members-field > .task-detail-options .task-member-avatar {
+    width: 26px;
+    height: 26px;
+    flex: 0 0 26px;
 }
 
 .task-card-member-row,
 .task-board-member-row {
     display: flex;
     width: 100%;
-    min-height: 44px;
+    min-height: 32px;
     align-items: center;
-    gap: 10px;
+    gap: 8px;
     border: 0;
     border-radius: 4px;
     margin: 0;
-    padding: 5px;
+    padding: 4px;
     color: #172b4d;
     font: inherit;
     text-align: left;
@@ -75,13 +47,13 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    font-size: 14px;
+    font-size: 12px;
 }
 
 .task-card-member-remove-mark {
     display: grid;
-    width: 28px;
-    height: 28px;
+    width: 24px;
+    height: 24px;
     place-items: center;
     margin: 0;
     border: 0;
@@ -104,11 +76,14 @@
     color: #fff;
     font-size: 13px;
     font-weight: 600;
+    line-height: 1;
+    text-align: center;
 }
 
-@media (max-width: 760px) {
-    .task-members-popover,
-    .task-member-picker {
-        left: 0;
-    }
+.task-member-picker .task-member-avatar {
+    width: 24px;
+    height: 24px;
+    flex-basis: 24px;
+    font-size: 11px;
 }
+

@@ -16,19 +16,6 @@
     display: grid;
     grid-template-columns: 12px 1fr 12px;
 
-    @media (min-width: 624px) {
-        grid-template-columns: minmax(12px, 1fr) minmax(auto, 624px) minmax(12px, 1fr);        
-    }
-
-    @media (min-width: 784px) {
-        grid-template-columns: minmax(12px, 1fr) minmax(auto, 784px) minmax(12px, 1fr);        
-    }
-
-    @media (min-width: 1048px) {
-        grid-template-columns: minmax(12px, 1fr) minmax(auto, 1048px) minmax(12px, 1fr);        
-    }
-
-
     >* {
         grid-column: 2;
     }

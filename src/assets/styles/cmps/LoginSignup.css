@@ -14,15 +14,6 @@
 		margin: 0.4em 0;
 	}
 
-	.admin-toggle {
-		display: flex;
-		align-items: center;
-		justify-self: start;
-
-		>span {
-			font-size: .8em;
-		}
-	}
 }
 
 .login-page nav {

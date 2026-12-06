@@ -60,6 +60,39 @@ export async function updateGroup(boardId, groupId, newTitle) {
     }
 }
 
+export async function updateGroupColor(boardId, groupId, backgroundColor) {
+    try {
+        const board = await boardService.getById(boardId)
+        if (!board) throw new Error('Board not found')
+
+        const groupExists = board.groups.some(group => group.id === groupId)
+        if (!groupExists) throw new Error('Group not found')
+
+        const updatedGroups = board.groups.map(group =>
+            group.id === groupId
+                ? {
+                    ...group,
+                    style: {
+                        ...group.style,
+                        backgroundColor,
+                    },
+                }
+                : group
+        )
+
+        const savedBoard = await boardService.save({
+            ...board,
+            groups: updatedGroups,
+        })
+        store.dispatch(getCmdSetBoard(savedBoard))
+
+        return savedBoard
+    } catch (err) {
+        console.error('Cannot update group color:', err)
+        throw err
+    }
+}
+
 export async function removeBoard(boardId) {
     try {
         await boardService.remove(boardId)
