@@ -1,5 +1,5 @@
 import { makeId } from '../../services/util.service.js'
-import { boardService } from '../../services/board/board.service.local.js'
+import { boardService } from '../../services/board/index.js'
 import { store } from '../store'
 import { reorderGroups, reorderTasks, moveTaskBetweenGroups } from '../../services/board/board.drag-and-drop.js'
 

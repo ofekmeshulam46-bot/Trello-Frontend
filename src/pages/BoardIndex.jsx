@@ -8,7 +8,7 @@ import { BoardSidebar } from "../cmps/BoardSidebar.jsx"
 import { StarIcon } from "../assets/icons/main-icons/star-icon.jsx"
 
 import { showSuccessMsg, showErrorMsg } from "../services/event-bus.service.js"
-import { boardService } from "../services/board/board.service.local.js"
+import { boardService } from '../services/board/index.js'
 import {
   loadBoards,
   removeBoard,
