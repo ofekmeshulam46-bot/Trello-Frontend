@@ -98,16 +98,19 @@ export function TaskAttachments({ attachments = [], coverUrl = '', onRemoveAttac
                                         <span aria-hidden="true">⋯</span>
                                     </button>
                                     {openMenuId === attachmentId && onRemoveAttachment && (
-                                        <button
-                                            className="task-attachments-remove"
-                                            type="button"
-                                            onClick={async () => {
-                                                const wasRemoved = await onRemoveAttachment(idx)
-                                                if (wasRemoved) setOpenMenuId('')
-                                            }}
-                                        >
-                                            Remove attachment
-                                        </button>
+                                        <div className="task-attachments-menu" role="menu">
+                                            <button
+                                                className="task-attachments-remove"
+                                                type="button"
+                                                role="menuitem"
+                                                onClick={async () => {
+                                                    const wasRemoved = await onRemoveAttachment(idx)
+                                                    if (wasRemoved) setOpenMenuId('')
+                                                }}
+                                            >
+                                                Remove
+                                            </button>
+                                        </div>
                                     )}
                                 </div>
                             </li>

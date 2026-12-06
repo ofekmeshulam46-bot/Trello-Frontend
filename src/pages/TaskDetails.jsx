@@ -36,7 +36,6 @@ export function TaskDetails() {
 
     const comments = task?.comments || []
     const checklists = task?.checklists || []
-
     useEffect(() => {
         function onKeyDown(ev) {
             if (ev.key !== 'Escape') return
@@ -78,6 +77,20 @@ export function TaskDetails() {
         const updatedAttachments = [...(task.attachments || []), newAttachment]
         const isSaved = await onSaveField('attachments', updatedAttachments)
         if (isSaved) setIsOpen(false)
+        return isSaved
+    }
+
+    async function onAttachLink(linkData) {
+        if (!task || !group) return false
+        const newAttachment = {
+            id: makeId(),
+            ...linkData,
+            createdAt: Date.now(),
+        }
+        const updatedAttachments = [...(task.attachments || []), newAttachment]
+        const isSaved = await onSaveField('attachments', updatedAttachments)
+        if (isSaved) setIsOpen(false)
+        return isSaved
     }
 
     async function onRemoveAttachment(attachmentIdx) {
@@ -196,21 +209,27 @@ export function TaskDetails() {
                                             />
                                         )}
                                         {action}
-                                        <button
-                                            className="task-toolbar-button"
-                                            type="button"
-                                            aria-label="Attachment"
-                                            title="Attachment"
-                                            onClick={() => setIsOpen(!isOpen)}
-                                        >
-                                            <span aria-hidden="true">{AttachmentIcon}</span>
-                                            Attachment
-                                        </button>
-                                        {isOpen && (
-                                            <div className="task-upload-container">
-                                                <TaskUpload onUpload={onUpload} />
-                                            </div>
-                                        )}
+                                        <div className="task-attachment-menu-anchor">
+                                            <button
+                                                className="task-toolbar-button"
+                                                type="button"
+                                                aria-label="Attachment"
+                                                title="Attachment"
+                                                aria-haspopup="dialog"
+                                                aria-expanded={isOpen}
+                                                onClick={() => setIsOpen(!isOpen)}
+                                            >
+                                                <span aria-hidden="true">{AttachmentIcon}</span>
+                                                Attachment
+                                            </button>
+                                            {isOpen && (
+                                                <TaskUpload
+                                                    onUpload={onUpload}
+                                                    onAttachLink={onAttachLink}
+                                                    onClose={() => setIsOpen(false)}
+                                                />
+                                            )}
+                                        </div>
                                     </div>
 
                                     <div className="modal-task-fields">
@@ -245,7 +264,7 @@ export function TaskDetails() {
                                         attachments={task.attachments || []}
                                         coverUrl={task.style?.backgroundImage || ''}
                                         onRemoveAttachment={onRemoveAttachment}
-                                        onOpenUpload={() => setIsOpen(!isOpen)}
+                                        onOpenUpload={() => setIsOpen(true)}
                                     />
         
 

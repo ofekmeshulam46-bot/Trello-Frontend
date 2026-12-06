@@ -46,6 +46,7 @@
 @import "cmps/board/TaskCheckList.css";
 @import "cmps/board/TaskDescription.css";
 @import "cmps/board/TaskAttachments.css";
+@import "cmps/board/TaskUpload.css";
 
 @import "media-query";
 
