@@ -459,6 +459,7 @@
     display: grid;
     gap: 8px;
     margin: 0;
+    margin-block-end: 5px;
     padding: 0;
   }
 
@@ -543,7 +544,10 @@
   }
 
   & .list-bottom {
-    padding-inline: 4px;
+    &:hover {
+      background: #00020514;
+      border-radius: 8px;
+    }
 
     & .add-task {
       background: transparent;
@@ -553,14 +557,9 @@
       gap: 8px;
       flex: 0 0 auto;
       font-size: 13px;
-      padding-block: 10px 6px;
-      padding-inline: 0px;
       margin: 0;
+      padding: 6.5px;
       cursor: pointer;
-
-      &:hover {
-        background: #091e4214;
-      }
       /* span {
         
       } */
@@ -583,26 +582,6 @@
 
   & .add-group button:hover {
     background: #ffffff50;
-  }
-
-  & .add-group-actions .add-group-submit,
-  & .add-group-actions .add-group-submit:disabled,
-  & .add-group-actions .add-group-submit:hover {
-    display: inline-flex;
-    min-height: 32px;
-    align-items: center;
-    justify-content: center;
-    opacity: 1;
-    visibility: visible;
-  }
-
-  & .add-group-actions .add-group-submit {
-    background: #0c66e4;
-    color: #fff;
-  }
-
-  & .add-group-actions .add-group-submit:hover {
-    background: #0055cc;
   }
 
   & .board-share-container {
@@ -709,16 +688,6 @@
   cursor: pointer;
 }
 
-.board-details .task-preview-wrapper:hover > .task-delete-btn,
-.board-details .task-preview-wrapper > .task-delete-btn:focus-visible {
-  opacity: 1;
-}
-
-.board-details .task-preview-wrapper > .task-delete-btn:hover {
-  background: #ffebe6;
-  color: #c62828;
-}
-
 /* Inline Task Creation */
 
 .board-details .add-task-form {
@@ -782,16 +751,60 @@
   background: #091e4214;
 }
 
-/* Inline Group Creation */
-
 .board-details .add-group-form {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-rows: 1fr auto;
+
   gap: 8px;
-  width: 100%;
   padding: 8px;
   border-radius: 10px;
   background: #f1f2f4;
+
+  .add-group-actions {
+    /* background-color: pink; */
+    display: flex;
+    align-items: center;
+    .add-group-submit,
+    .add-group-submit:disabled {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 28px;
+      opacity: 1;
+      visibility: visible;
+      background: #0c66e4;
+      color: #fff;
+
+      padding:0;
+      margin:0;
+      &:hover {
+        background: #0055cc;
+      }
+    }
+
+    .add-group-cancel {
+      padding:0;
+      margin:0;
+      
+      background: transparent;
+      color: #44546f;
+      font-size: 22px;
+      cursor: pointer;
+      &:hover {
+        background: #091e4214;
+      }
+    }
+  }
+
+  .board-details .task-preview-wrapper:hover > .task-delete-btn,
+  .board-details .task-preview-wrapper > .task-delete-btn:focus-visible {
+    opacity: 1;
+  }
+
+  .board-details .task-preview-wrapper > .task-delete-btn:hover {
+    background: #ffebe6;
+    color: #c62828;
+  }
 }
 
 .board-details .add-group-input {
@@ -825,20 +838,6 @@
 .board-details .add-group-submit:disabled {
   opacity: 0.5;
   cursor: not-allowed;
-}
-
-.board-details .add-group-actions .add-group-cancel {
-  padding: 4px 10px;
-  border: none;
-  border-radius: 4px;
-  background: transparent;
-  color: #44546f;
-  font-size: 22px;
-  cursor: pointer;
-}
-
-.board-details .add-group-actions .add-group-cancel:hover {
-  background: #091e4214;
 }
 
 /* Allow dropping cards into empty lists */
