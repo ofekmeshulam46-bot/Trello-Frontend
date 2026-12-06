@@ -146,6 +146,17 @@
     height: 16px;
 }
 
+.modal-main-content .task-attachments-heading {
+    gap: 8px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.modal-main-content .task-attachments-heading svg {
+    width: 16px;
+    height: 16px;
+}
+
 .modal-sidebar-column {
     display: flex;
     min-width: 0;

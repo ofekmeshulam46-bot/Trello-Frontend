@@ -1,0 +1,161 @@
+.task-attachments-section {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 10px;
+    color: #172b4d;
+}
+
+.task-attachments-header {
+    display: flex;
+    min-height: 24px;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.task-attachments-heading {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    color: #172b4d;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.task-attachments-heading svg {
+    display: block;
+    width: 18px;
+    height: 18px;
+}
+
+.task-attachments-add {
+    border: 1px solid #dfe1e6;
+    border-radius: 4px;
+    background: #fff;
+    padding: 6px 12px;
+    color: #44546f;
+    font: inherit;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.task-attachments-add:hover {
+    background: #f1f2f4;
+}
+
+.task-attachments-list {
+    padding-left: 26px;
+}
+
+.task-attachments-list h3 {
+    margin: 0 0 8px;
+    color: #44546f;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.task-attachments-list ul {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.task-attachments-item {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    border-radius: 4px;
+    padding: 3px 4px;
+}
+
+.task-attachments-item:hover {
+    background: #091e420a;
+}
+
+.task-attachments-file {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    gap: 12px;
+}
+
+.task-attachments-thumbnail {
+    display: flex;
+    width: 64px;
+    height: 48px;
+    flex: 0 0 64px;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    border: 1px solid #dfe1e6;
+    border-radius: 5px;
+    background: #f1f2f4;
+    object-fit: cover;
+    color: #44546f;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.task-attachments-file-type {
+    padding: 4px;
+}
+
+.task-attachments-details {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.task-attachments-name {
+    overflow: hidden;
+    color: #172b4d;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.task-attachments-name:hover {
+    text-decoration: underline;
+}
+
+.task-attachments-date {
+    color: #626f86;
+    font-size: 12px;
+}
+
+.task-attachments-actions {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 4px;
+}
+
+.task-attachments-action {
+    display: inline-flex;
+    width: 32px;
+    height: 32px;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid transparent;
+    border-radius: 5px;
+    background: transparent;
+    color: #44546f;
+    font: inherit;
+    font-size: 17px;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.task-attachments-action:hover {
+    border-color: #dfe1e6;
+    background: #fff;
+}
