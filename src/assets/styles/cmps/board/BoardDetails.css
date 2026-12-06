@@ -716,41 +716,6 @@
   box-shadow: 0 0 0 2px #0c66e4;
 }
 
-.board-details .add-task-actions {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.board-details .add-task-actions .add-task-submit {
-  padding: 7px 12px;
-  border: none;
-  border-radius: 4px;
-  background: #0c66e4;
-  color: #fff;
-  font-size: 13px;
-  cursor: pointer;
-}
-
-.board-details .add-task-submit:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-.board-details .add-task-actions .add-task-cancel {
-  padding: 4px 10px;
-  border: none;
-  border-radius: 4px;
-  background: transparent;
-  color: #44546f;
-  font-size: 22px;
-  cursor: pointer;
-}
-
-.board-details .add-task-actions .add-task-cancel:hover {
-  background: #091e4214;
-}
-
 .board-details .add-group-form {
   display: grid;
   grid-template-rows: 1fr auto;
@@ -760,10 +725,23 @@
   border-radius: 10px;
   background: #f1f2f4;
 
+  .add-group-input {
+    width: 100%;
+    padding: 10px;
+    border: 2px solid #0c66e4;
+    border-radius: 4px;
+    background: #fff;
+    color: #172b4d;
+    font: inherit;
+    font-size: 14px;
+    outline: none;
+  }
   .add-group-actions {
     /* background-color: pink; */
-    display: flex;
-    align-items: center;
+    display: grid;
+    grid-auto-flow: column;
+
+    align-items: end;
     .add-group-submit,
     .add-group-submit:disabled {
       display: flex;
@@ -775,17 +753,28 @@
       background: #0c66e4;
       color: #fff;
 
-      padding:0;
-      margin:0;
+      margin: 0;
+      padding: 7px 12px;
+      border: none;
+      border-radius: 4px;
+      background: #0c66e4;
+      color: #fff;
+      font-size: 13px;
+      cursor: pointer;
       &:hover {
         background: #0055cc;
+      }
+      &:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
       }
     }
 
     .add-group-cancel {
-      padding:0;
-      margin:0;
-      
+      padding: 0;
+      margin: 0;
+      line-height: 1;
+      align-self: end;
       background: transparent;
       color: #44546f;
       font-size: 22px;
@@ -805,39 +794,6 @@
     background: #ffebe6;
     color: #c62828;
   }
-}
-
-.board-details .add-group-input {
-  width: 100%;
-  padding: 10px;
-  border: 2px solid #0c66e4;
-  border-radius: 4px;
-  background: #fff;
-  color: #172b4d;
-  font: inherit;
-  font-size: 14px;
-  outline: none;
-}
-
-.board-details .add-group-actions {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.board-details .add-group-actions .add-group-submit {
-  padding: 7px 12px;
-  border: none;
-  border-radius: 4px;
-  background: #0c66e4;
-  color: #fff;
-  font-size: 13px;
-  cursor: pointer;
-}
-
-.board-details .add-group-submit:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
 }
 
 /* Allow dropping cards into empty lists */
