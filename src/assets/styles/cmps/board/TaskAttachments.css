@@ -25,8 +25,17 @@
 
 .task-attachments-heading svg {
     display: block;
+    width: 16px;
+    height: 16px;
+}
+
+.task-attachments-heading > span {
+    display: flex;
     width: 18px;
     height: 18px;
+    flex: 0 0 18px;
+    align-items: center;
+    justify-content: center;
 }
 
 .task-attachments-add {
@@ -132,7 +141,33 @@
     font-size: 12px;
 }
 
+.task-attachments-meta {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: #626f86;
+    font-size: 12px;
+}
+
+.task-attachments-cover {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+}
+
+.task-attachments-cover > span {
+    display: inline-flex;
+    align-items: center;
+}
+
+.task-attachments-cover svg {
+    display: block;
+    width: 13px;
+    height: 13px;
+}
+
 .task-attachments-actions {
+    position: relative;
     display: flex;
     flex: 0 0 auto;
     align-items: center;
@@ -155,7 +190,42 @@
     cursor: pointer;
 }
 
-.task-attachments-action:hover {
+.task-attachments-action svg {
+    display: block;
+    width: 16px;
+    height: 16px;
+}
+
+.task-attachments-menu-button {
     border-color: #dfe1e6;
     background: #fff;
+}
+
+.task-attachments-action:hover,
+.task-attachments-menu-button[aria-expanded="true"] {
+    border-color: #dfe1e6;
+    background: #fff;
+}
+
+.task-attachments-remove {
+    position: absolute;
+    z-index: 5;
+    top: calc(100% + 4px);
+    right: 0;
+    min-width: 150px;
+    border: 1px solid #dfe1e6;
+    border-radius: 4px;
+    background: #fff;
+    padding: 8px 12px;
+    color: #172b4d;
+    font: inherit;
+    font-size: 13px;
+    text-align: left;
+    white-space: nowrap;
+    box-shadow: 0 4px 12px rgba(9, 30, 66, 0.2);
+    cursor: pointer;
+}
+
+.task-attachments-remove:hover {
+    background: #f1f2f4;
 }

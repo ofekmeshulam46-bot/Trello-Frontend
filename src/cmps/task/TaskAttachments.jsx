@@ -1,6 +1,9 @@
-import { AttachmentIcon } from '../../assets/icons/task-icons.jsx'
+import { useState } from 'react'
+import { AttachmentIcon, CoverIcon } from '../../assets/icons/task-icons.jsx'
 
-export function TaskAttachments({ attachments = [], onRemoveAttachment, onOpenUpload }) {
+export function TaskAttachments({ attachments = [], coverUrl = '', onRemoveAttachment, onOpenUpload }) {
+    const [openMenuId, setOpenMenuId] = useState('')
+
     if (!attachments.length) return null
 
     return (
@@ -20,33 +23,51 @@ export function TaskAttachments({ attachments = [], onRemoveAttachment, onOpenUp
             <div className="task-attachments-list">
                 <h3>Files</h3>
                 <ul>
-                    {attachments.map((attachment, idx) => {
-                        const name = _getAttachmentName(attachment)
+                    {attachments.map((item, idx) => {
+                        const attachment = typeof item === 'string'
+                            ? { url: item }
+                            : item
+                        const url = attachment.url || attachment.secure_url || ''
+                        const name = _getAttachmentName(attachment, url)
+                        const attachmentId = `${attachment.id || attachment.publicId || url || 'attachment'}-${idx}`
                         const isImage = attachment.resourceType === 'image'
+                            || attachment.resource_type === 'image'
                             || attachment.type?.startsWith('image/')
-                        const attachmentKey = attachment.id || attachment.publicId || attachment.url || idx
+                            || /\.(avif|gif|jpe?g|png|svg|webp)(?:$|[?#])/i.test(url)
+                        const extension = attachment.format
+                            || (name.includes('.') ? name.split('.').pop() : 'FILE')
 
                         return (
-                            <li className="task-attachments-item" key={attachmentKey}>
+                            <li className="task-attachments-item" key={attachmentId}>
                                 <div className="task-attachments-file">
                                     {isImage
-                                        ? <img className="task-attachments-thumbnail" src={attachment.url} alt="" />
+                                        ? <img className="task-attachments-thumbnail" src={url} alt="" />
                                         : <span className="task-attachments-thumbnail task-attachments-file-type" aria-hidden="true">
-                                            {(attachment.format || 'FILE').toUpperCase()}
+                                            {(extension || 'FILE').toUpperCase()}
                                         </span>}
                                     <div className="task-attachments-details">
                                         <a
                                             className="task-attachments-name"
-                                            href={attachment.url}
+                                            href={url}
                                             target="_blank"
                                             rel="noopener noreferrer"
                                         >
                                             {name}
                                         </a>
-                                        {attachment.createdAt && (
-                                            <time className="task-attachments-date">
-                                                Added {_formatAddedAt(attachment.createdAt)}
-                                            </time>
+                                        {(attachment.createdAt || attachment.created_at || (coverUrl && coverUrl === url)) && (
+                                            <div className="task-attachments-meta">
+                                                {(attachment.createdAt || attachment.created_at) && (
+                                                    <time className="task-attachments-date">
+                                                        Added {_formatAddedAt(attachment.createdAt || attachment.created_at)}
+                                                    </time>
+                                                )}
+                                                {coverUrl && coverUrl === url && (
+                                                    <span className="task-attachments-cover">
+                                                        <span aria-hidden="true">{CoverIcon}</span>
+                                                        Cover
+                                                    </span>
+                                                )}
+                                            </div>
                                         )}
                                     </div>
                                 </div>
@@ -54,23 +75,38 @@ export function TaskAttachments({ attachments = [], onRemoveAttachment, onOpenUp
                                 <div className="task-attachments-actions">
                                     <a
                                         className="task-attachments-action"
-                                        href={attachment.url}
+                                        href={url}
                                         target="_blank"
                                         rel="noopener noreferrer"
                                         aria-label={`Open ${name} in a new tab`}
                                         title="Open attachment"
                                     >
-                                        <span aria-hidden="true">↗</span>
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                            <path d="M14 4h6v6" />
+                                            <path d="M20 4 10 14" />
+                                            <path d="M18 13v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h6" />
+                                        </svg>
                                     </a>
-                                    {onRemoveAttachment && (
+                                    <button
+                                        className="task-attachments-action task-attachments-menu-button"
+                                        type="button"
+                                        onClick={() => setOpenMenuId(openMenuId === attachmentId ? '' : attachmentId)}
+                                        aria-label={`More actions for ${name}`}
+                                        aria-expanded={openMenuId === attachmentId}
+                                        title="More attachment actions"
+                                    >
+                                        <span aria-hidden="true">⋯</span>
+                                    </button>
+                                    {openMenuId === attachmentId && onRemoveAttachment && (
                                         <button
-                                            className="task-attachments-action"
+                                            className="task-attachments-remove"
                                             type="button"
-                                            onClick={() => onRemoveAttachment(attachment.id || attachment.publicId)}
-                                            aria-label={`Remove ${name}`}
-                                            title="Remove attachment"
+                                            onClick={async () => {
+                                                const wasRemoved = await onRemoveAttachment(idx)
+                                                if (wasRemoved) setOpenMenuId('')
+                                            }}
                                         >
-                                            <span aria-hidden="true">⋯</span>
+                                            Remove attachment
                                         </button>
                                     )}
                                 </div>
@@ -83,8 +119,8 @@ export function TaskAttachments({ attachments = [], onRemoveAttachment, onOpenUp
     )
 }
 
-function _getAttachmentName(attachment) {
-    const originalName = attachment.originalName || attachment.name
+function _getAttachmentName(attachment, url) {
+    const originalName = attachment.originalName || attachment.original_filename || attachment.name
     if (originalName) {
         const format = attachment.format
         if (format && !originalName.toLowerCase().endsWith(`.${format.toLowerCase()}`)) {
@@ -94,21 +130,21 @@ function _getAttachmentName(attachment) {
     }
 
     try {
-        return decodeURIComponent(new URL(attachment.url).pathname.split('/').pop()) || 'Attachment'
+        return decodeURIComponent(new URL(url).pathname.split('/').pop()) || 'Attachment'
     } catch {
         return 'Attachment'
     }
 }
 
 function _formatAddedAt(createdAt) {
-    const elapsedMinutes = Math.floor((Date.now() - new Date(createdAt).getTime()) / 60000)
-    if (!Number.isFinite(elapsedMinutes) || elapsedMinutes < 0) return ''
-    if (elapsedMinutes < 1) return 'just now'
-    if (elapsedMinutes < 60) return `${elapsedMinutes} minute${elapsedMinutes === 1 ? '' : 's'} ago`
+    const date = new Date(createdAt)
+    if (Number.isNaN(date.getTime())) return ''
 
-    const elapsedHours = Math.floor(elapsedMinutes / 60)
-    if (elapsedHours < 24) return `${elapsedHours} hour${elapsedHours === 1 ? '' : 's'} ago`
-
-    const elapsedDays = Math.floor(elapsedHours / 24)
-    return `${elapsedDays} day${elapsedDays === 1 ? '' : 's'} ago`
+    return date.toLocaleString('en-US', {
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric',
+        hour: 'numeric',
+        minute: '2-digit',
+    })
 }

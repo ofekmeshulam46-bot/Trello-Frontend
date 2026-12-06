@@ -80,6 +80,11 @@ export function TaskDetails() {
         if (isSaved) setIsOpen(false)
     }
 
+    async function onRemoveAttachment(attachmentIdx) {
+        const attachments = (task.attachments || []).filter((_, idx) => idx !== attachmentIdx)
+        return onSaveField('attachments', attachments)
+    }
+
 
 
     async function onCreateLabel(labelData) {
@@ -238,8 +243,10 @@ export function TaskDetails() {
                                     />
                                     <TaskAttachments
                                         attachments={task.attachments || []}
+                                        coverUrl={task.style?.backgroundImage || ''}
+                                        onRemoveAttachment={onRemoveAttachment}
                                         onOpenUpload={() => setIsOpen(!isOpen)}
-                                        />
+                                    />
         
 
                                     <TaskPriority
