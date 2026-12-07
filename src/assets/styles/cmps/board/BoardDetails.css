@@ -190,7 +190,7 @@
     flex: 0 0 272px;
   }
 
-  & .group-preview {
+  & .list-preview {
     position: relative;
     display: flex;
     max-height: calc(100vh - 180px);
@@ -200,29 +200,30 @@
     background: var(--list-bg);
     padding: 6px;
     box-shadow: 0 2px 6px #091e4226;
+    &.list-menu-open {
+      z-index: 2;
+    }
   }
 
-  & .group-preview.group-menu-open {
-    z-index: 2;
-  }
-
-  & .group-header {
+  & .list-header {
     display: flex;
     min-height: 32px;
-    align-items: center;
+    align-items: start;
     gap: 8px;
-    padding: 0 4px 5px 8px;
-  }
+    padding: 8px 8px 0px 8px;
 
-  & .group-header h2 {
-    min-width: 0;
-    flex: 1;
-    margin: 0;
-    font-size: 14px;
-    font-weight: 650;
-    line-height: 1.3;
-    overflow-wrap: anywhere;
-    white-space: normal;
+    h2 {
+      flex: 1;
+      margin: 0;
+      padding: 6px 8px 6px 12px;
+
+      min-width: 0;
+      font-size: 14px;
+      font-weight: 650;
+      line-height: 1.3;
+      overflow-wrap: anywhere;
+      white-space: normal;
+    }
   }
 
   & .group-task-count {
@@ -449,7 +450,7 @@
     opacity: 0.5;
   }
 
-  & .group-cards {
+  & .cards-group {
     overflow-y: auto;
     scrollbar-color: #a6a9ad transparent;
     scrollbar-width: thin;
@@ -567,21 +568,24 @@
   }
 
   & .add-group button {
-    display: flex;
+    background-color: rgba(34, 31, 31, 0.24);
+    color: #fff;
     width: 100%;
+
+    display: flex;
     min-height: 42px;
     align-items: center;
+    justify-content: start;
     gap: 8px;
+
+    margin: 0;
     border: 1px solid #ffffff50;
     border-radius: 10px;
-    background-color: rgba(255, 255, 255, 0.24);
-    padding: 0 12px;
-    color: #fff;
     text-align: left;
-  }
-
-  & .add-group button:hover {
-    background: #ffffff50;
+    &:hover {
+      background: #ffffff50;
+      color: black;
+    }
   }
 
   & .board-share-container {
@@ -798,7 +802,7 @@
 
 /* Allow dropping cards into empty lists */
 
-.board-details .group-cards {
+.board-details .cards-group {
   min-height: 32px;
 }
 
@@ -838,7 +842,7 @@
   opacity: 0.65;
 }
 
-.board-details .group-list > li.group-dragging > .group-preview {
+.board-details .group-list > li.group-dragging > .list-preview {
   visibility: hidden;
 }
 

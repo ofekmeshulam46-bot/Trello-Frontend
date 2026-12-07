@@ -200,7 +200,7 @@
             display: none;
         }
 
-        & .group-preview {
+        & .list-preview {
             max-height: calc(100vh - 160px);
         }
     }

@@ -214,12 +214,12 @@ export function GroupPreview({
   return (
     <article
       ref={groupElementRef}
-      className={`group-preview${isGroupMenuOpen ? " group-menu-open" : ""}`}
+      className={`list-preview${isGroupMenuOpen ? " list-menu-open" : ""}`}
       style={{
         backgroundColor: group.style?.backgroundColor || "var(--list-bg)",
       }}
     >
-      <header className="group-header">
+      <header className="list-header">
         {isEditing ? (
           <input
             type="text"
@@ -401,6 +401,7 @@ export function GroupPreview({
           )}
         </div>
       </header>
+      {/* <div classname="list-main"></div> */}
       <TaskList
         tasks={tasks}
         labels={labels}

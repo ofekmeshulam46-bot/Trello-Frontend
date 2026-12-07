@@ -137,7 +137,7 @@ export function TaskList({
     ])
 
     return (
-        <section className="group-cards" ref={groupCardsRef}>
+        <section className="cards-group" ref={groupCardsRef}>
             <ul className="task-list" ref={taskListRef}>
                 {tasks.map(task => (
                     <li
