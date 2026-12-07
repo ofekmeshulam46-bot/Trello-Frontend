@@ -401,18 +401,20 @@ export function GroupPreview({
           )}
         </div>
       </header>
-      {/* <div classname="list-main"></div> */}
-      <TaskList
-        tasks={tasks}
-        labels={labels}
-        boardId={boardId}
-        groupId={group.id}
-        draggingTaskId={draggingTaskId}
-        onTaskDragStart={onTaskDragStart}
-        onTaskDragEnd={onTaskDragEnd}
-        onDropTask={onDropTask}
-        onPreviewTaskMove={onPreviewTaskMove}
-      />
+
+      <div className="list-main">
+        <TaskList
+          tasks={tasks}
+          labels={labels}
+          boardId={boardId}
+          groupId={group.id}
+          draggingTaskId={draggingTaskId}
+          onTaskDragStart={onTaskDragStart}
+          onTaskDragEnd={onTaskDragEnd}
+          onDropTask={onDropTask}
+          onPreviewTaskMove={onPreviewTaskMove}
+        />
+      </div>
 
       {isAddingTask ? (
         <form ref={addTaskRef} className="add-task-form" onSubmit={onAddTask}>
@@ -435,10 +437,6 @@ export function GroupPreview({
                 !ev.ctrlKey &&
                 !ev.metaKey
               ) {
-                ev.preventDefault()
-                ev.currentTarget.form.requestSubmit()
-              }
-              if (ev.key === "Enter" && !ev.shiftKey) {
                 ev.preventDefault()
                 ev.currentTarget.form.requestSubmit()
               }
