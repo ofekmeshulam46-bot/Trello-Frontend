@@ -251,11 +251,11 @@ export function GroupPreview({
             {group.title}
           </h2>
         )}
-        <span className="group-task-count">{tasks.length}</span>
+        <span className="list-task-count">{tasks.length}</span>
         <div className="group-menu-container" ref={groupMenuRef}>
           <button
             ref={groupMenuTriggerRef}
-            className="group-menu-trigger"
+            className="list-menu-trigger"
             type="button"
             aria-label={`More options for ${group.title}`}
             aria-haspopup="dialog"
