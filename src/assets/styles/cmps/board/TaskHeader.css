@@ -1,138 +1,98 @@
 .task-header {
     position: relative;
     display: flex;
-    min-block-size: 8.125rem;
     flex: 0 0 auto;
     align-items: flex-start;
     justify-content: space-between;
-    background-position: center;
-    background-size: cover;
-    padding: 1rem 1.25rem;
+    width: 100%;
+    height: 100%;
+    min-block-size: 0;
+    padding: 10px 12px 8px 20px;
 
-    &.has-image {
-        min-block-size: 12rem;
-    }
+    background-color: var(--board-muted-text);
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: auto 100%;
 
     & .status {
         max-inline-size: 55%;
         overflow: hidden;
-        border-radius: 0.25rem;
+        border-radius: 4px;
+        padding: 2px 6px;
         background: color-mix(in srgb, var(--board-surface) 92%, transparent);
-        padding: 0.4375rem 0.625rem;
         color: var(--board-text);
-        font-size: 0.8125rem;
+        font-size: 12px;
         text-overflow: ellipsis;
         white-space: nowrap;
     }
 
     & .actions {
         display: flex;
-        gap: 0.5rem;
-
-        & button {
-            display: grid;
-            inline-size: 2.375rem;
-            block-size: 2.375rem;
-            place-items: center;
-            margin: 0;
-            padding: 0;
-            border: 0;
-            border-radius: 50%;
-            background: var(--board-surface);
-            color: var(--board-text);
-            line-height: 1;
-
-            &:hover {
-                background: var(--board-hover);
-            }
-
-            & svg {
-                display: block;
-                inline-size: 1rem;
-                block-size: 1rem;
-            }
-        }
+        gap: 6px;
     }
 }
 
-.modal-header .task-header,
-.modal-header .task-header.has-image {
-    width: 100%;
-    height: 100%;
-    min-height: 0;
-    min-block-size: 0;
-    padding: 10px 12px 8px 20px;
-    background-repeat: no-repeat;
-    background-size: auto 100%;
-}
+/* Reusable icon button */
 
-.modal-header .task-header .status {
-    border-radius: 4px;
-    padding: 2px 6px;
-    font-size: 12px;
-}
-
-.modal-header .task-header .actions {
-    gap: 6px;
-}
-
-.modal-header .task-header .actions button,
-.modal-header .task-header .actions .task-cover-trigger {
+.task-icon-btn {
     display: grid;
+    place-items: center;
     inline-size: 26px;
     block-size: 26px;
-    place-items: center;
     margin: 0;
+    padding: 0;
     border: 0;
     border-radius: 50%;
     background: #fff;
-    padding: 0;
     color: #172b4d;
+    line-height: 1;
     cursor: pointer;
+
+    &:hover {
+        background: #f1f2f4;
+    }
+
+    & svg {
+        display: block;
+        inline-size: 14px;
+        block-size: 14px;
+    }
 }
 
-.modal-header .task-header .actions .task-cover-trigger {
+/* Cover menu */
+
+.task-cover-trigger {
     list-style: none;
+
+    &::-webkit-details-marker {
+        display: none;
+    }
 }
 
-.modal-header .task-header .actions .task-cover-trigger::-webkit-details-marker {
-    display: none;
-}
-
-.modal-header .task-header .task-cover-picker[open] .task-cover-trigger,
-.modal-header .task-header .actions button:hover,
-.modal-header .task-header .actions .task-cover-trigger:hover {
+.task-cover-picker[open] .task-cover-trigger {
     background: #f1f2f4;
 }
 
-.modal-header .task-header .actions button svg,
-.modal-header .task-header .actions .task-cover-trigger svg {
-    display: block;
-    inline-size: 14px;
-    block-size: 14px;
-}
-
-.modal-header .task-header .task-cover-menu {
+.task-cover-menu {
     position: absolute;
     z-index: 1;
     right: 8px;
     bottom: 8px;
-}
 
-.modal-header .task-header .task-cover-menu button {
-    display: block;
-    min-height: 24px;
-    margin: 0;
-    border: 1px solid #dcdfe4;
-    border-radius: 4px;
-    background: #fff;
-    padding: 4px 8px;
-    color: #172b4d;
-    font: inherit;
-    font-size: 12px;
-    cursor: pointer;
-}
+    & button {
+        min-height: 24px;
+        margin: 0;
+        border: 1px solid #dcdfe4;
+        border-radius: 4px;
+        background: #fff;
+        padding: 4px 8px;
+        color: #172b4d;
+        font: inherit;
+        font-size: 12px;
+        cursor: pointer;
 
-.modal-header .task-header .task-cover-menu button:hover {
-    background: #f1f2f4;
+        &:hover {
+            background: #f1f2f4;
+        }
+    }
 }
