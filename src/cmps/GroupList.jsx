@@ -30,6 +30,7 @@ import {
   reorderTasks,
 } from "../services/board/board.drag-and-drop.js"
 import { createBoardDragPreview } from "../services/board/board.drag-preview.js"
+import { XIcon } from "../assets/icons/BoardDetails/board-details-icons.jsx"
 
 export function GroupList({ groups, labels = [], boardId }) {
   const [isAddingGroup, setIsAddingGroup] = useState(false)
@@ -606,7 +607,7 @@ export function GroupList({ groups, labels = [], boardId }) {
                   onClick={onCancelAddGroup}
                   aria-label="Cancel adding list"
                 >
-                  ×
+                  {XIcon}
                 </button>
               </div>
             </form>
