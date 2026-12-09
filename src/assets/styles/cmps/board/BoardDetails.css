@@ -540,11 +540,13 @@
   }
 
   & .task-cover {
-    height: 96px;
+    aspect-ratio: 246 / 149.281;
+    max-height: 169px;
     margin: -9px -10px 9px;
     background-position: center;
     background-size: cover;
-  }
+    background-repeat: no-repeat;
+}
 
   & .task-labels {
     display: flex;
