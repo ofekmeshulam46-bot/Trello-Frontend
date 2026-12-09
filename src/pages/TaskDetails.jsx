@@ -77,7 +77,24 @@ export function TaskDetails() {
             ...fileData // מכיל url, originalName, format, resourceType, createdAt
         }
         const updatedAttachments = [...(task.attachments || []), newAttachment]
-        const isSaved = await onSaveField('attachments', updatedAttachments)
+
+        const fields = { attachments: updatedAttachments }
+
+        const imageUrl = fileData.url || fileData.secure_url
+
+        const isImage = ['jpg', 'jpeg', 'png', 'webp'].includes(
+            fileData.format?.toLowerCase()
+        )
+
+        if (isImage && imageUrl && !task.style?.backgroundImage) {
+            fields.style = {
+                ...task.style,
+                backgroundImage: imageUrl
+            }
+        }
+
+        const isSaved = await onSaveFields(fields)
+
         if (isSaved) setIsOpen(false)
         return isSaved
     }
@@ -99,10 +116,29 @@ export function TaskDetails() {
         return isSaved
     }
 
+   
+
     async function onRemoveAttachment(attachmentIdx) {
-        const attachments = (task.attachments || []).filter((_, idx) => idx !== attachmentIdx)
-        return onSaveField('attachments', attachments)
+    const removedAttachment = task.attachments?.[attachmentIdx]
+    if (!removedAttachment) return false
+
+    const attachments = (task.attachments || []).filter(
+        (_, idx) => idx !== attachmentIdx
+    )
+
+    const fields = { attachments }
+
+    const removedUrl = removedAttachment.url || removedAttachment.secure_url
+
+    if (removedUrl && removedUrl === task.style?.backgroundImage) {
+        fields.style = {
+            ...task.style,
+            backgroundImage: ''
+        }
     }
+
+    return onSaveFields(fields)
+}
 
 
 
