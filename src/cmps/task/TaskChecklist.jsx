@@ -154,6 +154,7 @@ export function TaskChecklist({
                 </h2>
                 {isExpanded && !isEditingTitle && (
                     <div className="task-checklist-actions">
+                        {checkedCount > 0 && (
                         <button
                             className="task-checklist-toggle"
                             type="button"
@@ -161,6 +162,7 @@ export function TaskChecklist({
                         >
                             {showCheckedItems ? 'Hide' : 'Show'} checked items ({checkedCount})
                         </button>
+                        )}
                         <button
                             className="task-checklist-delete"
                             type="button"
