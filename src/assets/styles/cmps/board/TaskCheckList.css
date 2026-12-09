@@ -257,8 +257,8 @@
     cursor: pointer;
 }
 
-.task-checklist-add-button {
-    margin: 4px 0 0 24px;
+.task-checklist-section .task-checklist-add-button {
+    margin: 4px 0 0 26px;
 }
 
 .task-add-todo-form {
@@ -266,7 +266,7 @@
     grid-template-columns: max-content max-content minmax(0, 1fr);
     align-items: center;
     gap: 8px;
-    margin: 8px 0 0 24px;
+    margin: 8px 0 0 26px;
 }
 
 .task-add-todo-form input {
