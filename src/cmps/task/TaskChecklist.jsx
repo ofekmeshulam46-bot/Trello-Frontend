@@ -22,6 +22,9 @@ export function TaskChecklist({
     const [openItemMenuId, setOpenItemMenuId] = useState('')
     const [editingItem, setEditingItem] = useState(null)
 
+    const [isEditingTitle, setIsEditingTitle] = useState(false)
+    const [checklistTitle, setChecklistTitle] = useState(checklist.title)
+
 
     const menuRef = usePopoverDismiss(
         Boolean(openItemMenuId),
@@ -92,6 +95,18 @@ export function TaskChecklist({
         if (wasSaved) setEditingItem(null)
     }
 
+    async function onSaveChecklistTitle() {
+        const title = checklistTitle.trim()
+
+        if (!title || title === checklist.title) {
+            setIsEditingTitle(false)
+            return
+        }
+
+        const wasSaved = await onUpdate({ title })
+        if (wasSaved) setIsEditingTitle(false)
+    }
+
     return (
 
         <section
@@ -115,9 +130,29 @@ export function TaskChecklist({
                             </>
                         ) : ChevronRightIcon}
                     </button>
-                    {checklist.title || 'Checklist'}
+
+                    {isEditingTitle ? (
+                        <input
+                            className="task-checklist-title-input"
+                            value={checklistTitle}
+                            onChange={ev => setChecklistTitle(ev.target.value)}
+                            onBlur={onSaveChecklistTitle}
+                            onKeyDown={ev => {
+                                if (ev.key === 'Enter') ev.currentTarget.blur()
+                            }}
+                            autoFocus
+                            onFocus={ev => ev.currentTarget.select()}
+                        />
+                    ) : (
+                        <span onClick={() => {
+                            setChecklistTitle(checklist.title || '')
+                            setIsEditingTitle(true)
+                        }}>
+                            {checklist.title || 'Checklist'}
+                        </span>
+                    )}
                 </h2>
-                {isExpanded && (
+                {isExpanded && !isEditingTitle && (
                     <div className="task-checklist-actions">
                         <button
                             className="task-checklist-toggle"
