@@ -251,11 +251,11 @@ export function GroupPreview({
             {group.title}
           </h2>
         )}
-        <span className="group-task-count">{tasks.length}</span>
+        <span className="list-task-count">{tasks.length}</span>
         <div className="group-menu-container" ref={groupMenuRef}>
           <button
             ref={groupMenuTriggerRef}
-            className="group-menu-trigger"
+            className="list-menu-trigger"
             type="button"
             aria-label={`More options for ${group.title}`}
             aria-haspopup="dialog"
@@ -401,18 +401,20 @@ export function GroupPreview({
           )}
         </div>
       </header>
-      {/* <div classname="list-main"></div> */}
-      <TaskList
-        tasks={tasks}
-        labels={labels}
-        boardId={boardId}
-        groupId={group.id}
-        draggingTaskId={draggingTaskId}
-        onTaskDragStart={onTaskDragStart}
-        onTaskDragEnd={onTaskDragEnd}
-        onDropTask={onDropTask}
-        onPreviewTaskMove={onPreviewTaskMove}
-      />
+
+      <div className="list-main">
+        <TaskList
+          tasks={tasks}
+          labels={labels}
+          boardId={boardId}
+          groupId={group.id}
+          draggingTaskId={draggingTaskId}
+          onTaskDragStart={onTaskDragStart}
+          onTaskDragEnd={onTaskDragEnd}
+          onDropTask={onDropTask}
+          onPreviewTaskMove={onPreviewTaskMove}
+        />
+      </div>
 
       {isAddingTask ? (
         <form ref={addTaskRef} className="add-task-form" onSubmit={onAddTask}>
@@ -435,10 +437,6 @@ export function GroupPreview({
                 !ev.ctrlKey &&
                 !ev.metaKey
               ) {
-                ev.preventDefault()
-                ev.currentTarget.form.requestSubmit()
-              }
-              if (ev.key === "Enter" && !ev.shiftKey) {
                 ev.preventDefault()
                 ev.currentTarget.form.requestSubmit()
               }

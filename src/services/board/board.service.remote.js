@@ -22,7 +22,7 @@ function save(board) {
     if (board._id) {
         return httpService.put(`board/${board._id}`, board)
     }
-
+console.log('board', board)
     return httpService.post('board', board)
 }
 

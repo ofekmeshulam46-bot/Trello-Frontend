@@ -30,6 +30,10 @@ import {
   reorderTasks,
 } from "../services/board/board.drag-and-drop.js"
 import { createBoardDragPreview } from "../services/board/board.drag-preview.js"
+import {
+  PlusIcon,
+  XIcon,
+} from "../assets/icons/BoardDetails/board-details-icons.jsx"
 
 export function GroupList({ groups, labels = [], boardId }) {
   const [isAddingGroup, setIsAddingGroup] = useState(false)
@@ -461,31 +465,6 @@ export function GroupList({ groups, labels = [], boardId }) {
     }
   }, [])
 
-  // useEffect(() => {
-  //     let dragPreview
-
-  //     const cleanupMonitor = monitorForElements({
-  //         canMonitor: ({ source }) => source.data.type === 'group' || source.data.type === 'task',
-  //         onDragStart: ({ source, location }) => {
-  //             dragPreview?.destroy()
-  //             dragPreview = createBoardDragPreview(source.element, location.initial.input)
-  //         },
-  //         onDrop: () => {
-  //             dragPreview?.destroy()
-  //             dragPreview = null
-  //             if (!pendingDropRef.current) setPreviewGroups(null)
-  //             if (!pendingDropRef.current) pendingMoveRef.current = null
-  //             setDraggingGroupId(null)
-  //             setDraggingTaskId(null)
-  //         },
-  //     })
-
-  //     return () => {
-  //         dragPreview?.destroy()
-  //         cleanupMonitor()
-  //     }
-  // }, [])
-
   useEffect(() => {
     if (!isAddingGroup) return
 
@@ -579,7 +558,7 @@ export function GroupList({ groups, labels = [], boardId }) {
               <input
                 type="text"
                 className="add-group-input"
-                placeholder="Enter list title..."
+                placeholder="Enter list name..."
                 value={newGroupTitle}
                 onChange={(ev) => setNewGroupTitle(ev.target.value)}
                 onKeyDown={(ev) => {
@@ -606,13 +585,13 @@ export function GroupList({ groups, labels = [], boardId }) {
                   onClick={onCancelAddGroup}
                   aria-label="Cancel adding list"
                 >
-                  ×
+                  {XIcon}
                 </button>
               </div>
             </form>
           ) : (
             <button type="button" onClick={() => setIsAddingGroup(true)}>
-              <span>＋</span> Add another list
+              <span className="add-list-icon">{PlusIcon}</span> Add a list
             </button>
           )}
         </li>
