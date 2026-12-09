@@ -38,7 +38,7 @@ export function TaskPreview({ task, labels = [], boardId, groupId }) {
         className="task-details-link"
         draggable={false}
         to={`/board/${boardId}/task/${task.id}`}
-        draggable="false"
+        // draggable="false"
       >
         <article className="task-card">
           {task.style?.backgroundImage && (

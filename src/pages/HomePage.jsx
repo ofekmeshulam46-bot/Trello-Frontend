@@ -271,7 +271,7 @@ export function HomePage() {
                       <span className="home-shot-create-list-title">
                         Create list
                       </span>
-                      <div>Enter list title...</div>
+                      <div>Enter list name...</div>
                       <footer>
                         <span>Add list</span>
                         <span>×</span>

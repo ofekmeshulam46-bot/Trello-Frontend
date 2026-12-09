@@ -188,6 +188,14 @@
     width: 272px;
     min-width: 272px;
     flex: 0 0 272px;
+
+    button {
+      svg {
+        width: 16px;
+        height: 16px;
+        flex-shrink: 0;
+      }
+    }
   }
 
   & .list-task-count {
@@ -617,7 +625,7 @@
   }
 
   & .add-group button {
-    background-color: rgba(34, 31, 31, 0.24);
+    background-color: rgba(255, 255, 255, 0.24);
     color: #fff;
     width: 100%;
 
@@ -634,6 +642,10 @@
     &:hover {
       background: #ffffff50;
       color: black;
+    }
+
+    .add-list-icon {
+      align-self: end;
     }
   }
 
@@ -715,7 +727,7 @@
   position: relative;
 }
 
-.board-details .task-preview-wrapper > . {
+/* .board-details .task-preview-wrapper > . {
   position: absolute;
   top: 6px;
   right: 6px;
@@ -739,7 +751,7 @@
 
   opacity: 0;
   cursor: pointer;
-}
+} */
 
 /* Inline Task Creation */
 
@@ -800,12 +812,11 @@
       align-items: center;
       justify-content: center;
       min-height: 28px;
-      width:fit-content;
+      width: fit-content;
       margin: 0;
       padding: 7px 12px;
       background: #0c66e4;
       color: #fff;
-
 
       font-size: 13px;
       font-weight: 500;
@@ -841,15 +852,15 @@
     }
   }
 
-  .board-details .task-preview-wrapper:hover > .,
+  /* .board-details .task-preview-wrapper:hover > .,
   .board-details .task-preview-wrapper > .:focus-visible {
     opacity: 1;
-  }
+  } */
 
-  .board-details .task-preview-wrapper > .:hover {
+  /* .board-details .task-preview-wrapper > .:hover {
     background: #ffebe6;
     color: #c62828;
-  }
+  } */
 }
 
 /* Allow dropping cards into empty lists */
