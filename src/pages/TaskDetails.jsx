@@ -116,29 +116,29 @@ export function TaskDetails() {
         return isSaved
     }
 
-   
+
 
     async function onRemoveAttachment(attachmentIdx) {
-    const removedAttachment = task.attachments?.[attachmentIdx]
-    if (!removedAttachment) return false
+        const removedAttachment = task.attachments?.[attachmentIdx]
+        if (!removedAttachment) return false
 
-    const attachments = (task.attachments || []).filter(
-        (_, idx) => idx !== attachmentIdx
-    )
+        const attachments = (task.attachments || []).filter(
+            (_, idx) => idx !== attachmentIdx
+        )
 
-    const fields = { attachments }
+        const fields = { attachments }
 
-    const removedUrl = removedAttachment.url || removedAttachment.secure_url
+        const removedUrl = removedAttachment.url || removedAttachment.secure_url
 
-    if (removedUrl && removedUrl === task.style?.backgroundImage) {
-        fields.style = {
-            ...task.style,
-            backgroundImage: ''
+        if (removedUrl && removedUrl === task.style?.backgroundImage) {
+            fields.style = {
+                ...task.style,
+                backgroundImage: ''
+            }
         }
-    }
 
-    return onSaveFields(fields)
-}
+        return onSaveFields(fields)
+    }
 
 
 
@@ -311,6 +311,10 @@ export function TaskDetails() {
                                 coverUrl={task.style?.backgroundImage || ''}
                                 onRemoveAttachment={onRemoveAttachment}
                                 onOpenUpload={() => setIsOpen(true)}
+                                onSetCover={url => onSaveField('style', {
+                                    ...task.style,
+                                    backgroundImage: url
+                                })}
                             />
 
                             <TaskPriority

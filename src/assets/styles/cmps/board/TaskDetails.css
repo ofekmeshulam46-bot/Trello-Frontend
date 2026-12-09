@@ -29,6 +29,7 @@
 }
 
 .modal-header {
+    position: relative;
     height: 160px;
     flex: 0 0 160px;
     overflow: hidden;
@@ -223,4 +224,31 @@
     &:hover {
         background: #0055cc;
     }
+}
+
+.task-header .task-remove-cover-btn {
+    position: absolute;
+    bottom: 12px;
+    right: 12px;
+    opacity: 0;
+    pointer-events: none;
+    margin: 0;
+    padding: 6px 12px;
+    border: 0;
+    border-radius: 4px;
+    background: #fff;
+    color: #172b4d;
+    font: inherit;
+    font-size: 12px;
+    cursor: pointer;
+
+    &:hover {
+        background: #f1f2f4;
+    }
+}
+
+.modal-header:hover .task-remove-cover-btn,
+.task-remove-cover-btn:focus-visible {
+    opacity: 1;
+    pointer-events: auto;
 }

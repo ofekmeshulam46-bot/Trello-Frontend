@@ -1,7 +1,14 @@
 import { useState } from 'react'
 import { AttachmentIcon, CoverIcon } from '../../assets/icons/task-icons.jsx'
 
-export function TaskAttachments({ attachments = [], coverUrl = '', onRemoveAttachment, onOpenUpload }) {
+export function TaskAttachments({
+    attachments = [],
+    coverUrl = '',
+    onRemoveAttachment,
+    onOpenUpload,
+    onSetCover
+}) {
+
     const [openMenuId, setOpenMenuId] = useState('')
 
     if (!attachments.length) return null
@@ -87,31 +94,49 @@ export function TaskAttachments({ attachments = [], coverUrl = '', onRemoveAttac
                                             <path d="M18 13v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h6" />
                                         </svg>
                                     </a>
-                                    <button
-                                        className="task-attachments-action task-attachments-menu-button"
-                                        type="button"
-                                        onClick={() => setOpenMenuId(openMenuId === attachmentId ? '' : attachmentId)}
-                                        aria-label={`More actions for ${name}`}
-                                        aria-expanded={openMenuId === attachmentId}
-                                        title="More attachment actions"
-                                    >
-                                        <span aria-hidden="true">⋯</span>
-                                    </button>
-                                    {openMenuId === attachmentId && onRemoveAttachment && (
-                                        <div className="task-attachments-menu" role="menu">
-                                            <button
-                                                className="task-attachments-remove"
-                                                type="button"
-                                                role="menuitem"
-                                                onClick={async () => {
-                                                    const wasRemoved = await onRemoveAttachment(idx)
-                                                    if (wasRemoved) setOpenMenuId('')
-                                                }}
-                                            >
-                                                Remove
-                                            </button>
-                                        </div>
-                                    )}
+                                    <div className="task-attachments-menu-anchor">
+                                        <button
+                                            className="task-attachments-action task-attachments-menu-button"
+                                            type="button"
+                                            onClick={() => setOpenMenuId(openMenuId === attachmentId ? '' : attachmentId)}
+                                            aria-label={`More actions for ${name}`}
+                                            aria-expanded={openMenuId === attachmentId}
+                                            title="More attachment actions"
+                                        >
+                                            <span aria-hidden="true">⋯</span>
+                                        </button>
+                                        {openMenuId === attachmentId && (
+                                            <div className="task-popover task-attachments-menu" role="menu">
+                                                {isImage && url && onSetCover && (
+                                                    <button
+                                                        type="button"
+                                                        role="menuitem"
+                                                        onClick={async () => {
+                                                            const wasSaved = await onSetCover(
+                                                                coverUrl === url ? '' : url
+                                                            )
+                                                            if (wasSaved) setOpenMenuId('')
+                                                        }}
+                                                    >
+                                                        {coverUrl === url ? 'Remove cover' : 'Make cover'}
+                                                    </button>
+                                                )}
+                                                {onRemoveAttachment && (
+                                                    <button
+                                                        className="task-attachments-remove"
+                                                        type="button"
+                                                        role="menuitem"
+                                                        onClick={async () => {
+                                                            const wasRemoved = await onRemoveAttachment(idx)
+                                                            if (wasRemoved) setOpenMenuId('')
+                                                        }}
+                                                    >
+                                                        Remove
+                                                    </button>
+                                                )}
+                                            </div>
+                                        )}
+                                    </div>
                                 </div>
                             </li>
                         )
