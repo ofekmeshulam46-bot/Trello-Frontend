@@ -186,6 +186,8 @@ export function TaskDetails() {
                             <TaskTitle
                                 savedTitle={task.title || ''}
                                 onSaveTitle={title => onSaveField('title', title)}
+                                isDone={!!task.isDone}
+                                onToggleComplete={() => onSaveField('isDone', !task.isDone)}
                             />
                         </div>
 
@@ -266,7 +268,7 @@ export function TaskDetails() {
                                         onRemoveAttachment={onRemoveAttachment}
                                         onOpenUpload={() => setIsOpen(true)}
                                     />
-        
+
 
                                     <TaskPriority
                                         priority={task.priority || ''}

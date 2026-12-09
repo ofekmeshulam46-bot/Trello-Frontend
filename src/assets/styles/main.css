@@ -32,7 +32,7 @@
 
 @import "cmps/board/BoardDetails.css";
 
-@import "cmps/board/TaskDetails";
+@import "cmps/board/TaskDetails.css";
 @import "cmps/board/TaskTitle.css";
 @import "cmps/board/TaskPriority.css";
 @import "cmps/board/TaskActivity.css";
