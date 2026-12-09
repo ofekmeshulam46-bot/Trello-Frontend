@@ -1,15 +1,27 @@
 import { useEffect, useState } from "react"
-import { CircleIcon } from "../../assets/icons/task-icons.jsx"
+import { CircleIcon, CircleCheckIcon } from "../../assets/icons/task-icons.jsx"
 
-export function TaskTitle({ savedTitle = '', onSaveTitle }) {
+export function TaskTitle({
+    savedTitle = '',
+    onSaveTitle,
+    isDone,
+    onToggleComplete }) {
+
     const [title, setTitle] = useState(savedTitle)
 
     useEffect(() => {
         setTitle(savedTitle || '')
     }, [savedTitle])
 
-    function onBlur() {
-        if (title !== savedTitle) onSaveTitle(title)
+    async function onBlur() {
+        const newTitle = title.trim()
+
+        if (!newTitle || newTitle === savedTitle) {
+            setTitle(savedTitle)
+            return
+        }
+        const isSaved = await onSaveTitle(newTitle)
+        if (!isSaved) setTitle(savedTitle)
     }
 
     function onKeyDown(ev) {
@@ -18,7 +30,16 @@ export function TaskTitle({ savedTitle = '', onSaveTitle }) {
 
     return (
         <div className="modal-title-row">
-            <span className="modal-title-complete" aria-hidden="true">{CircleIcon}</span>
+            {/* <span className="modal-title-complete" aria-hidden="true">{CircleIcon}</span> */}
+            <button
+                type="button"
+                className={`task-icon-btn modal-title-complete${isDone ? ' is-done' : ''}`}
+                onClick={onToggleComplete}
+                aria-label={isDone ? 'Mark incomplete' : 'Mark complete'}
+                aria-pressed={isDone}
+            >
+                {isDone ? CircleCheckIcon : CircleIcon}
+            </button>
             <input
                 className="modal-task-title"
                 aria-label="Task title"

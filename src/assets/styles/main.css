@@ -32,11 +32,11 @@
 
 @import "cmps/board/BoardDetails.css";
 
-@import "cmps/board/TaskDetails";
+@import "cmps/board/TaskDetails.css";
 @import "cmps/board/TaskTitle.css";
 @import "cmps/board/TaskPriority.css";
 @import "cmps/board/TaskActivity.css";
-@import "cmps/board/TaskHeader";
+
 @import "cmps/board/TaskAddMenu";
 @import "cmps/board/TaskAttributePickers.css";
 @import "cmps/board/TaskMembers.css";
@@ -47,6 +47,7 @@
 @import "cmps/board/TaskDescription.css";
 @import "cmps/board/TaskAttachments.css";
 @import "cmps/board/TaskUpload.css";
+@import "cmps/board/TaskHeader.css";
 
 @import "media-query";
 

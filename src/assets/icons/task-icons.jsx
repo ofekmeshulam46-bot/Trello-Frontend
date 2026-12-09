@@ -1,6 +1,12 @@
 export const CircleIcon = (
-    <svg className="icon icon--circle" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-        <circle cx="12" cy="12" r="9" />
+    <svg className="icon icon--circle" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+        <path fill="currentColor" fillRule="evenodd" d="M8 1.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8" clipRule="evenodd" />
+    </svg>
+)
+
+export const CircleCheckIcon = (
+    <svg className="icon icon--circle-check" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+        <path fill="currentColor" fillRule="evenodd" d="M8 0a8 8 0 1 1 0 16A8 8 0 0 1 8 0M6.75 9.828 4.826 7.52l-1.152.96 2.5 3a.75.75 0 0 0 1.152 0l5-6-1.152-.96z" clipRule="evenodd" />
     </svg>
 )
 

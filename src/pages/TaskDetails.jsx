@@ -16,10 +16,12 @@ import { TaskPriority } from "../cmps/task/TaskPriority.jsx"
 import { AttachmentIcon } from "../assets/icons/task-icons.jsx"
 import { TaskUpload } from "../cmps/task/TaskUpload.jsx"
 import { TaskAttachments } from "../cmps/task/TaskAttachments.jsx"
+import { TaskChecklistAdd } from "../cmps/task/TaskChecklistAdd.jsx"
 
 export function TaskDetails() {
     const [saveError, setSaveError] = useState('')
     const [isOpen, setIsOpen] = useState(false)
+    const [activeChecklistId, setActiveChecklistId] = useState('')
 
     const navigate = useNavigate()
     const { boardId, taskId } = useParams()
@@ -78,6 +80,10 @@ export function TaskDetails() {
         const isSaved = await onSaveField('attachments', updatedAttachments)
         if (isSaved) setIsOpen(false)
         return isSaved
+    }
+
+    function onSaveChecklists(updatedChecklists) {
+        return onSaveField('checklists', updatedChecklists)
     }
 
     async function onAttachLink(linkData) {
@@ -186,97 +192,112 @@ export function TaskDetails() {
                             <TaskTitle
                                 savedTitle={task.title || ''}
                                 onSaveTitle={title => onSaveField('title', title)}
+                                isDone={!!task.isDone}
+                                onToggleComplete={() => onSaveField('isDone', !task.isDone)}
                             />
                         </div>
 
-                        <TaskChecklists
-                            checklists={checklists}
-                            onSave={updatedChecklists => onSaveField('checklists', updatedChecklists)}
-                        >
-                            {({ action, sections }) => (
-                                <div className="modal-main-content">
-                                    <div className="modal-action-pills" role="group" aria-label="Task actions">
-                                        <TaskAddMenu />
-                                        {!hasTaskDates && (
-                                            <TaskDates
-                                                compact
-                                                dueDate={task.dueDate || ''}
-                                                startDate={task.startDate || ''}
-                                                dueTime={task.dueTime || ''}
-                                                recurring={task.recurring || 'never'}
-                                                reminder={task.reminder || '1d'}
-                                                onChange={onSaveFields}
-                                            />
-                                        )}
-                                        {action}
-                                        <div className="task-attachment-menu-anchor">
-                                            <button
-                                                className="task-toolbar-button"
-                                                type="button"
-                                                aria-label="Attachment"
-                                                title="Attachment"
-                                                aria-haspopup="dialog"
-                                                aria-expanded={isOpen}
-                                                onClick={() => setIsOpen(!isOpen)}
-                                            >
-                                                <span aria-hidden="true">{AttachmentIcon}</span>
-                                                Attachment
-                                            </button>
-                                            {isOpen && (
-                                                <TaskUpload
-                                                    onUpload={onUpload}
-                                                    onAttachLink={onAttachLink}
-                                                    onClose={() => setIsOpen(false)}
-                                                />
-                                            )}
-                                        </div>
-                                    </div>
 
-                                    <div className="modal-task-fields">
-                                        <TaskMembers
-                                            members={board?.members || []}
-                                            memberIds={task.memberIds || []}
-                                            onChange={memberIds => onSaveField('memberIds', memberIds)}
+                        <div className="modal-main-content">
+                            <div className="modal-action-pills" role="group" aria-label="Task actions">
+                                <TaskAddMenu />
+                                {!hasTaskDates && (
+                                    <TaskDates
+                                        compact
+                                        dueDate={task.dueDate || ''}
+                                        startDate={task.startDate || ''}
+                                        dueTime={task.dueTime || ''}
+                                        recurring={task.recurring || 'never'}
+                                        reminder={task.reminder || '1d'}
+                                        onChange={onSaveFields}
+                                    />
+                                )}
+                                <TaskChecklistAdd
+                                    checklists={checklists}
+                                    onSave={onSaveChecklists}
+                                    onOpen={() => setActiveChecklistId('')}
+                                    onCreated={setActiveChecklistId}
+                                />
+
+                                <div className="task-attachment-menu-anchor">
+                                    <button
+                                        className="task-toolbar-button"
+                                        type="button"
+                                        aria-label="Attachment"
+                                        title="Attachment"
+                                        aria-haspopup="dialog"
+                                        aria-expanded={isOpen}
+                                        onClick={() => setIsOpen(!isOpen)}
+                                    >
+                                        <span aria-hidden="true">{AttachmentIcon}</span>
+                                        Attachment
+                                    </button>
+                                    {isOpen && (
+                                        <TaskUpload
+                                            onUpload={onUpload}
+                                            onAttachLink={onAttachLink}
+                                            onClose={() => setIsOpen(false)}
                                         />
-                                        <TaskLabels
-                                            labels={board?.labels || []}
-                                            labelIds={task.labelIds || []}
-                                            onChange={labelIds => onSaveField('labelIds', labelIds)}
-                                            onCreateLabel={onCreateLabel}
-                                        />
-                                        {hasTaskDates && (
-                                            <TaskDates
-                                                dueDate={task.dueDate || ''}
-                                                startDate={task.startDate || ''}
-                                                dueTime={task.dueTime || ''}
-                                                recurring={task.recurring || 'never'}
-                                                reminder={task.reminder || '1d'}
-                                                onChange={onSaveFields}
-                                            />
-                                        )}
-                                    </div>
-
-                                    <TaskDescription
-                                        savedDescription={task.description || ''}
-                                        onSaveDescription={description => onSaveField('description', description)}
-                                    />
-                                    <TaskAttachments
-                                        attachments={task.attachments || []}
-                                        coverUrl={task.style?.backgroundImage || ''}
-                                        onRemoveAttachment={onRemoveAttachment}
-                                        onOpenUpload={() => setIsOpen(true)}
-                                    />
-        
-
-                                    <TaskPriority
-                                        priority={task.priority || ''}
-                                        onChange={priority => onSaveField('priority', priority)}
-                                    />
-
-                                    {sections}
+                                    )}
                                 </div>
-                            )}
-                        </TaskChecklists>
+                            </div>
+
+                            <div className="modal-task-fields">
+                                <TaskMembers
+                                    members={board?.members || []}
+                                    memberIds={task.memberIds || []}
+                                    onChange={memberIds => onSaveField('memberIds', memberIds)}
+                                />
+                                <TaskLabels
+                                    labels={board?.labels || []}
+                                    labelIds={task.labelIds || []}
+                                    onChange={labelIds => onSaveField('labelIds', labelIds)}
+                                    onCreateLabel={onCreateLabel}
+                                />
+                                {hasTaskDates && (
+                                    <TaskDates
+                                        dueDate={task.dueDate || ''}
+                                        startDate={task.startDate || ''}
+                                        dueTime={task.dueTime || ''}
+                                        recurring={task.recurring || 'never'}
+                                        reminder={task.reminder || '1d'}
+                                        onChange={onSaveFields}
+                                    />
+                                )}
+                            </div>
+
+                            <TaskDescription
+                                savedDescription={task.description || ''}
+                                onSaveDescription={description => onSaveField('description', description)}
+                            />
+                            <TaskAttachments
+                                attachments={task.attachments || []}
+                                coverUrl={task.style?.backgroundImage || ''}
+                                onRemoveAttachment={onRemoveAttachment}
+                                onOpenUpload={() => setIsOpen(true)}
+                            />
+
+                            <TaskPriority
+                                priority={task.priority || ''}
+                                onChange={priority => onSaveField('priority', priority)}
+                            />
+
+                            <TaskChecklists
+                                checklists={checklists}
+                                onSave={onSaveChecklists}
+                                activeChecklistId={activeChecklistId}
+                                setActiveChecklistId={setActiveChecklistId}
+                            />
+
+
+                            <TaskPriority
+                                priority={task.priority || ''}
+                                onChange={priority => onSaveField('priority', priority)}
+                            />
+
+
+                        </div>
+
                     </main>
 
                     <aside className="modal-sidebar-column">
