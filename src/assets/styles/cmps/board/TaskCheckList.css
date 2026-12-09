@@ -61,14 +61,14 @@
     height: 14px;
 }
 
-.task-checklist-create-popover > label {
+.task-checklist-create-popover>label {
     color: #44546f;
     font-size: 12px;
     font-weight: 600;
 }
 
-.task-checklist-create-popover > input,
-.task-checklist-create-popover > select {
+.task-checklist-create-popover>input,
+.task-checklist-create-popover>select {
     width: 100%;
     min-height: 34px;
     border: 1px solid #8590a2;
@@ -80,14 +80,10 @@
     font-size: 12px;
 }
 
-.task-checklist-create-popover > input:focus,
-.task-checklist-create-popover > select:focus {
-    border-color: #388bff;
-    outline: 1px solid #388bff;
-}
+
 
 .task-checklist-create-popover .task-checklist-create-submit {
-   min-height: 30px;
+    min-height: 30px;
     margin: 2px 0 0;
     font-weight: 600;
 }
@@ -164,8 +160,10 @@
     gap: 8px;
 }
 
+
 .task-checklist-section .task-checklist-toggle,
-.task-checklist-section .task-checklist-add-button {
+.task-checklist-section .task-checklist-add-button,
+.task-checklist-section .task-checklist-delete {
     display: inline-flex;
     min-height: 26px;
     align-items: center;
@@ -179,29 +177,13 @@
     font: inherit;
     font-size: 12px;
     cursor: pointer;
+
+    &:hover {
+        background: #f1f2f4;
+    }
 }
 
-.task-checklist-section .task-checklist-toggle:hover,
-.task-checklist-section .task-checklist-add-button:hover {
-    background: #f4f5f7;
-}
 
-.task-checklist-section .task-checklist-delete {
-    min-height: 26px;
-    margin: 0;
-    border: 1px solid #dfe1e6;
-    border-radius: 4px;
-    background: #fff;
-    padding: 3px 8px;
-    color: #172b4d;
-    font: inherit;
-    font-size: 12px;
-    cursor: pointer;
-}
-
-.task-checklist-section .task-checklist-delete:hover {
-    background: #f1f2f4;
-}
 
 .task-checklist-content[hidden] {
     display: none;
@@ -232,7 +214,7 @@
     height: 100%;
     border-radius: inherit;
     background: #172b4d;
-    
+
 
     &.is-done {
         background: #6a9a23;
@@ -249,7 +231,7 @@
     font-size: 14px;
 }
 
-.task-checklist-item input {
+.task-checklist-item input[type="checkbox"] {
     width: 16px;
     height: 16px;
     margin: 0;
@@ -282,21 +264,18 @@
     font-size: 12px;
 }
 
-.task-add-todo-form input:focus {
-    border-color: #388bff;
-    outline: 1px solid #388bff;
-}
+
 
 .task-add-todo-form button[type="submit"] {
     min-height: 26px;
-  
+
 }
 
 .task-add-todo-form button[type="submit"]:disabled {
-    
-    
+
+
     cursor: not-allowed;
-    
+
 }
 
 .task-add-todo-form button[type="button"] {
@@ -396,13 +375,9 @@
         color: inherit;
         font: inherit;
 
-        &:focus {
-            border-color: #388bff;
-            outline: 1px solid #388bff;
-        }
     }
 
-    & > div {
+    &>div {
         display: flex;
         align-items: center;
         gap: 8px;
@@ -424,12 +399,12 @@
 .task-checklist-item-label:has(.task-checklist-item-editor) {
     align-items: flex-start;
 
-    & > input {
+    &>input {
         margin-top: 8px;
     }
 }
 
-.task-checklist-item-label input:checked + .task-checklist-item-title {
+.task-checklist-item-label input:checked+.task-checklist-item-title {
     text-decoration: line-through;
 }
 
@@ -453,4 +428,12 @@
     &:focus {
         outline: 2px solid #172b4d;
     }
+}
+
+.task-checklist-create-popover>input:focus,
+.task-checklist-create-popover>select:focus,
+.task-add-todo-form input:focus,
+.task-checklist-item-editor textarea:focus {
+    border-color: #388bff;
+    outline: 1px solid #388bff;
 }
