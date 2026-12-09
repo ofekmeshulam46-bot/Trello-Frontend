@@ -270,7 +270,7 @@ function getCmdSetBoards(boards) {
     return { type: SET_BOARDS, boards }
 }
 
-function getCmdSetBoard(board) {
+export function getCmdSetBoard(board) {
     return { type: SET_BOARD, board }
 }
 
@@ -282,7 +282,7 @@ function getCmdEditBoard(board) {
     return { type: EDIT_BOARD, board }
 }
 
-function getCmdRemoveBoard(boardId) {
+export function getCmdRemoveBoard(boardId) {
     return { type: REMOVE_BOARD, boardId }
 }
 export async function moveGroup(boardId, draggedGroupId, targetGroupId, position = 'before') {
