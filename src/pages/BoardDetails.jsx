@@ -1,12 +1,15 @@
 import { useEffect, useState, useRef } from 'react'
-import { useSelector } from 'react-redux'
+import { useDispatch, useSelector } from 'react-redux'
 import { useParams } from 'react-router'
-import { loadBoard, saveBoard } from '../store/actions/board.actions'
+import { getCmdSetBoard, loadBoard, saveBoard } from '../store/actions/board.actions'
 import { GroupList } from '../cmps/GroupList'
 import { Outlet } from 'react-router-dom'
 import { StarIcon } from '../assets/icons/main-icons/star-icon.jsx'
+import { SOCKET_EVENT_REVIEW_ADDED } from '../services/socket.service.js'
 
 export function BoardDetails() {
+        const dispatch = useDispatch()
+    
     const [isEditingTitle, setIsEditingTitle] = useState(false)
     const [editedTitle, setEditedTitle] = useState('')
     const [isShareOpen, setIsShareOpen] = useState(false)
@@ -49,6 +52,15 @@ export function BoardDetails() {
         boardDetailsEl.style.backgroundSize = 'cover'
         boardDetailsEl.style.backgroundPosition = 'center'
         boardDetailsEl.style.backgroundRepeat = 'no-repeat'
+
+        socketService.on(SOCKET_EVENT_REVIEW_ADDED, board => {
+			console.log('GOT from socket update', board)
+			dispatch(getCmdSetBoard(board))
+		})
+
+		return () => {
+            socketService.off(SOCKET_EVENT_REVIEW_ADDED)
+        }
     }, [backgroundImage])
 
     useEffect(() => {

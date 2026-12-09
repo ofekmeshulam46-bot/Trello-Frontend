@@ -10,6 +10,7 @@ import PropTypes from "prop-types"
 import { draggable } from "@atlaskit/pragmatic-drag-and-drop/element/adapter"
 import { disableNativeDragPreview } from "@atlaskit/pragmatic-drag-and-drop/utils/disable-native-drag-preview"
 
+import { PlusIcon } from "../assets/icons/BoardDetails/board-details-icons.jsx"
 const GROUP_COLORS = [
   { name: "Green", hex: "#22a06b" },
   { name: "Yellow", hex: "#e2b203" },
@@ -471,7 +472,7 @@ export function GroupPreview({
             type="button"
             onClick={() => setIsAddingTask(true)}
           >
-            <span>＋</span> Add a card
+            <span>{PlusIcon}</span> Add a card
           </button>
         </div>
       )}

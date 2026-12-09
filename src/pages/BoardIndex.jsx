@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react"
-import { useSelector } from "react-redux"
+import { useDispatch, useSelector } from "react-redux"
 import { useLocation, useNavigate } from "react-router-dom"
 
 import { BoardList } from "../cmps/BoardList.jsx"
@@ -10,14 +10,18 @@ import { StarIcon } from "../assets/icons/main-icons/star-icon.jsx"
 import { showSuccessMsg, showErrorMsg } from "../services/event-bus.service.js"
 import { boardService } from '../services/board/index.js'
 import {
+  getCmdRemoveBoard,
   loadBoards,
   removeBoard,
   saveBoard,
 } from "../store/actions/board.actions.js"
+import { SOCKET_EVENT_REVIEW_REMOVED, socketService } from "../services/socket.service.js"
 
 export function BoardIndex() {
   const location = useLocation()
   const navigate = useNavigate()
+	const dispatch = useDispatch()
+
   const boards = useSelector((storeState) => storeState.boardModule.boards)
   const [createBoardToEdit, setCreateBoardToEdit] = useState(null)
   const [starredBoardToEdit, setStarredBoardToEdit] = useState(null)
@@ -30,6 +34,10 @@ export function BoardIndex() {
   }, [])
 
   useEffect(() => {
+          socketService.on(SOCKET_EVENT_REVIEW_REMOVED, boardId => {
+			console.log('GOT from socket', boardId)
+			dispatch(getCmdRemoveBoard(boardId))
+		})
     if (!location.state?.openCreateBoard) return
 
     const createButton = document.querySelector(".app-header .board-create")
@@ -53,6 +61,12 @@ export function BoardIndex() {
     })
     setCreateBoardToEdit(boardService.getEmptyBoard())
     navigate(location.pathname, { replace: true, state: null })
+    
+
+
+		return () => {
+            socketService.off(SOCKET_EVENT_REVIEW_REMOVED)
+        }
   }, [location.pathname, location.state, navigate])
 
   async function onRemoveBoard(boardId, boardTitle) {
