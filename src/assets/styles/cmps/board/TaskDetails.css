@@ -198,3 +198,29 @@
         block-size: 14px;
     }
 }
+
+.task-popover {
+    position: absolute;
+    z-index: 6;
+    border: 1px solid #dfe1e6;
+    border-radius: 8px;
+    background: #fff;
+    color: #172b4d;
+    box-shadow: 0 8px 18px #091e4226;
+}
+
+.task-primary-btn {
+    margin: 0;
+    border: 0;
+    border-radius: 4px;
+    background: #0c66e4;
+    padding: 6px 10px;
+    color: #fff;
+    font: inherit;
+    font-size: 12px;
+    cursor: pointer;
+
+    &:hover {
+        background: #0055cc;
+    }
+}
