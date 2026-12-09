@@ -785,21 +785,54 @@
   display: grid;
   grid-template-rows: 1fr auto;
 
-  gap: 8px;
+  height:88px;
+  gap: 4px;
   padding: 8px;
   border-radius: 10px;
   background: #f1f2f4;
 
   .add-group-input {
+    box-sizing: border-box;
     width: 100%;
-    padding: 10px;
-    border: 2px solid #0c66e4;
-    border-radius: 4px;
-    background: #fff;
-    color: #172b4d;
-    font: inherit;
+    min-height: 32px;
+    max-height: 256px;
+    padding: 0px 12px;
+
+    /* Typography */
+    font-family:
+      "Atlassian Sans",
+      ui-sans-serif,
+      -apple-system,
+      BlinkMacSystemFont,
+      "Segoe UI",
+      Ubuntu,
+      "Helvetica Neue",
+      sans-serif;
     font-size: 14px;
+    font-weight: 600;
+    line-height: 20px;
+    color: #172b4d;
+
+    background-color: #ffffff;
+    border: none;
+    border-radius: 4px;
+    box-shadow: inset 0 0 0 1px #8590a2; /* Subtle gray border */
+
+    /* Textarea specifics */
+    resize: none;
+    overflow-y: hidden;
     outline: none;
+    transition: box-shadow 85ms ease;
+  }
+
+  .add-group-input::placeholder {
+    color: #626f86;
+    font-weight: 500;
+  }
+
+  .add-group-input:focus {
+    /* Thick blue inner ring without shifting layout */
+    box-shadow: inset 0 0 0 2px #0c66e4;
   }
   .add-group-actions {
     /* background-color: pink; */
@@ -811,17 +844,26 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      min-height: 28px;
+      min-height: 32px;
       width: fit-content;
       margin: 0;
       padding: 7px 12px;
       background: #0c66e4;
       color: #fff;
 
-      font-size: 13px;
+      font-family:
+        "Atlassian Sans",
+        ui-sans-serif,
+        -apple-system,
+        BlinkMacSystemFont,
+        "Segoe UI",
+        Ubuntu,
+        "Helvetica Neue",
+        sans-serif;
+      font-size: 14px;
       font-weight: 500;
       border: none;
-      border-radius: 4px;
+      border-radius: 6px;
       background: #0c66e4;
       cursor: pointer;
       &:hover {
@@ -834,6 +876,7 @@
 
     .add-group-cancel {
       padding: 0;
+      padding-inline-start: 5px;
       margin: 0;
       line-height: 1;
       align-self: end;

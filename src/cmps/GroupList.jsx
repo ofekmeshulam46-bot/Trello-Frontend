@@ -591,7 +591,7 @@ export function GroupList({ groups, labels = [], boardId }) {
             </form>
           ) : (
             <button type="button" onClick={() => setIsAddingGroup(true)}>
-              <span className="add-list-icon">{PlusIcon}</span> Add another list
+              <span className="add-list-icon">{PlusIcon}</span> Add a list
             </button>
           )}
         </li>
