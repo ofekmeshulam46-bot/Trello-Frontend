@@ -346,6 +346,11 @@
 
     .list-bottom {
       flex-shrink: 0;
+      svg {
+        width: 17px;
+        height: 17px;
+        flex-shrink: 0;
+      }
     }
   }
 
@@ -785,7 +790,7 @@
   display: grid;
   grid-template-rows: 1fr auto;
 
-  height:88px;
+  height: 88px;
   gap: 4px;
   padding: 8px;
   border-radius: 10px;
