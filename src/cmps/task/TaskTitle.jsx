@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react"
-import { CircleIcon } from "../../assets/icons/task-icons.jsx"
+import { CircleIcon, CircleCheckIcon } from "../../assets/icons/task-icons.jsx"
 
 export function TaskTitle({
     savedTitle = '',
@@ -38,7 +38,7 @@ export function TaskTitle({
                 aria-label={isDone ? 'Mark incomplete' : 'Mark complete'}
                 aria-pressed={isDone}
             >
-                {isDone ? '✓' : CircleIcon}
+                {isDone ? CircleCheckIcon : CircleIcon}
             </button>
             <input
                 className="modal-task-title"

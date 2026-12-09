@@ -9,15 +9,14 @@
     block-size: 16px;
     flex: 0 0 16px;
     background: transparent;
-    color: #44546f;
+    color: #626f86;
 
     &:hover {
-        background: var(--board-hover);
+        background: transparent;
     }
 
     &.is-done {
-        background: #579d21;
-        color: white;
+        color: #6a9a23;
     }
 
     & svg {
