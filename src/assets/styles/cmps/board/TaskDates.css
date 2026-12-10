@@ -63,26 +63,34 @@
 
 .task-date-picker-header h2 {
     margin: 0;
-    color: #172b4d;
-    font-size: 13px;
+    color: #505258;
+    font-size: 14px;
     font-weight: 600;
+    line-height: 20px;
 }
 
 .task-date-picker-header button {
     position: absolute;
-    top: 5px;
-    right: 7px;
+    top: 50%;
+    right: 4px;
+    transform: translateY(-50%);
     display: grid;
-    width: 28px;
-    height: 28px;
+    width: 32px;
+    height: 32px;
     place-items: center;
     margin: 0;
+    padding: 0;
     border: 0;
     border-radius: 4px;
     background: transparent;
-    color: #172b4d;
-    font-size: 19px;
-    line-height: 1;
+    color: #505258;
+    cursor: pointer;
+}
+
+.task-date-picker-header button svg {
+    display: block;
+    width: 20px;
+    height: 20px;
 }
 
 .task-date-picker-header button:hover,

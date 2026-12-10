@@ -22,6 +22,7 @@ export function TaskDetails() {
     const [saveError, setSaveError] = useState('')
     const [isOpen, setIsOpen] = useState(false)
     const [activeChecklistId, setActiveChecklistId] = useState('')
+    const [isDatesOpen, setIsDatesOpen] = useState(false)
 
     const navigate = useNavigate()
     const { boardId, taskId } = useParams()
@@ -38,15 +39,23 @@ export function TaskDetails() {
 
     const comments = task?.comments || []
     const checklists = task?.checklists || []
+
     useEffect(() => {
         function onKeyDown(ev) {
             if (ev.key !== 'Escape') return
+
+            if (isDatesOpen) {
+                setIsDatesOpen(false)
+                return
+            }
+
             navigate(`/board/${boardId}`)
         }
 
         window.addEventListener('keydown', onKeyDown)
+
         return () => window.removeEventListener('keydown', onKeyDown)
-    }, [boardId, navigate])
+    }, [boardId, navigate, isDatesOpen])
 
     function onClose() {
         navigate(`/board/${boardId}`)
@@ -205,8 +214,15 @@ export function TaskDetails() {
     return (
         <div
             className="modal-backdrop task-details-modal"
-            onMouseDown={ev => {
-                if (ev.target === ev.currentTarget) onClose()
+            onPointerDown={ev => {
+                if (ev.target !== ev.currentTarget) return
+
+                if (isDatesOpen) {
+                    setIsDatesOpen(false)
+                    return
+                }
+
+                onClose()
             }}
         >
             <div className="modal-dialog" role="dialog" aria-modal="true" aria-label="Task details">
@@ -246,6 +262,8 @@ export function TaskDetails() {
                                         recurring={task.recurring || 'never'}
                                         reminder={task.reminder || '1d'}
                                         onChange={onSaveFields}
+                                        isOpen={isDatesOpen}
+                                        setIsOpen={setIsDatesOpen}
                                     />
                                 )}
                                 <TaskChecklistAdd
@@ -298,6 +316,8 @@ export function TaskDetails() {
                                         recurring={task.recurring || 'never'}
                                         reminder={task.reminder || '1d'}
                                         onChange={onSaveFields}
+                                        isOpen={isDatesOpen}
+                                        setIsOpen={setIsDatesOpen}
                                     />
                                 )}
                             </div>

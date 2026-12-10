@@ -1,48 +1,9 @@
-import { useEffect, useRef, useState } from "react"
+import { useRef, useState } from "react"
 import DatePicker from "react-datepicker"
 import { ChevronDownIcon, ClockIcon, CloseIcon } from "../../assets/icons/task-icons.jsx"
 import { usePopoverPosition } from '../../customHooks/usePopoverPosition'
+import { usePopoverDismiss } from '../../customHooks/usePopoverDismiss'
 
-function parseDate(value) {
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(value || '')) return null
-    const [year, month, day] = value.split('-').map(Number)
-    const date = new Date(year, month - 1, day)
-    return date.getFullYear() === year && date.getMonth() === month - 1 && date.getDate() === day
-        ? date
-        : null
-}
-
-function toDateValue(date) {
-    return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
-}
-
-function toTimeValue(date = new Date()) {
-    return `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`
-}
-
-function formatInputDate(value) {
-    const date = parseDate(value)
-    return date ? `${date.getMonth() + 1}/${date.getDate()}/${date.getFullYear()}` : ''
-}
-
-function formatButtonDate(value, time, includeYear = false) {
-    const date = parseDate(value)
-    if (!date) return ''
-
-    const dateOptions = { month: 'short', day: 'numeric' }
-    if (includeYear) dateOptions.year = 'numeric'
-    const dateLabel = date.toLocaleDateString([], dateOptions)
-    if (!time) return dateLabel
-
-    const [hours, minutes] = time.split(':').map(Number)
-    if (!Number.isInteger(hours) || !Number.isInteger(minutes) || hours < 0 || hours > 23 || minutes < 0 || minutes > 59) {
-        return dateLabel
-    }
-
-    date.setHours(hours, minutes)
-    const timeLabel = date.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })
-    return `${dateLabel}, ${timeLabel}`
-}
 
 export function TaskDates({
     dueDate = '',
@@ -52,66 +13,21 @@ export function TaskDates({
     reminder = '1d',
     onChange,
     compact = false,
+    isOpen,
+    setIsOpen,
 }) {
-    const [isOpen, setIsOpen] = useState(false)
+  
     const [activeDateType, setActiveDateType] = useState('due')
     const [draftStartDate, setDraftStartDate] = useState(startDate)
     const [draftDueDate, setDraftDueDate] = useState(dueDate)
     const [draftDueTime, setDraftDueTime] = useState(dueTime)
     const [draftRecurring, setDraftRecurring] = useState(recurring)
     const [draftReminder, setDraftReminder] = useState(reminder)
-    const pickerRef = useRef(null)
+    const pickerRef = usePopoverDismiss(isOpen, () => setIsOpen(false))
     const triggerRef = useRef(null)
 
     const popupRef = useRef(null)
     const popupPosition = usePopoverPosition(isOpen, triggerRef, popupRef)
-
-    useEffect(() => {
-        if (!isOpen) return
-        
-        function onPointerDown(ev) {
-            if (
-                !popupRef.current?.contains(ev.target) &&
-                !triggerRef.current?.contains(ev.target)
-            ) {
-                setIsOpen(false)
-            }
-        }
-        document.addEventListener('pointerdown', onPointerDown, true)
-        return () => {
-            document.removeEventListener('pointerdown', onPointerDown, true)
-        }
-
-        // function updatePopupPosition() {
-        //     const rect = triggerRef.current?.getBoundingClientRect()
-        //     if (!rect) return
-
-        //     const width = Math.min(286, window.innerWidth - 24)
-        //     const top = rect.bottom + 6
-        //     const maxHeight = Math.max(0, window.innerHeight - top - 12)
-        //     const left = Math.max(12, Math.min(rect.left, window.innerWidth - width - 12))
-
-        //     setPopupPosition(position => (
-        //         position?.top === top && position?.left === left && position?.maxHeight === maxHeight
-        //             ? position
-        //             : { top, left, maxHeight }
-        //     ))
-        // }
-
-        // function onPointerDown(ev) {
-        //     if (!pickerRef.current?.contains(ev.target)) setIsOpen(false)
-        // }
-
-        // updatePopupPosition()
-        // document.addEventListener('pointerdown', onPointerDown)
-        // window.addEventListener('resize', updatePopupPosition)
-        // window.addEventListener('scroll', updatePopupPosition, true)
-        // return () => {
-        //     document.removeEventListener('pointerdown', onPointerDown)
-        //     window.removeEventListener('resize', updatePopupPosition)
-        //     window.removeEventListener('scroll', updatePopupPosition, true)
-        // }
-    }, [isOpen])
 
     const formattedDate = formatButtonDate(dueDate || startDate, dueDate ? dueTime : '', compact)
     const selectedDate = parseDate(activeDateType === 'start' ? draftStartDate : draftDueDate)
@@ -331,4 +247,47 @@ export function TaskDates({
             </div>
         )}
     </div>
+}
+
+
+
+function parseDate(value) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(value || '')) return null
+    const [year, month, day] = value.split('-').map(Number)
+    const date = new Date(year, month - 1, day)
+    return date.getFullYear() === year && date.getMonth() === month - 1 && date.getDate() === day
+        ? date
+        : null
+}
+
+function toDateValue(date) {
+    return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
+}
+
+function toTimeValue(date = new Date()) {
+    return `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`
+}
+
+function formatInputDate(value) {
+    const date = parseDate(value)
+    return date ? `${date.getMonth() + 1}/${date.getDate()}/${date.getFullYear()}` : ''
+}
+
+function formatButtonDate(value, time, includeYear = false) {
+    const date = parseDate(value)
+    if (!date) return ''
+
+    const dateOptions = { month: 'short', day: 'numeric' }
+    if (includeYear) dateOptions.year = 'numeric'
+    const dateLabel = date.toLocaleDateString([], dateOptions)
+    if (!time) return dateLabel
+
+    const [hours, minutes] = time.split(':').map(Number)
+    if (!Number.isInteger(hours) || !Number.isInteger(minutes) || hours < 0 || hours > 23 || minutes < 0 || minutes > 59) {
+        return dateLabel
+    }
+
+    date.setHours(hours, minutes)
+    const timeLabel = date.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })
+    return `${dateLabel}, ${timeLabel}`
 }

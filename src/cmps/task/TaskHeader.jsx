@@ -1,6 +1,6 @@
 import {
     CloseIcon,
-    EyeIcon,
+    CoverIcon,
     MoreIcon,
 } from "../../assets/icons/task-icons.jsx"
 
@@ -19,8 +19,8 @@ export function TaskHeader({ task, group, onClose, onRemoveCover }) {
         <span className="status">{group?.title}</span>
         <div className="actions">
 
-            <button className="task-icon-btn" type="button" aria-label="Watch" title="Watch">
-                {EyeIcon}
+            <button className="task-icon-btn" type="button" aria-label="Cover" title="Cover">
+                {CoverIcon}
             </button>
             <button className="task-icon-btn" type="button" aria-label="More" title="More">
                 {MoreIcon}
