@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react"
 import DatePicker from "react-datepicker"
 import { ChevronDownIcon, ClockIcon, CloseIcon } from "../../assets/icons/task-icons.jsx"
+import { usePopoverPosition } from '../../customHooks/usePopoverPosition'
 
 function parseDate(value) {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(value || '')) return null
@@ -61,40 +62,55 @@ export function TaskDates({
     const [draftReminder, setDraftReminder] = useState(reminder)
     const pickerRef = useRef(null)
     const triggerRef = useRef(null)
-    const [popupPosition, setPopupPosition] = useState(null)
+
+    const popupRef = useRef(null)
+    const popupPosition = usePopoverPosition(isOpen, triggerRef, popupRef)
 
     useEffect(() => {
         if (!isOpen) return
-
-        function updatePopupPosition() {
-            const rect = triggerRef.current?.getBoundingClientRect()
-            if (!rect) return
-
-            const width = Math.min(286, window.innerWidth - 24)
-            const top = rect.bottom + 6
-            const maxHeight = Math.max(0, window.innerHeight - top - 12)
-            const left = Math.max(12, Math.min(rect.left, window.innerWidth - width - 12))
-
-            setPopupPosition(position => (
-                position?.top === top && position?.left === left && position?.maxHeight === maxHeight
-                    ? position
-                    : { top, left, maxHeight }
-            ))
-        }
-
+        
         function onPointerDown(ev) {
-            if (!pickerRef.current?.contains(ev.target)) setIsOpen(false)
+            if (
+                !popupRef.current?.contains(ev.target) &&
+                !triggerRef.current?.contains(ev.target)
+            ) {
+                setIsOpen(false)
+            }
+        }
+        document.addEventListener('pointerdown', onPointerDown, true)
+        return () => {
+            document.removeEventListener('pointerdown', onPointerDown, true)
         }
 
-        updatePopupPosition()
-        document.addEventListener('pointerdown', onPointerDown)
-        window.addEventListener('resize', updatePopupPosition)
-        window.addEventListener('scroll', updatePopupPosition, true)
-        return () => {
-            document.removeEventListener('pointerdown', onPointerDown)
-            window.removeEventListener('resize', updatePopupPosition)
-            window.removeEventListener('scroll', updatePopupPosition, true)
-        }
+        // function updatePopupPosition() {
+        //     const rect = triggerRef.current?.getBoundingClientRect()
+        //     if (!rect) return
+
+        //     const width = Math.min(286, window.innerWidth - 24)
+        //     const top = rect.bottom + 6
+        //     const maxHeight = Math.max(0, window.innerHeight - top - 12)
+        //     const left = Math.max(12, Math.min(rect.left, window.innerWidth - width - 12))
+
+        //     setPopupPosition(position => (
+        //         position?.top === top && position?.left === left && position?.maxHeight === maxHeight
+        //             ? position
+        //             : { top, left, maxHeight }
+        //     ))
+        // }
+
+        // function onPointerDown(ev) {
+        //     if (!pickerRef.current?.contains(ev.target)) setIsOpen(false)
+        // }
+
+        // updatePopupPosition()
+        // document.addEventListener('pointerdown', onPointerDown)
+        // window.addEventListener('resize', updatePopupPosition)
+        // window.addEventListener('scroll', updatePopupPosition, true)
+        // return () => {
+        //     document.removeEventListener('pointerdown', onPointerDown)
+        //     window.removeEventListener('resize', updatePopupPosition)
+        //     window.removeEventListener('scroll', updatePopupPosition, true)
+        // }
     }, [isOpen])
 
     const formattedDate = formatButtonDate(dueDate || startDate, dueDate ? dueTime : '', compact)
@@ -116,7 +132,7 @@ export function TaskDates({
         setDraftRecurring(recurring || 'never')
         setDraftReminder(reminder || '1d')
         setActiveDateType('due')
-        setPopupPosition(null)
+
         setIsOpen(true)
     }
 
@@ -175,6 +191,7 @@ export function TaskDates({
         {isOpen && (
             <div
                 className="task-toolbar-popover task-date-picker"
+                ref={popupRef}
                 role="dialog"
                 aria-label="Dates"
                 style={popupPosition ? {
