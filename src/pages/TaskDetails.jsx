@@ -204,7 +204,7 @@ export function TaskDetails() {
 
     return (
         <div
-            className="modal-backdrop"
+            className="modal-backdrop task-details-modal"
             onMouseDown={ev => {
                 if (ev.target === ev.currentTarget) onClose()
             }}
