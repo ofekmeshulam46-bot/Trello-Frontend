@@ -271,7 +271,7 @@
     max-height: calc(100vh - 180px);
     position: relative;
     display: grid;
-    grid-template-rows: auto auto 2rem;
+    grid-template-rows: auto auto auto;
     overflow: visible;
     border-radius: 11px;
     background: var(--list-bg);
@@ -396,7 +396,8 @@
 
     .list-bottom {
       flex-shrink: 0;
-      padding: 4px 8px 4px 8px;
+      padding: 0px 8px 0px 5.5px;
+      margin: 0;
       display: flex;
       align-items: center;
 
@@ -409,8 +410,8 @@
         gap: 8px;
 
         font-size: 13px;
-        padding: 0;
-        margin: 6px 0px 6px 6.5px;
+        padding: 4px 0 2px 2.5px;
+        margin: 6px 0px 6px 0;
         cursor: pointer;
         &:hover {
           background: #00020514;
