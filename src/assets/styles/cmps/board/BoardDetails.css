@@ -268,10 +268,10 @@
     --h2-text-h: calc(14px * 1.3); /* 18.2px */
     --h2-center-to-top: calc(var(--list-pad) + (var(--h2-text-h) / 2));
 
-    position: relative;
-    display: flex;
     max-height: calc(100vh - 180px);
-    flex-direction: column;
+    position: relative;
+    display: grid;
+    grid-template-rows: auto auto 2rem;
     overflow: visible;
     border-radius: 11px;
     background: var(--list-bg);
@@ -299,7 +299,7 @@
         flex: 1 1 auto;
         min-width: 0;
         margin: 0;
-        margin-inline-start: calc((var(--h2-fs) * var(--h2-lh)) / 2);
+        margin-inline-start: calc((var(--h2-fs) * var(--h2-lh)));
         font-size: var(--h2-fs);
         font-weight: 650;
         line-height: var(--h2-lh);
@@ -339,11 +339,85 @@
       flex: auto;
       min-height: 0;
       overflow-y: auto;
-      margin-top: 0;
+
+      padding-inline: 8px;
+
+      .task-list {
+        display: grid;
+        gap: 4px;
+        margin: 0;
+        padding: 0;
+      }
+      /* Allow dropping cards into empty lists */
+
+      .board-details .cards-group {
+        min-height: 32px;
+      }
+
+      .task-list {
+        min-height: 24px;
+      }
+
+      .board-details
+        .board-groups.is-dragging-gro
+        .group-list
+        > li[data-group-id],
+      .board-details
+        .board-groups.is-dragging-task
+        .task-list
+        > li[data-task-id] {
+        pointer-events: none;
+      }
+
+      /* Drag placeholders and floating previews */
+      .board-details .task-list > li.task-dragging {
+        position: relative;
+        border-radius: 8px;
+        background: rgba(107, 119, 140, 0.48);
+        opacity: 0.9;
+      }
+
+      .board-details .task-list > li.task-dragging > .task-preview-wrapper {
+        visibility: hidden;
+      }
+
+      .board-details .task-list > li[draggable="true"] {
+        cursor: grab;
+      }
+
+      .board-details .task-list > li.task-dragging {
+        cursor: grabbing;
+      }
+
+      & .task-list > li[data-task-id] {
+        transition: transform 0.13s ease-out;
+      }
     }
 
     .list-bottom {
       flex-shrink: 0;
+      padding: 4px 8px 4px 8px;
+      display: flex;
+      align-items: center;
+
+      & .add-task {
+        background: transparent;
+        color: #44546f;
+        width: 100%;
+        display: flex;
+        justify-content: start;
+        gap: 8px;
+
+        font-size: 13px;
+        padding: 0;
+        margin: 6px 0px 6px 6.5px;
+        cursor: pointer;
+        &:hover {
+          background: #00020514;
+          border-radius: 8px;
+        }
+      }
+
       svg {
         width: 17px;
         height: 17px;
@@ -516,18 +590,6 @@
     scrollbar-width: thin;
   }
 
-  & .task-list {
-    display: grid;
-    gap: 8px;
-    margin: 0;
-    margin-block-end: 5px;
-    padding: 0;
-  }
-
-  & .task-list > li[data-task-id] {
-    transition: transform 0.13s ease-out;
-  }
-
   & .task-card {
     overflow: hidden;
     border-radius: 8px;
@@ -549,7 +611,7 @@
     background-position: center;
     background-size: cover;
     background-repeat: no-repeat;
-}
+  }
 
   & .task-labels {
     display: flex;
@@ -604,29 +666,6 @@
     height: 24px;
     margin-inline-start: auto;
     border: 0;
-  }
-
-  & .list-bottom {
-    &:hover {
-      background: #00020514;
-      border-radius: 8px;
-    }
-
-    & .add-task {
-      background: transparent;
-      color: #44546f;
-      display: flex;
-      justify-items: start;
-      gap: 8px;
-      flex: 0 0 auto;
-      font-size: 13px;
-      margin: 0;
-      padding: 6.5px;
-      cursor: pointer;
-      /* span {
-        
-      } */
-    }
   }
 
   & .add-group button {
@@ -899,43 +938,6 @@
       }
     }
   }
-
-
-}
-
-/* Allow dropping cards into empty lists */
-
-.board-details .cards-group {
-  min-height: 32px;
-}
-
-.board-details .task-list {
-  min-height: 24px;
-}
-
-.board-details .board-groups.is-dragging-group .group-list > li[data-group-id],
-.board-details .board-groups.is-dragging-task .task-list > li[data-task-id] {
-  pointer-events: none;
-}
-
-/* Drag placeholders and floating previews */
-.board-details .task-list > li.task-dragging {
-  position: relative;
-  border-radius: 8px;
-  background: rgba(107, 119, 140, 0.48);
-  opacity: 0.9;
-}
-
-.board-details .task-list > li.task-dragging > .task-preview-wrapper {
-  visibility: hidden;
-}
-
-.board-details .task-list > li[draggable="true"] {
-  cursor: grab;
-}
-
-.board-details .task-list > li.task-dragging {
-  cursor: grabbing;
 }
 
 .board-details .group-list > li.group-dragging {
