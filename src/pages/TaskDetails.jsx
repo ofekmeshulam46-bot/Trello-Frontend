@@ -182,27 +182,29 @@ export function TaskDetails() {
     }
 
     async function onAddComment(commentText) {
-        const text = commentText.trim()
-        if (!text) return false
-        const activity = {
-            id: makeId(),
-            txt: text,
-            createdAt: Date.now(),
-            byMember: loggedInUser,
-            group: { id: group.id, title: group.title },
-            task: { id: task.id, title: task.title }
-        }
+    const text = commentText.trim()
+    if (!text || !task || !group) return false
 
-        try {
-            await addActivity(boardId, activity)
-            setSaveError('')
-            return true
-        } catch (err) {
-            console.error('Unable to add task comment', err)
-            setSaveError('Unable to post your comment. Please try again.')
-            return false
+    if (!loggedInUser?._id) {
+        setSaveError('Please log in to add a comment.')
+        return false
+    }
+
+    const newComment = {
+        id: makeId(),
+        title: text,
+        createdAt: Date.now(),
+        byMember: {
+            _id: loggedInUser._id,
+            fullname: loggedInUser.fullname,
+            imgUrl: loggedInUser.imgUrl
         }
     }
+
+    return onSaveFields({
+        comments: [...(task.comments || []), newComment]
+    })
+}
 
     const activityItems = [
         ...comments.map(item => ({ ...item, txt: item.title })),
