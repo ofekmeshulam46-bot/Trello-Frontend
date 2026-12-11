@@ -9,6 +9,7 @@ export const boardService = {
     saveTask,
     addActivity,
     addBoardMember,
+    removeBoardMember,
 }
 
 function query(filterBy = {}) {
@@ -51,6 +52,25 @@ async function addBoardMember(boardId, user) {
         ...board,
         members: [...members, newMember]
     })
+}
+
+async function removeBoardMember(boardId, userId) {
+    const board = await getById(boardId)
+    if (!board) throw new Error('Board not found')
+
+    const members = board.members.filter(member => member._id !== userId)
+    const groups = board.groups.map(group => ({
+        ...group,
+        tasks: group.tasks.map(task => ({
+            ...task,
+            memberIds: (task.memberIds || []).filter(id => id !== userId)
+        }))
+    })) 
+    return save({
+        ...board,
+        members,
+        groups
+    })   
 }
 
 

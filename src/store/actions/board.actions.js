@@ -150,6 +150,17 @@ export async function addBoardMember(boardId, user) {
     }
 }
 
+export async function removeBoardMember(boardId, userId) {
+    try {
+        const savedBoard = await boardService.removeBoardMember(boardId, userId)
+        store.dispatch(getCmdSetBoard(savedBoard))
+        return savedBoard
+    } catch (err) {
+        console.error('Cannot remove board member', err)
+        throw err
+    }
+}
+
 export async function addTask(boardId, groupId, taskTitle) {
     try {
         const title = taskTitle.trim()

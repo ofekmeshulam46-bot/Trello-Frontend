@@ -1,7 +1,7 @@
 import { useEffect, useState, useRef } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import { useParams } from 'react-router'
-import { getCmdSetBoard, loadBoard, saveBoard, addBoardMember } from '../store/actions/board.actions'
+import { getCmdSetBoard, loadBoard, saveBoard, addBoardMember, removeBoardMember } from '../store/actions/board.actions'
 import { GroupList } from '../cmps/GroupList'
 import { Outlet } from 'react-router-dom'
 import { StarIcon } from '../assets/icons/main-icons/star-icon.jsx'
@@ -107,6 +107,14 @@ export function BoardDetails() {
             await addBoardMember(boardId, user)
         } catch (err) {
             console.error('Cannot add board member', err)
+        }
+    }
+
+    async function onRemoveBoardMember(userId) {
+        try {
+            await removeBoardMember(boardId, userId)
+        } catch (err) {
+            console.error('Cannot remove board member', err)
         }
     }
 
@@ -224,7 +232,7 @@ export function BoardDetails() {
                                         key={user._id}
                                         type="button"
                                         onClick={() => onAddBoardMember(user)}
-                                        >
+                                    >
                                         {user.fullname}
                                     </button>
                                 ))}
@@ -241,6 +249,12 @@ export function BoardDetails() {
                                                 {member.fullname?.charAt(0).toUpperCase() || '?'}
                                             </span>
                                             <span>{member.fullname}</span>
+                                            <button
+                                                type="button"
+                                                onClick={() => onRemoveBoardMember(member._id)}
+                                            >
+                                                Remove
+                                            </button>
                                         </div>
                                     ))
                                 ) : (
