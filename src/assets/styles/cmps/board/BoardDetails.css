@@ -1133,12 +1133,11 @@
   z-index: 2147483647;
 
   display: block;
-  width: auto;
-  height: auto;
+  width: 100%;
+  height: 100%;
 
   overflow: visible;
   pointer-events: none;
-
   background: transparent;
 }
 
@@ -1146,11 +1145,15 @@
   position: fixed;
   z-index: 2147483647;
 
-  pointer-events: auto;
-
   top: var(--popover-top);
   left: var(--popover-left);
 
+  width: 304px;
   max-width: calc(100vw - 32px);
   max-height: calc(100dvh - 32px);
+
+  overflow-x: hidden;
+  overflow-y: auto;
+
+  pointer-events: auto;
 }

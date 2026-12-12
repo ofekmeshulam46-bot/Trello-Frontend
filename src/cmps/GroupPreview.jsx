@@ -73,6 +73,7 @@ export function GroupPreview({
   const [menuPosition, setMenuPosition] = useState({
     top: 0,
     left: 0,
+    maxHeight: 0,
   })
   useEffect(() => {
     const element = groupElementRef.current
@@ -166,34 +167,59 @@ export function GroupPreview({
 
       const rect = trigger.getBoundingClientRect()
 
-      const popoverWidth = Math.min(304, window.innerWidth - 32)
-      const popoverHeight = popover.offsetHeight
+      // Account for the zoom applied to the HTML element.
+      const zoom = popover.currentCSSZoom || 1
 
+      const margin = 16
+      const gap = 4
+
+      // getBoundingClientRect gives us the rendered position.
+      const viewportWidth = window.innerWidth * zoom
+      const viewportHeight = window.innerHeight * zoom
+
+      const popupRect = popover.getBoundingClientRect()
+      const popupWidth = popupRect.width
+
+      // Keep the popup aligned with the trigger,
+      // but prevent it from going outside the viewport.
       const left = Math.max(
-        16,
-        Math.min(rect.left, window.innerWidth - popoverWidth - 16),
+        margin * zoom,
+        Math.min(rect.left, viewportWidth - popupWidth - margin * zoom),
       )
 
-      let top = rect.bottom + 4
+      // Always open below the ellipsis.
+      const top = rect.bottom + gap * zoom
 
-      if (
-        top + popoverHeight > window.innerHeight - 16 &&
-        rect.top > popoverHeight + 4
-      ) {
-        top = rect.top - popoverHeight - 4
-      }
+      // If there isn't enough room, limit the popup's height.
+      const maxHeight = Math.max(
+        0,
+        (viewportHeight - top - margin * zoom) / zoom,
+      )
 
-      top = Math.max(16, Math.min(top, window.innerHeight - popoverHeight - 16))
-
-      setMenuPosition({ top, left })
+      setMenuPosition({
+        top: top / zoom,
+        left: left / zoom,
+        maxHeight,
+      })
     }
 
     updatePosition()
+
+    const observer = new ResizeObserver(updatePosition)
+
+    if (groupMenuTriggerRef.current) {
+      observer.observe(groupMenuTriggerRef.current)
+    }
+
+    if (groupActionsPopoverRef.current) {
+      observer.observe(groupActionsPopoverRef.current)
+    }
 
     window.addEventListener("resize", updatePosition)
     window.addEventListener("scroll", updatePosition, true)
 
     return () => {
+      observer.disconnect()
       window.removeEventListener("resize", updatePosition)
       window.removeEventListener("scroll", updatePosition, true)
     }
@@ -336,6 +362,7 @@ export function GroupPreview({
                   style={{
                     top: `${menuPosition.top}px`,
                     left: `${menuPosition.left}px`,
+                    maxHeight: `${menuPosition.maxHeight}px`,
                   }}
                 >
                   <header className="group-actions-header">
