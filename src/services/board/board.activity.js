@@ -53,7 +53,10 @@ export function getTaskActivity(group, task, changes, members = [], labels = [])
             getChecklistChangeText(prev || [], next || []),
 
         attachments: (prev, next) =>
-            getAttachmentChangeText(prev || [], next || [])
+            getAttachmentChangeText(prev || [], next || []),
+
+        style: (prev, next) =>
+            getCoverChangeText(prev || {}, next || {})
     }
 
     const txt = getEntityChange(task, changes, rules)
@@ -153,4 +156,16 @@ function getAttachmentChangeText(prev, next) {
     if (removed) return `removed attachment "${removed}"`
 
     return null
+}
+
+function getCoverChangeText(prev, next) {
+    const prevCover = prev.backgroundImage || ''
+    const nextCover = next.backgroundImage || ''
+
+    if (prevCover === nextCover) return null
+
+    if (!prevCover) return 'added a cover'
+    if (!nextCover) return 'removed the cover'
+
+    return 'changed the cover'
 }
