@@ -47,7 +47,10 @@ export function getTaskActivity(group, task, changes, members = [], labels = [])
                 ? next
                     ? 'marked this card as complete'
                     : 'marked this card as incomplete'
-                : null
+                : null,
+
+        checklists: (prev, next) =>
+            getChecklistChangeText(prev || [], next || []),
     }
 
     const txt = getEntityChange(task, changes, rules)
@@ -57,6 +60,9 @@ export function getTaskActivity(group, task, changes, members = [], labels = [])
         ? createTaskActivity(txt, group, { ...task, ...changes })
         : null
 }
+
+
+
 
 function getEntityChange(entity, changes, rules) {
     for (const [field, getText] of Object.entries(rules)) {
@@ -68,13 +74,8 @@ function getEntityChange(entity, changes, rules) {
 }
 
 function getMemberChangeText(members, prevIds, nextIds) {
-    const added = getChangedNames(
-        members, prevIds, nextIds, '_id', member => member.fullname
-    )
-
-    const removed = getChangedNames(
-        members, nextIds, prevIds, '_id', member => member.fullname
-    )
+    const added = getChangedNames(members, prevIds, nextIds, '_id', member => member.fullname)
+    const removed = getChangedNames(members, nextIds, prevIds, '_id', member => member.fullname)
 
     if (added) return `added ${added} to this card`
     if (removed) return `removed ${removed} from this card`
@@ -85,13 +86,11 @@ function getMemberChangeText(members, prevIds, nextIds) {
 function getLabelChangeText(labels, prevIds, nextIds) {
     const added = getChangedNames(
         labels, prevIds, nextIds, 'id',
-        label => label.title || label.color
-    )
+        label => label.title || label.color)
 
     const removed = getChangedNames(
         labels, nextIds, prevIds, 'id',
-        label => label.title || label.color
-    )
+        label => label.title || label.color)
 
     if (added) return `added label ${added}`
     if (removed) return `removed label ${removed}`
@@ -100,15 +99,9 @@ function getLabelChangeText(labels, prevIds, nextIds) {
 }
 
 function getChangedNames(items, prevIds, nextIds, idKey, getName) {
-    return items
-        .filter(item =>
-            nextIds.includes(item[idKey]) &&
-            !prevIds.includes(item[idKey])
-        )
-        .map(getName)
-        .join(', ')
+    return items.filter(item => nextIds.includes(item[idKey]) &&
+        !prevIds.includes(item[idKey])).map(getName).join(', ')
 }
-
 
 
 function getDateChangeText(task, changes) {
@@ -119,14 +112,28 @@ function getDateChangeText(task, changes) {
     }
 
     return Object.entries(dateFields)
-        .filter(([field]) =>
-            field in changes &&
-            (task[field] || '') !== (changes[field] || '')
-        )
-        .map(([field, name]) =>
-            changes[field]
-                ? `set ${name} to ${changes[field]}`
-                : `removed the ${name}`
+        .filter(([field]) => field in changes &&
+            (task[field] || '') !== (changes[field] || ''))
+        .map(([field, name]) => changes[field]
+            ? `set ${name} to ${changes[field]}`
+            : `removed the ${name}`
         )
         .join('; ')
+}
+
+
+function getChecklistChangeText(prev, next) {
+    const added = next.find(item => !prev.some(old => old.id === item.id))
+    if (added) return `added checklist "${added.title}"`
+
+    const removed = prev.find(item => !next.some(current => current.id === item.id))
+    if (removed) return `removed checklist "${removed.title}"`
+
+    const renamed = next.find(item =>
+        prev.some(old =>
+            old.id === item.id && old.title !== item.title
+        ))
+
+    if (renamed) return `renamed checklist to "${renamed.title}"`
+    return null
 }
