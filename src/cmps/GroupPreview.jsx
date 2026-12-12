@@ -13,7 +13,10 @@ import { createPortal } from "react-dom"
 import { draggable } from "@atlaskit/pragmatic-drag-and-drop/element/adapter"
 import { disableNativeDragPreview } from "@atlaskit/pragmatic-drag-and-drop/utils/disable-native-drag-preview"
 
-import { PlusIcon } from "../assets/icons/BoardDetails/board-details-icons.jsx"
+import {
+  PlusIcon,
+  XIcon,
+} from "../assets/icons/BoardDetails/board-details-icons.jsx"
 const GROUP_COLORS = [
   { name: "Green", hex: "#22a06b" },
   { name: "Yellow", hex: "#e2b203" },
@@ -555,7 +558,7 @@ export function GroupPreview({
               onClick={onCancelAddTask}
               aria-label="Cancel adding card"
             >
-              ×
+              {XIcon}
             </button>
           </div>
         </form>
