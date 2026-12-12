@@ -139,6 +139,17 @@ export async function addActivity(boardId, activity) {
     }
 }
 
+export async function addBoardMember(boardId, user) {
+    try {
+        const savedBoard = await boardService.addBoardMember(boardId,user)
+        store.dispatch(getCmdSetBoard(savedBoard))
+        return savedBoard
+    } catch (err) {
+        console.error('Cannot add board member', err)
+        throw err
+    }
+}
+
 export async function addTask(boardId, groupId, taskTitle) {
     try {
         const title = taskTitle.trim()

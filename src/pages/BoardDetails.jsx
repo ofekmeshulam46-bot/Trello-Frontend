@@ -1,15 +1,16 @@
 import { useEffect, useState, useRef } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import { useParams } from 'react-router'
-import { getCmdSetBoard, loadBoard, saveBoard } from '../store/actions/board.actions'
+import { getCmdSetBoard, loadBoard, saveBoard, addBoardMember } from '../store/actions/board.actions'
 import { GroupList } from '../cmps/GroupList'
 import { Outlet } from 'react-router-dom'
 import { StarIcon } from '../assets/icons/main-icons/star-icon.jsx'
 import { SOCKET_EVENT_REVIEW_ADDED } from '../services/socket.service.js'
+import { loadUsers } from '../store/actions/user.actions'
 
 export function BoardDetails() {
-        const dispatch = useDispatch()
-    
+    const dispatch = useDispatch()
+
     const [isEditingTitle, setIsEditingTitle] = useState(false)
     const [editedTitle, setEditedTitle] = useState('')
     const [isShareOpen, setIsShareOpen] = useState(false)
@@ -19,6 +20,7 @@ export function BoardDetails() {
     const { boardId } = useParams()
     const board = useSelector(storeState => storeState.boardModule.board)
     const backgroundImage = board?.style?.backgroundImage?.trim() || ''
+    const users = useSelector(storeState => storeState.userModule.users)
 
     function getHighResolutionImageUrl(backgroundImage) {
         const imageUrl = backgroundImage.startsWith('url(')
@@ -54,11 +56,11 @@ export function BoardDetails() {
         boardDetailsEl.style.backgroundRepeat = 'no-repeat'
 
         socketService.on(SOCKET_EVENT_REVIEW_ADDED, board => {
-			console.log('GOT from socket update', board)
-			dispatch(getCmdSetBoard(board))
-		})
+            console.log('GOT from socket update', board)
+            dispatch(getCmdSetBoard(board))
+        })
 
-		return () => {
+        return () => {
             socketService.off(SOCKET_EVENT_REVIEW_ADDED)
         }
     }, [backgroundImage])
@@ -67,50 +69,66 @@ export function BoardDetails() {
         loadBoard(boardId)
     }, [boardId])
     useEffect(() => {
-    if (!isShareOpen) return
+        if (!isShareOpen) return
 
-    function handleOutsideClick(ev) {
-        if (shareRef.current && !shareRef.current.contains(ev.target)) {
-            setIsShareOpen(false)
+        function handleOutsideClick(ev) {
+            if (shareRef.current && !shareRef.current.contains(ev.target)) {
+                setIsShareOpen(false)
+            }
         }
-    }
 
-    function handleEscape(ev) {
-        if (ev.key === 'Escape') {
-            setIsShareOpen(false)
+        function handleEscape(ev) {
+            if (ev.key === 'Escape') {
+                setIsShareOpen(false)
+            }
         }
-    }
 
-    document.addEventListener('pointerdown', handleOutsideClick)
-    document.addEventListener('keydown', handleEscape)
+        document.addEventListener('pointerdown', handleOutsideClick)
+        document.addEventListener('keydown', handleEscape)
 
-    return () => {
-        document.removeEventListener('pointerdown', handleOutsideClick)
-        document.removeEventListener('keydown', handleEscape)
-    }
-}, [isShareOpen])
+        return () => {
+            document.removeEventListener('pointerdown', handleOutsideClick)
+            document.removeEventListener('keydown', handleEscape)
+        }
+    }, [isShareOpen])
+
+    useEffect(() => {
+        if (isShareOpen) loadUsers()
+    }, [isShareOpen])
 
     if (!board) return <p>Loading board...</p>
 
+    const availableUsers = (users || []).filter(user =>
+        !(board.members || []).some(member => member._id === user._id)
+    )
+
+    async function onAddBoardMember(user) {
+        try {
+            await addBoardMember(boardId, user)
+        } catch (err) {
+            console.error('Cannot add board member', err)
+        }
+    }
+
     async function onSaveTitle() {
-    if (cancelTitleEditRef.current) {
-        cancelTitleEditRef.current = false
-        return
+        if (cancelTitleEditRef.current) {
+            cancelTitleEditRef.current = false
+            return
+        }
+        const newTitle = editedTitle.trim()
+
+        setIsEditingTitle(false)
+
+        // don't save empty/unchanged titles
+        if (!newTitle || newTitle === board.title) return
+
+        try {
+            await saveBoard({ ...board, title: newTitle })
+        } catch (err) {
+            console.error('Failed to update board title:', err)
+            alert('Could not save board title. Please try again.')
+        }
     }
-    const newTitle = editedTitle.trim()
-
-    setIsEditingTitle(false)
-
-    // don't save empty/unchanged titles
-    if (!newTitle || newTitle === board.title) return
-
-    try {
-        await saveBoard({ ...board, title: newTitle })
-    } catch (err) {
-        console.error('Failed to update board title:', err)
-        alert('Could not save board title. Please try again.')
-    }
-}
     const groups = board.groups
 
     return <section className="board-details" ref={boardDetailsRef}>
@@ -174,52 +192,64 @@ export function BoardDetails() {
                     {StarIcon}
                 </button>
                 <div className="board-share-container" ref={shareRef}>
-    <button
-        className="board-share"
-        type="button"
-        onClick={() => setIsShareOpen(prev => !prev)}
-        aria-expanded={isShareOpen}
-        aria-controls="board-share-popover"
-    >
-        Share
-    </button>
+                    <button
+                        className="board-share"
+                        type="button"
+                        onClick={() => setIsShareOpen(prev => !prev)}
+                        aria-expanded={isShareOpen}
+                        aria-controls="board-share-popover"
+                    >
+                        Share
+                    </button>
 
-    {isShareOpen && (
-        <div
-            id="board-share-popover"
-            className="board-share-popover"
-        >
-            <div className="board-share-header">
-                <h3>Board members</h3>
-                <button
-                    type="button"
-                    onClick={() => setIsShareOpen(false)}
-                    aria-label="Close share popover"
-                >
-                    ×
-                </button>
-            </div>
-
-            <div className="board-share-members">
-                {(board.members || []).length > 0 ? (
-                    board.members.map(member => (
+                    {isShareOpen && (
                         <div
-                            className="board-share-member"
-                            key={member._id}
+                            id="board-share-popover"
+                            className="board-share-popover"
                         >
-                            <span className="board-share-avatar">
-                                {member.fullname?.charAt(0).toUpperCase() || '?'}
-                            </span>
-                            <span>{member.fullname}</span>
+                            <div className="board-share-header">
+                                <h3>Board members</h3>
+                                <button
+                                    type="button"
+                                    onClick={() => setIsShareOpen(false)}
+                                    aria-label="Close share popover"
+                                >
+                                    ×
+                                </button>
+                            </div>
+
+                            <div className="board-share-available-users">
+                                {availableUsers.map(user => (
+                                    <button
+                                        key={user._id}
+                                        type="button"
+                                        onClick={() => onAddBoardMember(user)}
+                                        >
+                                        {user.fullname}
+                                    </button>
+                                ))}
+                            </div>
+
+                            <div className="board-share-members">
+                                {(board.members || []).length > 0 ? (
+                                    board.members.map(member => (
+                                        <div
+                                            className="board-share-member"
+                                            key={member._id}
+                                        >
+                                            <span className="board-share-avatar">
+                                                {member.fullname?.charAt(0).toUpperCase() || '?'}
+                                            </span>
+                                            <span>{member.fullname}</span>
+                                        </div>
+                                    ))
+                                ) : (
+                                    <p>No board members yet.</p>
+                                )}
+                            </div>
                         </div>
-                    ))
-                ) : (
-                    <p>No board members yet.</p>
-                )}
-            </div>
-        </div>
-    )}
-</div>
+                    )}
+                </div>
             </div>
         </div>
         <GroupList

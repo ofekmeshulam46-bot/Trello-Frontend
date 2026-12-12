@@ -21,6 +21,7 @@ export const boardService = {
   getEmptyGroup,
   saveTask,
   addActivity,
+  addBoardMember,
 }
 
 
@@ -95,6 +96,30 @@ function getEmptyGroup() {
     style: {},
   }
 }
+
+
+async function addBoardMember(boardId, user) {
+    const board = await getById(boardId)
+    if (!board) throw new Error('Board not found')
+
+    const members = board.members || []
+
+    if (members.some(member => member._id === user._id)) {
+        return board
+    }
+
+    const newMember = {
+        _id: user._id,
+        fullname: user.fullname,
+        imgUrl: user.imgUrl
+    }
+
+    return save({
+        ...board,
+        members: [...members, newMember]
+    })
+}
+
 
 async function saveTask(boardId, groupId, taskId, changes) {
   const board = await getById(boardId)
