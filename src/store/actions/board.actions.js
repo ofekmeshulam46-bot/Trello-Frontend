@@ -117,9 +117,9 @@ export async function saveBoard(board) {
     }
 }
 
-export async function saveTask(boardId, groupId, taskId, changes) {
+export async function saveTask(boardId, groupId, taskId, changes, activity = null) {
     try {
-        const savedBoard = await boardService.saveTask(boardId, groupId, taskId, changes)
+        const savedBoard = await boardService.saveTask(boardId, groupId, taskId, changes, activity)
         store.dispatch(getCmdSetBoard(savedBoard))
         return savedBoard
     } catch (err) {

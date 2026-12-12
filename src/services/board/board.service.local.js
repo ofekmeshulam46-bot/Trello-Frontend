@@ -147,7 +147,7 @@ async function removeBoardMember(boardId, userId) {
 }
 
 
-async function saveTask(boardId, groupId, taskId, changes) {
+async function saveTask(boardId, groupId, taskId, changes, activity = null) {
   const board = await getById(boardId)
 
   const group = board.groups.find(group => group.id === groupId)
@@ -161,6 +161,10 @@ async function saveTask(boardId, groupId, taskId, changes) {
       ? { ...task, ...changes }
       : task
   )
+
+  if(activity) {
+    board.activities = [activity, ...(board.activities || [])]
+  }
   return await save(board)
 }
 
