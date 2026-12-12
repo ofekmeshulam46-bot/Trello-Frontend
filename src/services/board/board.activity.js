@@ -51,6 +51,9 @@ export function getTaskActivity(group, task, changes, members = [], labels = [])
 
         checklists: (prev, next) =>
             getChecklistChangeText(prev || [], next || []),
+
+        attachments: (prev, next) =>
+            getAttachmentChangeText(prev || [], next || [])
     }
 
     const txt = getEntityChange(task, changes, rules)
@@ -135,5 +138,19 @@ function getChecklistChangeText(prev, next) {
         ))
 
     if (renamed) return `renamed checklist to "${renamed.title}"`
+    return null
+}
+
+function getAttachmentChangeText(prev, next) {
+    const prevIds = prev.map(item => item.id)
+    const nextIds = next.map(item => item.id)
+    const getName = item => item.originalName || item.url || 'attachment'
+
+    const added = getChangedNames(next, prevIds, nextIds, 'id', getName)
+    const removed = getChangedNames(prev, nextIds, prevIds, 'id', getName)
+
+    if (added) return `attached "${added}"`
+    if (removed) return `removed attachment "${removed}"`
+
     return null
 }
