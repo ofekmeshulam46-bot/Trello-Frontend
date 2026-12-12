@@ -419,7 +419,7 @@
 
         font-size: 13px;
         padding: 4px 0 2px 9.5px;
-        margin: 6px 0px 6px 0px;
+        margin: 6px 0px 6px 2px;
         cursor: pointer;
         &:hover {
           background: #00020514;
