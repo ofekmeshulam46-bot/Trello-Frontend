@@ -965,7 +965,7 @@
   .add-task-actions {
     display: grid;
     grid-template-columns: 6em auto 1fr;
-    gap: 10px;
+    gap: 4px;
     align-items: center;
 
     .add-task-submit,
@@ -1004,7 +1004,7 @@
     }
 
     .add-task-cancel {
-      padding: 0;
+      padding: 0 6px 0 6px;
       /* padding-inline-start: 5px; */
       margin: 0;
       /* line-height: 1; */
