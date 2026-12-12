@@ -1,10 +1,11 @@
 .main-container.board-page {
   display: flex;
-  min-width: 0;
-  min-height: var(--page-viewport-height);
+  width: 100%;
+  height: var(--page-viewport-height);
+  min-height: 0;
+  overflow: hidden;
   flex-direction: column;
 }
-
 .board-page > main.board-page-main {
   display: flex;
   flex: 1 1 auto;
@@ -18,10 +19,13 @@
   --card-shadow: 0 1px 1px #091e4240;
 
   display: flex;
-  min-height: calc(var(--page-viewport-height) - 48px);
+  height: 100%;
+  min-height: 0;
   width: 100%;
+  flex: 1 1 auto;
   flex-direction: column;
   overflow: hidden;
+
   background: linear-gradient(135deg, #1687c9 0%, #279bc1 58%, #34b5b4 100%);
   color: #172b4d;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
@@ -55,7 +59,7 @@
 
   & .board-toolbar-actions {
     display: grid;
-    grid-template-columns: auto auto auto;
+    grid-template-columns: auto minmax(0, 1fr) auto;
     align-items: center;
     gap: 5px;
   }
@@ -268,11 +272,15 @@
     --h2-text-h: calc(14px * 1.3); /* 18.2px */
     --h2-center-to-top: calc(var(--list-pad) + (var(--h2-text-h) / 2));
 
-    max-height: calc(100vh - 180px);
+    height: 100%;
+    max-height: calc(var(--page-viewport-height) - 180px);
+    min-height: 0;
+
     position: relative;
     display: grid;
-    grid-template-rows: auto auto auto;
-    overflow: visible;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    overflow: hidden;
+
     border-radius: 11px;
     background: var(--list-bg);
     box-shadow: 0 2px 6px #091e4226;
@@ -336,10 +344,9 @@
     }
 
     .list-main {
-      flex: auto;
       min-height: 0;
       overflow-y: auto;
-
+      overflow-x: hidden;
       padding-inline: 8px;
 
       .task-list {

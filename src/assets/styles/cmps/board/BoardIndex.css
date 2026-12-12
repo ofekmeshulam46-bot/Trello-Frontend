@@ -84,6 +84,27 @@
     justify-content: flex-start;
   }
 
+  .board-lists-container {
+    display: flex;
+    align-items: flex-start; /* Keeps lists from stretching if desired, or use height: 100% */
+    height: 100%;
+    min-height: 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+  }
+
+  .list-column {
+    display: flex;
+    flex-direction: column;
+    max-height: 100%; /* Critical: prevents the list box from exceeding the board area */
+  }
+
+  .list-cards {
+    flex: 1 1 auto;
+    min-height: 0; /* Critical in Flexbox so overflow-y: auto actually triggers */
+    overflow-y: auto;
+  }
+
   & .starred-boards-title {
     display: flex;
     height: 32px;
@@ -283,8 +304,14 @@
     color: rgb(80, 82, 88);
     font: inherit;
     font-family:
-      "Atlassian Sans", ui-sans-serif, -apple-system, BlinkMacSystemFont,
-      "Segoe UI", Ubuntu, "Helvetica Neue", sans-serif;
+      "Atlassian Sans",
+      ui-sans-serif,
+      -apple-system,
+      BlinkMacSystemFont,
+      "Segoe UI",
+      Ubuntu,
+      "Helvetica Neue",
+      sans-serif;
     font-size: 14px;
     font-weight: 400;
     line-height: 20px;
@@ -370,7 +397,9 @@
     color: var(--board-text);
     cursor: pointer;
     border-radius: 2px;
-    transition: background-color 0.16s ease, transform 0.16s ease;
+    transition:
+      background-color 0.16s ease,
+      transform 0.16s ease;
 
     &:hover,
     &:focus-visible {
@@ -382,7 +411,7 @@
     display: block;
     height: 21px;
     width: auto;
-    opacity: 0.70;
+    opacity: 0.7;
     filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.4));
   }
 
@@ -391,5 +420,3 @@
     display: flex;
   }
 }
-
-
