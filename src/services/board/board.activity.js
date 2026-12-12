@@ -24,7 +24,7 @@ export function createTaskActivity(txt, group, task) {
     }
 }
 
-export function getTaskActivity(group, task, changes, members = []) {
+export function getTaskActivity(group, task, changes, members = [], labels = []) {
     const rules = {
         title: (prev, next) =>
             prev !== next
@@ -37,7 +37,10 @@ export function getTaskActivity(group, task, changes, members = []) {
                 : null,
 
         memberIds: (prev, next) =>
-            getMemberChangeText(members, prev || [], next || [])
+            getMemberChangeText(members, prev || [], next || []),
+
+        labelIds: (prev, next) =>
+            getLabelChangeText(labels, prev || [], next || [])
     }
 
     const txt = getEntityChange(task, changes, rules)
@@ -56,8 +59,13 @@ function getEntityChange(entity, changes, rules) {
 }
 
 function getMemberChangeText(members, prevIds, nextIds) {
-    const added = getChangedMemberNames(members, prevIds, nextIds)
-    const removed = getChangedMemberNames(members, nextIds, prevIds)
+    const added = getChangedNames(
+        members, prevIds, nextIds, '_id', member => member.fullname
+    )
+
+    const removed = getChangedNames(
+        members, nextIds, prevIds, '_id', member => member.fullname
+    )
 
     if (added) return `added ${added} to this card`
     if (removed) return `removed ${removed} from this card`
@@ -65,13 +73,30 @@ function getMemberChangeText(members, prevIds, nextIds) {
     return null
 }
 
-function getChangedMemberNames(members, prevIds, nextIds) {
-    return members
-        .filter(member =>
-            nextIds.includes(member._id) &&
-            !prevIds.includes(member._id)
+function getLabelChangeText(labels, prevIds, nextIds) {
+    const added = getChangedNames(
+        labels, prevIds, nextIds, 'id',
+        label => label.title || label.color
+    )
+
+    const removed = getChangedNames(
+        labels, nextIds, prevIds, 'id',
+        label => label.title || label.color
+    )
+
+    if (added) return `added label ${added}`
+    if (removed) return `removed label ${removed}`
+
+    return null
+}
+
+function getChangedNames(items, prevIds, nextIds, idKey, getName) {
+    return items
+        .filter(item =>
+            nextIds.includes(item[idKey]) &&
+            !prevIds.includes(item[idKey])
         )
-        .map(member => member.fullname)
+        .map(getName)
         .join(', ')
 }
 

@@ -66,7 +66,10 @@ export function TaskDetails() {
         if (!task || !group) return false
         setSaveError('')
         try {
-            const activity = getTaskActivity(group, task, fields, board.members || [])
+            const activity = getTaskActivity(
+                group, task, fields,
+                 board.members || [],
+                board.labels || [])
 
             console.log('fields:', fields, 'activity:', activity)
             await saveTask(boardId, group.id, task.id, fields, activity)
