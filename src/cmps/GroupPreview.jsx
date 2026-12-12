@@ -466,12 +466,8 @@ export function GroupPreview({
           </div>
         </form>
       ) : (
-        <div className="list-bottom">
-          <button
-            className="add-task"
-            type="button"
-            onClick={() => setIsAddingTask(true)}
-          >
+        <div className="list-bottom" onClick={() => setIsAddingTask(true)}>
+          <button className="add-task" type="button">
             <span>{PlusIcon}</span> Add a card
           </button>
         </div>
