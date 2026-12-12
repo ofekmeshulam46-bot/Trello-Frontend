@@ -9,6 +9,7 @@ export const boardService = {
     saveTask,
     addActivity,
     addBoardMember,
+    removeBoardMember,
 }
 
 function query(filterBy = {}) {
@@ -23,7 +24,7 @@ function save(board) {
     if (board._id) {
         return httpService.put(`board/${board._id}`, board)
     }
-console.log('board', board)
+    console.log('board', board)
     return httpService.post('board', board)
 }
 
@@ -53,8 +54,27 @@ async function addBoardMember(boardId, user) {
     })
 }
 
+async function removeBoardMember(boardId, userId) {
+    const board = await getById(boardId)
+    if (!board) throw new Error('Board not found')
 
-async function saveTask(boardId, groupId, taskId, changes) {
+    const members = board.members.filter(member => member._id !== userId)
+    const groups = board.groups.map(group => ({
+        ...group,
+        tasks: group.tasks.map(task => ({
+            ...task,
+            memberIds: (task.memberIds || []).filter(id => id !== userId)
+        }))
+    }))
+    return save({
+        ...board,
+        members,
+        groups
+    })
+}
+
+
+async function saveTask(boardId, groupId, taskId, changes, activity = null) {
     const board = await getById(boardId)
 
     const group = board.groups.find(
@@ -73,16 +93,19 @@ async function saveTask(boardId, groupId, taskId, changes) {
             : task
     )
 
-    return save(board)
+    const { activities, ...boardToSave } = board
+
+    return save(activity
+        ? { ...boardToSave, activity }
+        : boardToSave
+    )
 }
 
 async function addActivity(boardId, activity) {
     const board = await getById(boardId)
+    const { activities, ...boardToSave } = board
 
-    board.activities = [
-        activity,
-        ...(board.activities || [])
-    ]
 
-    return save(board)
+
+    return save({...boardToSave, activity})
 }

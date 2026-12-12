@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react"
 import { useSelector } from "react-redux"
 import { useNavigate, useParams } from "react-router-dom"
-import { saveBoard, saveTask, addActivity } from "../store/actions/board.actions.js"
+import { saveBoard, saveTask } from "../store/actions/board.actions.js"
 import { makeId } from "../services/util.service.js"
 import { TaskDescription } from "../cmps/task/TaskDescription.jsx"
 import { TaskDates } from "../cmps/task/TaskDates.jsx"
@@ -17,6 +17,7 @@ import { AttachmentIcon } from "../assets/icons/task-icons.jsx"
 import { TaskUpload } from "../cmps/task/TaskUpload.jsx"
 import { TaskAttachments } from "../cmps/task/TaskAttachments.jsx"
 import { TaskChecklistAdd } from "../cmps/task/TaskChecklistAdd.jsx"
+import { getTaskActivity } from '../services/board/board.activity.js'
 
 export function TaskDetails() {
     const [saveError, setSaveError] = useState('')
@@ -65,7 +66,10 @@ export function TaskDetails() {
         if (!task || !group) return false
         setSaveError('')
         try {
-            await saveTask(boardId, group.id, task.id, fields)
+            const activity = getTaskActivity(group, task, fields)
+
+            console.log('fields:', fields, 'activity:', activity)
+            await saveTask(boardId, group.id, task.id, fields, activity)
             return true
         } catch (err) {
             console.error('Unable to save task details', err)
@@ -182,27 +186,29 @@ export function TaskDetails() {
     }
 
     async function onAddComment(commentText) {
-        const text = commentText.trim()
-        if (!text) return false
-        const activity = {
-            id: makeId(),
-            txt: text,
-            createdAt: Date.now(),
-            byMember: loggedInUser,
-            group: { id: group.id, title: group.title },
-            task: { id: task.id, title: task.title }
-        }
+    const text = commentText.trim()
+    if (!text || !task || !group) return false
 
-        try {
-            await addActivity(boardId, activity)
-            setSaveError('')
-            return true
-        } catch (err) {
-            console.error('Unable to add task comment', err)
-            setSaveError('Unable to post your comment. Please try again.')
-            return false
+    if (!loggedInUser?._id) {
+        setSaveError('Please log in to add a comment.')
+        return false
+    }
+
+    const newComment = {
+        id: makeId(),
+        title: text,
+        createdAt: Date.now(),
+        byMember: {
+            _id: loggedInUser._id,
+            fullname: loggedInUser.fullname,
+            imgUrl: loggedInUser.imgUrl
         }
     }
+
+    return onSaveFields({
+        comments: [...(task.comments || []), newComment]
+    })
+}
 
     const activityItems = [
         ...comments.map(item => ({ ...item, txt: item.title })),

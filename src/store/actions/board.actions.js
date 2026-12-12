@@ -117,9 +117,9 @@ export async function saveBoard(board) {
     }
 }
 
-export async function saveTask(boardId, groupId, taskId, changes) {
+export async function saveTask(boardId, groupId, taskId, changes, activity = null) {
     try {
-        const savedBoard = await boardService.saveTask(boardId, groupId, taskId, changes)
+        const savedBoard = await boardService.saveTask(boardId, groupId, taskId, changes, activity)
         store.dispatch(getCmdSetBoard(savedBoard))
         return savedBoard
     } catch (err) {
@@ -146,6 +146,17 @@ export async function addBoardMember(boardId, user) {
         return savedBoard
     } catch (err) {
         console.error('Cannot add board member', err)
+        throw err
+    }
+}
+
+export async function removeBoardMember(boardId, userId) {
+    try {
+        const savedBoard = await boardService.removeBoardMember(boardId, userId)
+        store.dispatch(getCmdSetBoard(savedBoard))
+        return savedBoard
+    } catch (err) {
+        console.error('Cannot remove board member', err)
         throw err
     }
 }

@@ -22,6 +22,7 @@ export const boardService = {
   saveTask,
   addActivity,
   addBoardMember,
+  removeBoardMember,
 }
 
 
@@ -120,8 +121,33 @@ async function addBoardMember(boardId, user) {
     })
 }
 
+async function removeBoardMember(boardId, userId) {
+    const board = await getById(boardId)
+    if (!board) throw new Error('Board not found')
 
-async function saveTask(boardId, groupId, taskId, changes) {
+    const members = board.members.filter(
+        member => member._id !== userId
+    )
+
+    const groups = board.groups.map(group => ({
+        ...group,
+        tasks: group.tasks.map(task => ({
+            ...task,
+            memberIds: (task.memberIds || []).filter(
+                id => id !== userId
+            )
+        }))
+    }))
+
+    return save({
+        ...board,
+        members,
+        groups
+    })
+}
+
+
+async function saveTask(boardId, groupId, taskId, changes, activity = null) {
   const board = await getById(boardId)
 
   const group = board.groups.find(group => group.id === groupId)
@@ -135,6 +161,10 @@ async function saveTask(boardId, groupId, taskId, changes) {
       ? { ...task, ...changes }
       : task
   )
+
+  if(activity) {
+    board.activities = [activity, ...(board.activities || [])]
+  }
   return await save(board)
 }
 
