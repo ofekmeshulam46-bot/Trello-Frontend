@@ -24,7 +24,7 @@ export function createTaskActivity(txt, group, task) {
     }
 }
 
-export function getTaskActivity(group, task, changes) {
+export function getTaskActivity(group, task, changes, members = []) {
     if ('title' in changes && changes.title !== task.title) {
         return createTaskActivity(
             `changed the title from "${task.title}" to "${changes.title}"`,
@@ -42,5 +42,35 @@ export function getTaskActivity(group, task, changes) {
         )
     }
 
+    if ('memberIds' in changes) {
+    const prevIds = task.memberIds || []
+    const nextIds = changes.memberIds || []
+
+    const added = getChangedMemberNames(members, prevIds, nextIds)
+    const removed = getChangedMemberNames(members, nextIds, prevIds)
+
+    if (added) {
+        return createTaskActivity(
+            `added ${added} to this card`, group, task
+        )
+    }
+
+    if (removed) {
+        return createTaskActivity(
+            `removed ${removed} from this card`, group, task
+        )
+    }
+}
+
     return null
+}
+
+function getChangedMemberNames(members, prevIds, nextIds) {
+    return members
+        .filter(member =>
+            nextIds.includes(member._id) &&
+            !prevIds.includes(member._id)
+        )
+        .map(member => member.fullname)
+        .join(', ')
 }
