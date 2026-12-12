@@ -25,42 +25,42 @@ export function createTaskActivity(txt, group, task) {
 }
 
 export function getTaskActivity(group, task, changes, members = []) {
-    if ('title' in changes && changes.title !== task.title) {
-        return createTaskActivity(
-            `changed the title from "${task.title}" to "${changes.title}"`,
-            group,
-            { ...task, title: changes.title }
-        )
+    const rules = {
+        title: (prev, next) =>
+            prev !== next
+                ? `changed the title from "${prev}" to "${next}"`
+                : null,
+
+        description: (prev, next) =>
+            (prev || '') !== (next || '')
+                ? 'updated the description'
+                : null,
+
+        memberIds: (prev, next) =>
+            getMemberChangeText(members, prev || [], next || [])
     }
 
-    if ('description' in changes &&
-        (changes.description || '') !== (task.description || '')) {
-        return createTaskActivity(
-            'updated the description',
-            group,
-            task
-        )
+    const txt = getEntityChange(task, changes, rules)
+    return txt
+        ? createTaskActivity(txt, group, { ...task, ...changes })
+        : null
+}
+
+function getEntityChange(entity, changes, rules) {
+    for (const [field, getText] of Object.entries(rules)) {
+        if (!(field in changes)) continue
+        const txt = getText(entity[field], changes[field])
+        if (txt) return txt
     }
+    return null
+}
 
-    if ('memberIds' in changes) {
-    const prevIds = task.memberIds || []
-    const nextIds = changes.memberIds || []
-
+function getMemberChangeText(members, prevIds, nextIds) {
     const added = getChangedMemberNames(members, prevIds, nextIds)
     const removed = getChangedMemberNames(members, nextIds, prevIds)
 
-    if (added) {
-        return createTaskActivity(
-            `added ${added} to this card`, group, task
-        )
-    }
-
-    if (removed) {
-        return createTaskActivity(
-            `removed ${removed} from this card`, group, task
-        )
-    }
-}
+    if (added) return `added ${added} to this card`
+    if (removed) return `removed ${removed} from this card`
 
     return null
 }
@@ -74,3 +74,4 @@ function getChangedMemberNames(members, prevIds, nextIds) {
         .map(member => member.fullname)
         .join(', ')
 }
+
