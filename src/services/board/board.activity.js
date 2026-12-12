@@ -43,7 +43,9 @@ export function getTaskActivity(group, task, changes, members = [], labels = [])
             getLabelChangeText(labels, prev || [], next || [])
     }
 
-    const txt = getEntityChange(task, changes, rules)
+   const txt = getEntityChange(task, changes, rules)
+    || getDateChangeText(task, changes)
+    
     return txt
         ? createTaskActivity(txt, group, { ...task, ...changes })
         : null
@@ -100,3 +102,24 @@ function getChangedNames(items, prevIds, nextIds, idKey, getName) {
         .join(', ')
 }
 
+
+
+function getDateChangeText(task, changes) {
+    const dateFields = {
+        startDate: 'start date',
+        dueDate: 'due date',
+        dueTime: 'due time'
+    }
+
+    return Object.entries(dateFields)
+        .filter(([field]) =>
+            field in changes &&
+            (task[field] || '') !== (changes[field] || '')
+        )
+        .map(([field, name]) =>
+            changes[field]
+                ? `set ${name} to ${changes[field]}`
+                : `removed the ${name}`
+        )
+        .join('; ')
+}
