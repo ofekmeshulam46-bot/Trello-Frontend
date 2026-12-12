@@ -33,5 +33,14 @@ export function getTaskActivity(group, task, changes) {
         )
     }
 
+    if ('description' in changes &&
+        (changes.description || '') !== (task.description || '')) {
+        return createTaskActivity(
+            'updated the description',
+            group,
+            task
+        )
+    }
+
     return null
 }
