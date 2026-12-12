@@ -18,6 +18,7 @@ import { BoardIndex } from "./pages/BoardIndex.jsx"
 import { BoardDetails } from "./pages/BoardDetails.jsx"
 import { TaskDetails } from "./pages/TaskDetails.jsx"
 
+
 export function RootCmp() {
   const { pathname } = useLocation()
   const isBoardPage = pathname.startsWith("/board/")

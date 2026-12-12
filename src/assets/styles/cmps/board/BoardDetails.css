@@ -605,6 +605,10 @@
     padding: 9px 10px;
     box-shadow: var(--card-shadow);
     transition: box-shadow 0.16s ease;
+
+    &:hover {
+      box-shadow: inset 0 0 0 1.5px #0c66e4;
+    }
   }
 
   & .task-details-link:hover,
@@ -805,7 +809,7 @@
   cursor: pointer;
 } */
 
-/* Inline Task Creation */
+/* Inline Task/Group Creation */
 
 .board-details .add-task-form {
   display: flex;
@@ -948,6 +952,126 @@
   }
 }
 
+/* Add Task Form */
+
+.board-details .add-task-form {
+  display: grid;
+  grid-template-rows: auto auto;
+  /* justify-content: start; */
+  min-height: 88px;
+  height: auto;
+
+  gap: 4px;
+  padding: 6px 8px 8px 8px;
+  border-radius: 10px;
+  /* background: #f1f2f4; */
+  margin: 6px 14px 6px 0px;
+  .add-task-input {
+    width: 100%;
+    min-height: 46px;
+    max-height: 256px;
+    padding-inline-start: 12px;
+    padding-block: 8px;
+
+    /* Typography */
+    font-family:
+      "Atlassian Sans",
+      ui-sans-serif,
+      -apple-system,
+      BlinkMacSystemFont,
+      "Segoe UI",
+      Ubuntu,
+      "Helvetica Neue",
+      sans-serif;
+    font-size: 14px;
+    font-weight: 100;
+    line-height: 20px;
+    color: rgb(41, 42, 46);
+
+    background-color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    /* Textarea specifics */
+    resize: none;
+    overflow-y: hidden;
+    outline: none;
+    transition: box-shadow 85ms ease;
+  }
+
+  .add-task-input::placeholder {
+    color: #626f86;
+    /* color: rgb(41, 42, 46); */
+    font-weight: 499;
+    font-size: 14.8px;
+  }
+
+  .add-task-actions {
+    display: grid;
+    grid-template-columns: 0.5fr auto 1fr;
+    align-items: center;
+
+    .add-task-submit,
+    .add-task-submit:disabled {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0;
+      padding: 6px;
+
+      background: #0c66e4;
+      color: #fff;
+
+      font-family:
+        "Atlassian Sans",
+        ui-sans-serif,
+        -apple-system,
+        BlinkMacSystemFont,
+        "Segoe UI",
+        Ubuntu,
+        "Helvetica Neue",
+        sans-serif;
+      font-size: 14px;
+      font-weight: 500;
+
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+
+      &:hover {
+        background: #0055cc;
+      }
+
+      &:disabled {
+        cursor: not-allowed;
+      }
+    }
+
+    .add-task-cancel {
+      padding: 0;
+      padding-inline-start: 5px;
+      margin: 0;
+      line-height: 1;
+      align-self: end;
+      background: transparent;
+      color: #44546f;
+      font-size: 22px;
+      cursor: pointer;
+
+      &:hover {
+        background: #091e4214;
+      }
+
+      svg {
+        width: 17px;
+        height: 17px;
+        flex-shrink: 0;
+      }
+    }
+  }
+}
+
+/* dragging */
+
 .board-details .group-list > li.group-dragging {
   position: relative;
   border-radius: 12px;
@@ -1000,4 +1124,33 @@
   .board-details .task-list > li[data-task-id] {
     transition-duration: 0.01ms;
   }
+}
+
+/* Group Actions Portal */
+.board-details.group-actions-portal {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647;
+
+  display: block;
+  width: auto;
+  height: auto;
+
+  overflow: visible;
+  pointer-events: none;
+
+  background: transparent;
+}
+
+.board-details.group-actions-portal .group-actions-popover {
+  position: fixed;
+  z-index: 2147483647;
+
+  pointer-events: auto;
+
+  top: var(--popover-top);
+  left: var(--popover-left);
+
+  max-width: calc(100vw - 32px);
+  max-height: calc(100dvh - 32px);
 }

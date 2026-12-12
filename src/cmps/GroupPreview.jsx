@@ -5,8 +5,11 @@ import {
   updateGroup,
   updateGroupColor,
 } from "../store/actions/board.actions.js"
-import { useState, useRef, useEffect } from "react"
 import PropTypes from "prop-types"
+import { useState, useRef, useEffect, useLayoutEffect } from "react"
+
+import { createPortal } from "react-dom"
+
 import { draggable } from "@atlaskit/pragmatic-drag-and-drop/element/adapter"
 import { disableNativeDragPreview } from "@atlaskit/pragmatic-drag-and-drop/utils/disable-native-drag-preview"
 
@@ -57,14 +60,20 @@ export function GroupPreview({
     const backgroundColor = group.style?.backgroundColor
     return backgroundColor === "#ffffff" ? null : backgroundColor || "#8590a2"
   })
+
   const addTaskRef = useRef(null)
   const groupElementRef = useRef(null)
   const groupTitleRef = useRef(null)
   const groupMenuRef = useRef(null)
   const groupMenuTriggerRef = useRef(null)
+  const groupActionsPopoverRef = useRef(null)
   const isSavingTaskRef = useRef(false)
   const taskInputRef = useRef(null)
 
+  const [menuPosition, setMenuPosition] = useState({
+    top: 0,
+    left: 0,
+  })
   useEffect(() => {
     const element = groupElementRef.current
     const dragHandle = groupTitleRef.current
@@ -85,6 +94,7 @@ export function GroupPreview({
     })
   }, [group.id, isEditing, onGroupDragEnd, onGroupDragStart])
 
+  // Close add-task form when clicking outside
   useEffect(() => {
     if (!isAddingTask) return
 
@@ -101,11 +111,15 @@ export function GroupPreview({
     }
   }, [isAddingTask])
 
+  // Close group menu when clicking outside
   useEffect(() => {
     if (!isGroupMenuOpen) return
 
     function handleOutsideClick(ev) {
-      if (groupMenuRef.current && !groupMenuRef.current.contains(ev.target)) {
+      const clickedTrigger = groupMenuRef.current?.contains(ev.target)
+      const clickedPopover = groupActionsPopoverRef.current?.contains(ev.target)
+
+      if (!clickedTrigger && !clickedPopover) {
         setIsGroupMenuOpen(false)
       }
     }
@@ -140,6 +154,50 @@ export function GroupPreview({
       alert("Could not rename the list")
     }
   }
+
+  useLayoutEffect(() => {
+    if (!isGroupMenuOpen) return
+
+    function updatePosition() {
+      const trigger = groupMenuTriggerRef.current
+      const popover = groupActionsPopoverRef.current
+
+      if (!trigger || !popover) return
+
+      const rect = trigger.getBoundingClientRect()
+
+      const popoverWidth = Math.min(304, window.innerWidth - 32)
+      const popoverHeight = popover.offsetHeight
+
+      const left = Math.max(
+        16,
+        Math.min(rect.left, window.innerWidth - popoverWidth - 16),
+      )
+
+      let top = rect.bottom + 4
+
+      if (
+        top + popoverHeight > window.innerHeight - 16 &&
+        rect.top > popoverHeight + 4
+      ) {
+        top = rect.top - popoverHeight - 4
+      }
+
+      top = Math.max(16, Math.min(top, window.innerHeight - popoverHeight - 16))
+
+      setMenuPosition({ top, left })
+    }
+
+    updatePosition()
+
+    window.addEventListener("resize", updatePosition)
+    window.addEventListener("scroll", updatePosition, true)
+
+    return () => {
+      window.removeEventListener("resize", updatePosition)
+      window.removeEventListener("scroll", updatePosition, true)
+    }
+  }, [isGroupMenuOpen, isColorSectionExpanded])
 
   async function saveNewTask(keepOpen = true) {
     if (isSavingTaskRef.current) return
@@ -266,140 +324,149 @@ export function GroupPreview({
           >
             •••
           </button>
-          {isGroupMenuOpen && (
-            <div
-              id={`group-actions-${group.id}`}
-              className="group-actions-popover"
-              role="dialog"
-              aria-label={`List actions for ${group.title}`}
-            >
-              <header className="group-actions-header">
-                <span className="group-actions-title">List actions</span>
-                <button
-                  className="group-actions-close"
-                  type="button"
-                  onClick={() => {
-                    setIsGroupMenuOpen(false)
-                    groupMenuTriggerRef.current?.focus()
-                  }}
-                  aria-label="Close list actions"
-                >
-                  ×
-                </button>
-              </header>
-
-              <ul className="group-actions-list">
-                {GROUP_ACTIONS.map((action) => (
-                  <li key={action}>
-                    <button
-                      className="group-actions-item"
-                      type="button"
-                      onClick={() => onGroupMenuAction(action)}
-                    >
-                      {action}
-                    </button>
-                  </li>
-                ))}
-              </ul>
-
-              <div className="group-actions-divider" />
-
-              <section>
-                <button
-                  className="group-actions-section-toggle"
-                  type="button"
-                  aria-controls={`group-color-section-${group.id}`}
-                  aria-expanded={isColorSectionExpanded}
-                  onClick={() => setIsColorSectionExpanded((prev) => !prev)}
-                >
-                  <span>Change list color</span>
-                  <svg
-                    className="group-actions-chevron"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2.2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    aria-hidden="true"
-                  >
-                    <polyline points="18 15 12 9 6 15" />
-                  </svg>
-                </button>
-
+          {isGroupMenuOpen &&
+            createPortal(
+              <div className="board-details group-actions-portal">
                 <div
-                  className="group-actions-section-content"
-                  id={`group-color-section-${group.id}`}
-                  hidden={!isColorSectionExpanded}
+                  ref={groupActionsPopoverRef}
+                  id={`group-actions-${group.id}`}
+                  className="group-actions-popover"
+                  role="dialog"
+                  aria-label={`List actions for ${group.title}`}
+                  style={{
+                    top: `${menuPosition.top}px`,
+                    left: `${menuPosition.left}px`,
+                  }}
                 >
-                  <div className="group-actions-color-grid">
-                    {GROUP_COLORS.map((color) => (
-                      <button
-                        key={color.hex}
-                        className={`group-actions-color-swatch${selectedGroupColor === color.hex ? " selected" : ""}`}
-                        type="button"
-                        style={{ backgroundColor: color.hex }}
-                        title={color.name}
-                        aria-label={color.name}
-                        aria-pressed={selectedGroupColor === color.hex}
-                        onClick={() => onSelectGroupColor(color.hex)}
-                      >
-                        {selectedGroupColor === color.hex && (
-                          <svg
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="2.5"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            aria-hidden="true"
-                          >
-                            <polyline points="20 6 9 17 4 12" />
-                          </svg>
-                        )}
-                      </button>
-                    ))}
-                  </div>
-
-                  <div className="group-actions-remove-color">
+                  <header className="group-actions-header">
+                    <span className="group-actions-title">List actions</span>
                     <button
-                      className="group-actions-remove-color-button"
+                      className="group-actions-close"
                       type="button"
-                      disabled={!selectedGroupColor}
-                      onClick={onRemoveGroupColor}
+                      onClick={() => {
+                        setIsGroupMenuOpen(false)
+                        groupMenuTriggerRef.current?.focus()
+                      }}
+                      aria-label="Close list actions"
                     >
-                      <span aria-hidden="true">×</span>
-                      Remove color
+                      ×
                     </button>
-                  </div>
-                </div>
-              </section>
+                  </header>
 
-              <div className="group-actions-divider" />
+                  <ul className="group-actions-list">
+                    {GROUP_ACTIONS.map((action) => (
+                      <li key={action}>
+                        <button
+                          className="group-actions-item"
+                          type="button"
+                          onClick={() => onGroupMenuAction(action)}
+                        >
+                          {action}
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
 
-              <ul className="group-actions-list">
-                {["Remove this list", "Archive all cards in this list"].map(
-                  (action) => (
-                    <li key={action}>
-                      <button
-                        className="group-actions-item"
-                        type="button"
-                        onClick={() => {
-                          if (action === "Remove this list") {
-                            onRemoveGroup()
-                            return
-                          }
-                          onGroupMenuAction(action)
-                        }}
+                  <div className="group-actions-divider" />
+
+                  <section>
+                    <button
+                      className="group-actions-section-toggle"
+                      type="button"
+                      aria-controls={`group-color-section-${group.id}`}
+                      aria-expanded={isColorSectionExpanded}
+                      onClick={() => setIsColorSectionExpanded((prev) => !prev)}
+                    >
+                      <span>Change list color</span>
+                      <svg
+                        className="group-actions-chevron"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2.2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        aria-hidden="true"
                       >
-                        {action}
-                      </button>
-                    </li>
-                  ),
-                )}
-              </ul>
-            </div>
-          )}
+                        <polyline points="18 15 12 9 6 15" />
+                      </svg>
+                    </button>
+
+                    <div
+                      className="group-actions-section-content"
+                      id={`group-color-section-${group.id}`}
+                      hidden={!isColorSectionExpanded}
+                    >
+                      <div className="group-actions-color-grid">
+                        {GROUP_COLORS.map((color) => (
+                          <button
+                            key={color.hex}
+                            className={`group-actions-color-swatch${selectedGroupColor === color.hex ? " selected" : ""}`}
+                            type="button"
+                            style={{ backgroundColor: color.hex }}
+                            title={color.name}
+                            aria-label={color.name}
+                            aria-pressed={selectedGroupColor === color.hex}
+                            onClick={() => onSelectGroupColor(color.hex)}
+                          >
+                            {selectedGroupColor === color.hex && (
+                              <svg
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="2.5"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                aria-hidden="true"
+                              >
+                                <polyline points="20 6 9 17 4 12" />
+                              </svg>
+                            )}
+                          </button>
+                        ))}
+                      </div>
+
+                      <div className="group-actions-remove-color">
+                        <button
+                          className="group-actions-remove-color-button"
+                          type="button"
+                          disabled={!selectedGroupColor}
+                          onClick={onRemoveGroupColor}
+                        >
+                          <span aria-hidden="true">×</span>
+                          Remove color
+                        </button>
+                      </div>
+                    </div>
+                  </section>
+
+                  <div className="group-actions-divider" />
+
+                  <ul className="group-actions-list">
+                    {["Remove this list", "Archive all cards in this list"].map(
+                      (action) => (
+                        <li key={action}>
+                          <button
+                            className="group-actions-item"
+                            type="button"
+                            onClick={() => {
+                              if (action === "Remove this list") {
+                                onRemoveGroup()
+                                return
+                              }
+                              onGroupMenuAction(action)
+                            }}
+                          >
+                            {action}
+                          </button>
+                        </li>
+                      ),
+                    )}
+                  </ul>
+                </div>
+              </div>,
+              document.body,
+            )}
         </div>
       </header>
 
@@ -422,7 +489,7 @@ export function GroupPreview({
           <textarea
             ref={taskInputRef}
             className="add-task-input"
-            placeholder="Enter a title for this card..."
+            placeholder="Enter a title or paste a link"
             value={newTaskTitle}
             onChange={(ev) => setNewTaskTitle(ev.target.value)}
             onKeyDown={(ev) => {
