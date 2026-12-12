@@ -359,10 +359,6 @@ export function TaskDetails() {
                             />
 
 
-                            <TaskPriority
-                                priority={task.priority || ''}
-                                onChange={priority => onSaveField('priority', priority)}
-                            />
 
 
                         </div>
