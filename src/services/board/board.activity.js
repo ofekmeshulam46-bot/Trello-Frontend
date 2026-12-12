@@ -40,12 +40,19 @@ export function getTaskActivity(group, task, changes, members = [], labels = [])
             getMemberChangeText(members, prev || [], next || []),
 
         labelIds: (prev, next) =>
-            getLabelChangeText(labels, prev || [], next || [])
+            getLabelChangeText(labels, prev || [], next || []),
+
+        isDone: (prev, next) =>
+            Boolean(prev) !== Boolean(next)
+                ? next
+                    ? 'marked this card as complete'
+                    : 'marked this card as incomplete'
+                : null
     }
 
-   const txt = getEntityChange(task, changes, rules)
-    || getDateChangeText(task, changes)
-    
+    const txt = getEntityChange(task, changes, rules)
+        || getDateChangeText(task, changes)
+
     return txt
         ? createTaskActivity(txt, group, { ...task, ...changes })
         : null
