@@ -1130,7 +1130,7 @@
 .board-details.group-actions-portal {
   position: fixed;
   inset: 0;
-  z-index: 2147483647;
+  z-index: 2000;
 
   display: block;
   width: 100%;
