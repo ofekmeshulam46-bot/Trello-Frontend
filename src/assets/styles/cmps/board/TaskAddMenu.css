@@ -126,6 +126,9 @@
         & svg {
             inline-size: 1rem;
             block-size: 1rem;
+        }
+
+        & svg:not(.icon--checklist) {
             fill: none;
             stroke: currentColor;
             stroke-linecap: round;
@@ -140,12 +143,7 @@
         stroke-width: 2;
     }
 
-    & .icon .icon--checklist {
-        inline-size: 1rem;
-        block-size: 1rem;
-        fill: currentColor;
-        stroke: none;
-    }
+
 
     & .option>span:last-child {
         min-inline-size: 0;

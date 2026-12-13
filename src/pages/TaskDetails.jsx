@@ -27,6 +27,7 @@ export function TaskDetails() {
     const [isDatesOpen, setIsDatesOpen] = useState(false)
     const [isLabelsOpen, setIsLabelsOpen] = useState(false)
     const [isMembersOpen, setIsMembersOpen] = useState(false)
+    const [isChecklistOpen, setIsChecklistOpen] = useState(false)
 
     const navigate = useNavigate()
     const { boardId, taskId } = useParams()
@@ -48,6 +49,7 @@ export function TaskDetails() {
     const datesTriggerRef = useRef(null)
     const labelsTriggerRef = useRef(null)
     const membersTriggerRef = useRef(null)
+    const checklistTriggerRef = useRef(null)
 
     useEffect(() => {
         function onKeyDown(ev) {
@@ -270,6 +272,12 @@ export function TaskDetails() {
         setIsMembersOpen(true)
     }
 
+    function onOpenChecklist(trigger) {
+        checklistTriggerRef.current = trigger
+        setActiveChecklistId('')
+        setIsChecklistOpen(true)
+    }
+
     return (
         <div
             className="modal-backdrop task-details-modal"
@@ -313,6 +321,7 @@ export function TaskDetails() {
                                     onSelectDates={onOpenDates}
                                     onSelectLabels={onOpenLabels}
                                     onSelectMembers={onOpenMembers}
+                                    onSelectChecklist={onOpenChecklist}
                                 />
                                 {!hasTaskDates && (
                                     <TaskDates
@@ -333,6 +342,9 @@ export function TaskDetails() {
                                     onSave={onSaveChecklists}
                                     onOpen={() => setActiveChecklistId('')}
                                     onCreated={setActiveChecklistId}
+                                    isAddChecklistOpen={isChecklistOpen}
+                                    setIsAddChecklistOpen={setIsChecklistOpen}
+                                    triggerRef={checklistTriggerRef}
                                 />
 
                                 <div className="task-attachment-menu-anchor">

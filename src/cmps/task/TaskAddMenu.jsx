@@ -4,7 +4,8 @@ import { ChecklistIcon, ClockIcon, CloseIcon, LabelsIcon, MembersIcon, PlusIcon 
 export function TaskAddMenu({
     onSelectDates,
     onSelectLabels,
-    onSelectMembers
+    onSelectMembers,
+    onSelectChecklist
 }) {
     const [isOpen, setIsOpen] = useState(false)
     const menuRef = useRef(null)
@@ -91,7 +92,14 @@ export function TaskAddMenu({
                         </span>
                     </button>
 
-                    <div className="option">
+                    <button
+                        className="option"
+                        type="button"
+                        onClick={() => {
+                            setIsOpen(false)
+                            onSelectChecklist(triggerRef.current)
+                        }}
+                    >
                         <span className="icon" aria-hidden="true">
                             {ChecklistIcon}
                         </span>
@@ -99,7 +107,7 @@ export function TaskAddMenu({
                             <strong>Checklist</strong>
                             <small>Add subtasks</small>
                         </span>
-                    </div>
+                    </button>
 
                     <button
                         className="option"
