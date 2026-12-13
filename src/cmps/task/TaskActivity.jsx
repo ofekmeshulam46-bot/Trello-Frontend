@@ -32,6 +32,12 @@ export function TaskActivity({ activityItems = [], onAddComment, saveError }) {
                     placeholder="Write a comment..."
                     value={comment}
                     onChange={ev => setComment(ev.target.value)}
+                    onKeyDown={ev => {
+                        if(ev.key === 'Enter' && !ev.shiftKey) {
+                            ev.preventDefault()
+                            ev.currentTarget.form?.requestSubmit()
+                        }
+                    }}
                     rows="1"
                 />
                 {comment.trim() && <button type="submit">Save</button>}
