@@ -7,6 +7,8 @@ import { Outlet } from 'react-router-dom'
 import { StarIcon } from '../assets/icons/main-icons/star-icon.jsx'
 import { SOCKET_EVENT_REVIEW_ADDED } from '../services/socket.service.js'
 import { loadUsers } from '../store/actions/user.actions'
+import { BoardFilter } from '../cmps/BoardFilter.jsx'
+import { userService } from '../services/user'
 
 export function BoardDetails() {
     const dispatch = useDispatch()
@@ -14,6 +16,60 @@ export function BoardDetails() {
     const [isEditingTitle, setIsEditingTitle] = useState(false)
     const [editedTitle, setEditedTitle] = useState('')
     const [isShareOpen, setIsShareOpen] = useState(false)
+    const [isFilterOpen, setIsFilterOpen] = useState(false)
+    const [filters, setFilters] = useState({
+        keyword: '',
+        members: [],
+        status: [],
+        dueDates: [],
+        labels: [],
+        activity: [],
+        collapseEmpty: false,
+        matchMode: 'any'
+    })
+    const filterRef = useRef(null)
+
+    useEffect(() => {
+        if (!isFilterOpen) return
+
+        function handleOutsideClick(ev) {
+            if (
+                filterRef.current &&
+                !filterRef.current.contains(ev.target)
+            ) {
+                setIsFilterOpen(false)
+            }
+        }
+
+        function handleEscape(ev) {
+            if (ev.key === 'Escape') {
+                setIsFilterOpen(false)
+            }
+        }
+
+        document.addEventListener(
+            'pointerdown',
+            handleOutsideClick
+        )
+
+        document.addEventListener(
+            'keydown',
+            handleEscape
+        )
+
+        return () => {
+            document.removeEventListener(
+                'pointerdown',
+                handleOutsideClick
+            )
+
+            document.removeEventListener(
+                'keydown',
+                handleEscape
+            )
+        }
+    }, [isFilterOpen])
+
     const shareRef = useRef(null)
     const cancelTitleEditRef = useRef(false)
     const boardDetailsRef = useRef(null)
@@ -36,7 +92,7 @@ export function BoardDetails() {
     }
 
     useEffect(() => {
-        
+
         socketService.on(SOCKET_EVENT_REVIEW_ADDED, board => {
             if (board._id !== boardId) return
             console.log('GOT from socket update', board)
@@ -46,7 +102,7 @@ export function BoardDetails() {
         return () => {
             socketService.off(SOCKET_EVENT_REVIEW_ADDED)
         }
-    },[boardId, dispatch])
+    }, [boardId, dispatch])
 
     useEffect(() => {
         const boardDetailsEl = boardDetailsRef.current
@@ -101,6 +157,8 @@ export function BoardDetails() {
         if (isShareOpen) loadUsers()
     }, [isShareOpen])
 
+    const currentUserId = userService.getLoggedinUser()?._id
+
     if (!board) return <p>Loading board...</p>
 
     const availableUsers = (users || []).filter(user =>
@@ -142,7 +200,152 @@ export function BoardDetails() {
             alert('Could not save board title. Please try again.')
         }
     }
-    const groups = board.groups
+
+    function matchesDueDateOption(task, option) {
+        const now = new Date()
+
+        if (option === 'none') {
+            return !task.dueDate && !task.startDate
+        }
+
+        if (!task.dueDate || task.isDone) {
+            return false
+        }
+
+        const dueDate = new Date(task.dueDate)
+
+        if (Number.isNaN(dueDate.getTime())) {
+            return false
+        }
+
+        const difference = dueDate.getTime() - now.getTime()
+
+        const oneDay = 24 * 60 * 60 * 1000
+
+        switch (option) {
+            case 'overdue':
+                return difference < 0
+
+            case 'day':
+                return difference >= 0 &&
+                    difference <= oneDay
+
+            case 'week':
+                return difference >= 0 &&
+                    difference <= oneDay * 7
+
+            case 'month':
+                return difference >= 0 &&
+                    difference <= oneDay * 30
+
+            default:
+                return false
+        }
+    }
+
+    const keyword = filters.keyword.trim().toLowerCase()
+
+    const activeFilterCount =
+        (keyword ? 1 : 0) +
+        filters.status.length +
+        filters.members.length +
+        filters.labels.length +
+        filters.dueDates.length
+
+    const isFilterActive = activeFilterCount > 0
+
+    const groups = (board.groups || [])
+        .map(group => ({
+            ...group,
+            tasks: (group.tasks || []).filter(task => {
+
+                const title = String(task.title || '').toLowerCase()
+                const description = String(task.description || '').toLowerCase()
+
+                const memberIds = task.memberIds || []
+                const labelIds = task.labelIds || []
+
+                const matchesKeyword =
+                    !keyword ||
+                    title.includes(keyword) ||
+                    description.includes(keyword)
+
+                const matchesStatus =
+                    !filters.status.length ||
+                    filters.status.includes(
+                        task.isDone ? 'complete' : 'incomplete'
+                    )
+
+                const matchesMembers =
+                    !filters.members.length ||
+                    filters.members.some(member => {
+                        if (member === 'none') {
+                            return memberIds.length === 0
+                        }
+
+                        if (member === 'me') {
+                            return Boolean(currentUserId) &&
+                                memberIds.includes(currentUserId)
+                        }
+
+                        return memberIds.includes(member)
+                    })
+
+                const matchesLabels =
+                    !filters.labels.length ||
+                    filters.labels.some(label => {
+                        if (label === 'none') {
+                            return labelIds.length === 0
+                        }
+
+                        return labelIds.includes(label)
+                    })
+
+                const matchesDueDate =
+                    !filters.dueDates.length ||
+                    filters.dueDates.some(option =>
+                        matchesDueDateOption(task, option)
+                    )
+
+
+                const activeMatches = []
+
+                if (keyword) {
+                    activeMatches.push(matchesKeyword)
+                }
+
+                if (filters.status.length) {
+                    activeMatches.push(matchesStatus)
+                }
+
+                if (filters.members.length) {
+                    activeMatches.push(matchesMembers)
+                }
+
+                if (filters.labels.length) {
+                    activeMatches.push(matchesLabels)
+                }
+
+                if (filters.dueDates.length) {
+                    activeMatches.push(matchesDueDate)
+                }
+
+                if (!activeMatches.length) {
+                    return true
+                }
+
+                return filters.matchMode === 'all'
+                    ? activeMatches.every(Boolean)
+                    : activeMatches.some(Boolean)
+
+            })
+        }))
+        .filter(group =>
+            !isFilterActive ||
+            !filters.collapseEmpty ||
+            group.tasks.length > 0
+        )
+
 
     return <section className="board-details" ref={boardDetailsRef}>
         <div className="board-toolbar">
@@ -185,6 +388,50 @@ export function BoardDetails() {
                         </span>
                     )}
                 </span>
+                <div className="board-filter-container" ref={filterRef}>
+
+                    <button
+                        type="button"
+                        className={`board-filter-trigger${isFilterOpen || isFilterActive ? ' active' : ''
+                            }`}
+                        aria-label="Filter cards"
+                        title="Filter cards"
+                        aria-expanded={isFilterOpen}
+                        onClick={() => setIsFilterOpen(prev => !prev)}
+                    >
+                        <svg
+                            width="20"
+                            height="20"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2"
+                            strokeLinecap="round"
+                        >
+                            <path d="M4 6h16" />
+                            <path d="M7 12h10" />
+                            <path d="M10 18h4" />
+                        </svg>
+                        {isFilterActive && (
+                            <span className="board-filter-count">
+                                {activeFilterCount}
+                            </span>
+                        )}
+                    </button>
+
+                    {isFilterOpen && (
+                        <BoardFilter
+                            filters={filters}
+                            onChange={setFilters}
+                            onClose={() => setIsFilterOpen(false)}
+                            members={board.members || []}
+                            labels={board.labels || []}
+                            currentUserId={currentUserId}
+                        />
+                    )}
+
+                </div>
+
                 <button
                     className={`board-toolbar-star${board.isStarred ? ' starred' : ''}`}
                     type="button"
@@ -274,7 +521,9 @@ export function BoardDetails() {
         <GroupList
             groups={groups || []}
             labels={board.labels || []}
-            boardId={board._id} />
+            boardId={board._id}
+            isFilterActive={isFilterActive}
+        />
         {/* <pre>{JSON.stringify(board, null, 2)}</pre> */}
         <Outlet />
     </section>

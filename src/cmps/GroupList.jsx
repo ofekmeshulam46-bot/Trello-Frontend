@@ -35,7 +35,7 @@ import {
   XIcon,
 } from "../assets/icons/BoardDetails/board-details-icons.jsx"
 
-export function GroupList({ groups, labels = [], boardId }) {
+export function GroupList({ groups, labels = [], boardId, isFilterActive = false }) {
   const [isAddingGroup, setIsAddingGroup] = useState(false)
   const [newGroupTitle, setNewGroupTitle] = useState("")
   const addGroupRef = useRef(null)
@@ -333,6 +333,7 @@ export function GroupList({ groups, labels = [], boardId }) {
   }, [])
 
   useEffect(() => {
+    if (isFilterActive) return
     const groupList = groupListRef.current
     if (!groupList) return
 
@@ -365,10 +366,10 @@ export function GroupList({ groups, labels = [], boardId }) {
             pendingMoveRef.current?.type === "group"
               ? pendingMoveRef.current
               : getGroupDropDestination(
-                  groupList,
-                  source.data.groupId,
-                  location.current.input.clientX,
-                )
+                groupList,
+                source.data.groupId,
+                location.current.input.clientX,
+              )
 
           if (destination) {
             onMoveGroup(
@@ -413,12 +414,12 @@ export function GroupList({ groups, labels = [], boardId }) {
               pendingMoveRef.current?.type === "group"
                 ? pendingMoveRef.current
                 : {
-                    targetGroupId: groupId,
-                    position: getGroupDropPosition(
-                      groupItem,
-                      location.current.input.clientX,
-                    ),
-                  }
+                  targetGroupId: groupId,
+                  position: getGroupDropPosition(
+                    groupItem,
+                    location.current.input.clientX,
+                  ),
+                }
 
             onMoveGroup(
               source.data.groupId,
@@ -431,7 +432,7 @@ export function GroupList({ groups, labels = [], boardId }) {
     })
 
     return combine(...cleanups)
-  }, [groups, onMoveGroup, onPreviewGroupMove])
+  }, [groups, onMoveGroup, onPreviewGroupMove, isFilterActive])
 
   useEffect(() => {
     let dragPreview
@@ -519,6 +520,7 @@ export function GroupList({ groups, labels = [], boardId }) {
         "board-groups",
         draggingGroupId ? "is-dragging-group" : "",
         draggingTaskId ? "is-dragging-task" : "",
+        isFilterActive ? "is-filtered" : "",
       ]
         .filter(Boolean)
         .join(" ")}
@@ -534,6 +536,7 @@ export function GroupList({ groups, labels = [], boardId }) {
               .join(" ")}
           >
             <GroupPreview
+              isFilterActive={isFilterActive}
               group={group}
               labels={labels}
               boardId={boardId}
