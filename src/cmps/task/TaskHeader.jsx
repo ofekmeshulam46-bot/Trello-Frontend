@@ -3,8 +3,29 @@ import {
     CoverIcon,
     MoreIcon,
 } from "../../assets/icons/task-icons.jsx"
+import { useState, useRef } from 'react'
+import { TaskCover } from './TaskCover.jsx'
+import { usePopoverPosition } from '../../customHooks/usePopoverPosition.js'
+import { usePopoverDismiss } from '../../customHooks/usePopoverDismiss.js'
 
-export function TaskHeader({ task, group, onClose, onRemoveCover }) {
+
+export function TaskHeader({
+    task,
+    group,
+    onClose,
+    onRemoveCover,
+    onSelectCoverColor }) {
+    const [isCoverOpen, setIsCoverOpen] = useState(false)
+    const triggerRef = useRef(null)
+
+    const popupRef = usePopoverDismiss(
+        isCoverOpen, () => setIsCoverOpen(false)
+    )
+
+    const position = usePopoverPosition(
+        isCoverOpen, triggerRef, popupRef
+    )
+
     const { backgroundImage, backgroundColor } = task.style || {}
 
     return <header
@@ -19,7 +40,7 @@ export function TaskHeader({ task, group, onClose, onRemoveCover }) {
         <span className="status">{group?.title}</span>
         <div className="actions">
 
-            <button className="task-icon-btn" type="button" aria-label="Cover" title="Cover">
+            <button className="task-icon-btn" type="button" aria-label="Cover" title="Cover" ref={triggerRef} onClick={() => setIsCoverOpen(prev => !prev)}>
                 {CoverIcon}
             </button>
             <button className="task-icon-btn" type="button" aria-label="More" title="More">
@@ -29,7 +50,7 @@ export function TaskHeader({ task, group, onClose, onRemoveCover }) {
                 {CloseIcon}
             </button>
         </div>
-        {backgroundImage && (
+        {(backgroundImage || backgroundColor) && (
             <button
                 className="task-remove-cover-btn"
                 type="button"
@@ -37,6 +58,19 @@ export function TaskHeader({ task, group, onClose, onRemoveCover }) {
             >
                 Remove cover
             </button>
+        )}
+        {isCoverOpen && (
+            <div
+                ref={popupRef}
+                className="task-popover task-cover-popover"
+                style={{ position: 'fixed', ...position }}
+            >
+                <TaskCover
+                    selectedColor={backgroundColor}
+                    onSelectColor={onSelectCoverColor}
+                    onRemoveCover={onRemoveCover}
+                />
+            </div>
         )}
     </header>
 }
