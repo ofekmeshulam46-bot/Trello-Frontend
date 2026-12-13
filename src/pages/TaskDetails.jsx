@@ -25,6 +25,7 @@ export function TaskDetails() {
     const [isOpen, setIsOpen] = useState(false)
     const [activeChecklistId, setActiveChecklistId] = useState('')
     const [isDatesOpen, setIsDatesOpen] = useState(false)
+    const [isLabelsOpen, setIsLabelsOpen] = useState(false)
 
     const navigate = useNavigate()
     const { boardId, taskId } = useParams()
@@ -44,6 +45,7 @@ export function TaskDetails() {
 
     const uploadTriggerRef = useRef(null)
     const datesTriggerRef = useRef(null)
+    const labelsTriggerRef = useRef(null)
 
     useEffect(() => {
         function onKeyDown(ev) {
@@ -252,9 +254,14 @@ export function TaskDetails() {
     }
 
     function onOpenDates(trigger) {
-    datesTriggerRef.current = trigger
-    setIsDatesOpen(true)
-}
+        datesTriggerRef.current = trigger
+        setIsDatesOpen(true)
+    }
+
+    function onOpenLabels(trigger) {
+        labelsTriggerRef.current = trigger
+        setIsLabelsOpen(true)
+    }
 
     return (
         <div
@@ -295,7 +302,10 @@ export function TaskDetails() {
 
                         <div className="modal-main-content">
                             <div className="modal-action-pills" role="group" aria-label="Task actions">
-                                <TaskAddMenu onSelectDates={onOpenDates} />
+                                <TaskAddMenu
+                                    onSelectDates={onOpenDates}
+                                    onSelectLabels={onOpenLabels}
+                                />
                                 {!hasTaskDates && (
                                     <TaskDates
                                         compact
@@ -353,6 +363,9 @@ export function TaskDetails() {
                                     labelIds={task.labelIds || []}
                                     onChange={labelIds => onSaveField('labelIds', labelIds)}
                                     onCreateLabel={onCreateLabel}
+                                    isOpen={isLabelsOpen}
+                                    setIsOpen={setIsLabelsOpen}
+                                    triggerRef={labelsTriggerRef}
                                 />
                                 {hasTaskDates && (
                                     <TaskDates

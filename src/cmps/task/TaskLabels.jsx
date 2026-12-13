@@ -1,5 +1,5 @@
 import { useRef, useState } from "react"
-import { CloseIcon, LabelsIcon, PlusIcon } from "../../assets/icons/task-icons.jsx"
+import { CloseIcon, LabelsIcon, PlusIcon, ChevronDownIcon } from "../../assets/icons/task-icons.jsx"
 
 import { usePopoverPosition } from '../../customHooks/usePopoverPosition.js'
 import { usePopoverDismiss } from '../../customHooks/usePopoverDismiss.js'
@@ -36,8 +36,16 @@ function getLabelTextColor(color) {
     return whiteContrast > darkContrast ? '#fff' : '#172b4d'
 }
 
-export function TaskLabels({ labels = [], labelIds = [], onChange, onCreateLabel }) {
-    const [isOpen, setIsOpen] = useState(false)
+export function TaskLabels({
+    labels = [],
+    labelIds = [],
+    onChange,
+    onCreateLabel,
+    isOpen,
+    setIsOpen,
+    triggerRef
+}) {
+
     const [searchText, setSearchText] = useState('')
     const [isCreatingLabel, setIsCreatingLabel] = useState(false)
     const [newLabelTitle, setNewLabelTitle] = useState('')
@@ -45,7 +53,7 @@ export function TaskLabels({ labels = [], labelIds = [], onChange, onCreateLabel
     const [createError, setCreateError] = useState('')
 
 
-    const triggerRef = useRef(null)
+
     const popupRef = useRef(null)
 
     const pickerRef = usePopoverDismiss(isOpen, () => {
@@ -63,6 +71,11 @@ export function TaskLabels({ labels = [], labelIds = [], onChange, onCreateLabel
         (label.title || '').toLowerCase().includes(searchTerm)
     )
 
+    function onTogglePicker(ev) {
+        triggerRef.current = ev.currentTarget
+        setIsOpen(open => !open)
+        setIsCreatingLabel(false)
+    }
 
     function onToggleLabel(labelId) {
         const nextLabelIds = labelIds.includes(labelId)
@@ -95,7 +108,7 @@ export function TaskLabels({ labels = [], labelIds = [], onChange, onCreateLabel
 
     return <div className="task-detail-field task-attribute-picker task-labels-field" ref={pickerRef}>
         <span className="task-detail-label">Labels</span>
-        <div className="task-detail-options task-label-options" ref={triggerRef}>
+        <div className="task-detail-options task-label-options">
             {selectedLabels.map(label => (
                 <button
                     className="task-label-chip"
@@ -105,10 +118,7 @@ export function TaskLabels({ labels = [], labelIds = [], onChange, onCreateLabel
                     aria-label={`Open label options for ${label.title}`}
                     aria-haspopup="dialog"
                     aria-expanded={isOpen}
-                    onClick={() => {
-                        setIsOpen(true)
-                        setIsCreatingLabel(false)
-                    }}
+                    onClick={onTogglePicker}
                     style={label.color ? {
                         backgroundColor: label.color,
                         color: getLabelTextColor(label.color),
@@ -123,19 +133,16 @@ export function TaskLabels({ labels = [], labelIds = [], onChange, onCreateLabel
                 type="button"
                 aria-label={isOpen ? 'Close label picker' : 'Choose labels'}
                 aria-expanded={isOpen}
-                onClick={() => {
-                    setIsOpen(open => !open)
-                    setIsCreatingLabel(false)
-                }}
+                onClick={onTogglePicker}
             >{PlusIcon}</button>
         </div>
         {isOpen && (
-            <section 
-            className="task-toolbar-popover task-label-picker-panel"
-            ref={popupRef}
-            style={{ position: 'fixed', ...position }}
-            role="dialog" 
-            aria-label="Labels"
+            <section
+                className="task-toolbar-popover task-label-picker-panel"
+                ref={popupRef}
+                style={{ position: 'fixed', ...position }}
+                role="dialog"
+                aria-label="Labels"
             >
                 <header className="task-picker-header">
                     {isCreatingLabel && (
@@ -147,7 +154,7 @@ export function TaskLabels({ labels = [], labelIds = [], onChange, onCreateLabel
                                 setIsCreatingLabel(false)
                                 setCreateError('')
                             }}
-                        >‹</button>
+                        >{ChevronDownIcon}</button>
                     )}
                     <h3>{isCreatingLabel ? 'Create label' : 'Labels'}</h3>
                     <button

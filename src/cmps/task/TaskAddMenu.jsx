@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react"
 import { ChecklistIcon, ClockIcon, CloseIcon, LabelsIcon, MembersIcon, PlusIcon } from "../../assets/icons/task-icons.jsx"
 
-export function TaskAddMenu({ onSelectDates }) {
+export function TaskAddMenu({ onSelectDates, onSelectLabels }) {
     const [isOpen, setIsOpen] = useState(false)
     const menuRef = useRef(null)
     const triggerRef = useRef(null)
@@ -52,7 +52,15 @@ export function TaskAddMenu({ onSelectDates }) {
                     >{CloseIcon}</button>
                 </header>
                 <div className="options">
-                    <div className="option">
+
+                    <button
+                        className="option"
+                        type="button"
+                        onClick={() => {
+                            setIsOpen(false)
+                            onSelectLabels(triggerRef.current)
+                        }}
+                    >
                         <span className="icon" aria-hidden="true">
                             {LabelsIcon}
                         </span>
@@ -60,8 +68,8 @@ export function TaskAddMenu({ onSelectDates }) {
                             <strong>Labels</strong>
                             <small>Organize, categorize, and prioritize</small>
                         </span>
-                    </div>
-                    
+                    </button>
+
                     <button
                         className="option"
                         type="button"
