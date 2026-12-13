@@ -43,6 +43,7 @@ export function TaskDetails() {
     const checklists = task?.checklists || []
 
     const uploadTriggerRef = useRef(null)
+    const datesTriggerRef = useRef(null)
 
     useEffect(() => {
         function onKeyDown(ev) {
@@ -250,6 +251,11 @@ export function TaskDetails() {
         setIsOpen(isOpen && isSameTrigger ? false : true)
     }
 
+    function onOpenDates(trigger) {
+    datesTriggerRef.current = trigger
+    setIsDatesOpen(true)
+}
+
     return (
         <div
             className="modal-backdrop task-details-modal"
@@ -289,7 +295,7 @@ export function TaskDetails() {
 
                         <div className="modal-main-content">
                             <div className="modal-action-pills" role="group" aria-label="Task actions">
-                                <TaskAddMenu />
+                                <TaskAddMenu onSelectDates={onOpenDates} />
                                 {!hasTaskDates && (
                                     <TaskDates
                                         compact
@@ -301,6 +307,7 @@ export function TaskDetails() {
                                         onChange={onSaveFields}
                                         isOpen={isDatesOpen}
                                         setIsOpen={setIsDatesOpen}
+                                        triggerRef={datesTriggerRef}
                                     />
                                 )}
                                 <TaskChecklistAdd
@@ -357,6 +364,7 @@ export function TaskDetails() {
                                         onChange={onSaveFields}
                                         isOpen={isDatesOpen}
                                         setIsOpen={setIsDatesOpen}
+                                        triggerRef={datesTriggerRef}
                                     />
                                 )}
                             </div>

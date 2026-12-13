@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from "react"
 import { ChecklistIcon, ClockIcon, CloseIcon, LabelsIcon, MembersIcon, PlusIcon } from "../../assets/icons/task-icons.jsx"
 
-export function TaskAddMenu() {
+export function TaskAddMenu({ onSelectDates }) {
     const [isOpen, setIsOpen] = useState(false)
     const menuRef = useRef(null)
+    const triggerRef = useRef(null)
 
     useEffect(() => {
         if (!isOpen) return
@@ -35,6 +36,7 @@ export function TaskAddMenu() {
             aria-haspopup="dialog"
             aria-controls="task-add-menu-panel"
             onClick={() => setIsOpen(open => !open)}
+            ref={triggerRef}
         >
             <span className="task-add-menu-icon" aria-hidden="true">{PlusIcon}</span>
             Add
@@ -59,15 +61,24 @@ export function TaskAddMenu() {
                             <small>Organize, categorize, and prioritize</small>
                         </span>
                     </div>
-                    <div className="option">
+                    
+                    <button
+                        className="option"
+                        type="button"
+                        onClick={() => {
+                            setIsOpen(false)
+                            onSelectDates(triggerRef.current)
+                        }}
+                    >
                         <span className="icon" aria-hidden="true">
                             {ClockIcon}
                         </span>
                         <span>
                             <strong>Dates</strong>
-                            <small>Start dates, due dates, and reminders</small>
+                            <small>Start dates and due dates</small>
                         </span>
-                    </div>
+                    </button>
+
                     <div className="option">
                         <span className="icon" aria-hidden="true">
                             {ChecklistIcon}

@@ -1,4 +1,4 @@
-import { useRef, useState } from "react"
+import { useRef, useState, useEffect } from "react"
 import DatePicker from "react-datepicker"
 import { ChevronDownIcon, ClockIcon, CloseIcon } from "../../assets/icons/task-icons.jsx"
 import { usePopoverPosition } from '../../customHooks/usePopoverPosition'
@@ -15,8 +15,9 @@ export function TaskDates({
     compact = false,
     isOpen,
     setIsOpen,
+    triggerRef,
 }) {
-  
+
     const [activeDateType, setActiveDateType] = useState('due')
     const [draftStartDate, setDraftStartDate] = useState(startDate)
     const [draftDueDate, setDraftDueDate] = useState(dueDate)
@@ -24,7 +25,7 @@ export function TaskDates({
     const [draftRecurring, setDraftRecurring] = useState(recurring)
     const [draftReminder, setDraftReminder] = useState(reminder)
     const pickerRef = usePopoverDismiss(isOpen, () => setIsOpen(false))
-    const triggerRef = useRef(null)
+
 
     const popupRef = useRef(null)
     const popupPosition = usePopoverPosition(isOpen, triggerRef, popupRef)
@@ -36,11 +37,8 @@ export function TaskDates({
     today.setHours(0, 0, 0, 0)
     const isOverdue = Boolean(due && due < today)
 
-    function onTogglePicker() {
-        if (isOpen) {
-            setIsOpen(false)
-            return
-        }
+    useEffect(() => {
+        if (!isOpen) return
 
         setDraftStartDate(startDate)
         setDraftDueDate(dueDate)
@@ -48,9 +46,14 @@ export function TaskDates({
         setDraftRecurring(recurring || 'never')
         setDraftReminder(reminder || '1d')
         setActiveDateType('due')
+    }, [isOpen, startDate, dueDate, dueTime, recurring, reminder])
 
-        setIsOpen(true)
+
+    function onTogglePicker(ev) {
+        triggerRef.current = ev.currentTarget
+        setIsOpen(!isOpen)
     }
+
 
     function onSelectDate(date) {
         if (!date) return
@@ -96,7 +99,7 @@ export function TaskDates({
             aria-label={compact ? 'Open dates' : `Edit ${dueDate ? 'due date' : 'start date'}`}
             title={compact ? 'Open dates' : undefined}
             aria-expanded={isOpen}
-            ref={triggerRef}
+
             onClick={onTogglePicker}
         >
             {compact && <span className="task-due-date-icon" aria-hidden="true">{ClockIcon}</span>}

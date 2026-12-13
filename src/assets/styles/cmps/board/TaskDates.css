@@ -1,5 +1,8 @@
 .task-dates-field {
-    flex: 0 0 100%;
+    flex: 0 1 auto;
+    width: fit-content;
+    max-width: 100%;
+    min-width: 0;
 }
 
 .task-due-date-button {
@@ -219,7 +222,7 @@
     gap: 6px;
 }
 
-.task-date-setting-row > input[type="checkbox"] {
+.task-date-setting-row>input[type="checkbox"] {
     width: 16px;
     height: 16px;
     margin: 0;
@@ -329,6 +332,8 @@
     color: #172b4d;
     font: inherit;
     font-size: 12px;
+    width: fit-content;
+    align-self: flex-start;
 }
 
 .modal-action-pills .task-dates-field {

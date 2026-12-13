@@ -1,7 +1,7 @@
 .task-add-menu {
     position: relative;
 
-    & > button.task-add-menu-trigger {
+    &>button.task-add-menu-trigger {
         background: var(--board-surface);
         color: var(--board-muted-text);
 
@@ -74,7 +74,7 @@
             font-size: 1.375rem;
             line-height: 1;
 
-            & > svg {
+            &>svg {
                 display: block;
                 inline-size: 1rem;
                 block-size: 1rem;
@@ -89,6 +89,7 @@
     & .options {
         display: grid;
         gap: 0.125rem;
+
     }
 
     & .option {
@@ -97,10 +98,23 @@
         align-items: center;
         grid-template-columns: 2rem minmax(0, 1fr);
         gap: 0.5rem;
-        padding-block: 0.125rem;
+        padding: 0.125rem 0;
+        width: 100%;
+        margin: 0;
+        border: 0;
+        border-radius: 4px;
+        background: transparent;
+        text-align: left;
+        font: inherit;
+        color: inherit;
+        cursor: pointer;
+
+        &:hover {
+            background: var(--board-hover);
+        }
     }
 
-    & .option > .icon {
+    & .option>.icon {
         display: grid;
         inline-size: 2rem;
         block-size: 2rem;
@@ -133,7 +147,7 @@
         stroke: none;
     }
 
-    & .option > span:last-child {
+    & .option>span:last-child {
         min-inline-size: 0;
     }
 
