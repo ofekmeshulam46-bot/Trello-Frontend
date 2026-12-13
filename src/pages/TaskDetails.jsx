@@ -249,7 +249,7 @@ export function TaskDetails() {
         <div
             className="modal-backdrop task-details-modal"
             onPointerDown={ev => {
-                if (ev.target !== ev.currentTarget) return
+                if (ev.defaultPrevented || ev.target !== ev.currentTarget) return
 
                 if (isDatesOpen) {
                     setIsDatesOpen(false)

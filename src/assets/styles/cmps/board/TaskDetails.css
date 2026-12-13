@@ -226,32 +226,7 @@
     }
 }
 
-.task-header .task-remove-cover-btn {
-    position: absolute;
-    bottom: 12px;
-    right: 12px;
-    opacity: 0;
-    pointer-events: none;
-    margin: 0;
-    padding: 6px 12px;
-    border: 0;
-    border-radius: 4px;
-    background: #fff;
-    color: #172b4d;
-    font: inherit;
-    font-size: 12px;
-    cursor: pointer;
 
-    &:hover {
-        background: #f1f2f4;
-    }
-}
-
-.modal-header:hover .task-remove-cover-btn,
-.task-remove-cover-btn:focus-visible {
-    opacity: 1;
-    pointer-events: auto;
-}
 
 /* TaskDetails responsive layout */
 
@@ -291,39 +266,28 @@
     background: #f0f1f2;
 }
 
-.task-details-modal .modal-header:not(:has(.task-header.has-image)) {
+.task-details-modal .modal-header:not(:has(.has-image, .has-color)) {
     height: 56px;
     flex-basis: 56px;
     background: #fff;
 }
 
-.task-details-modal .modal-header .task-header:not(.has-image) {
+.task-details-modal .modal-header:has(.has-color) {
+    height: 116px;
+    flex-basis: 116px;
+}
+
+.task-details-modal .modal-header:has(.has-image) {
+    height: 160px;
+    flex-basis: 160px;
+}
+
+.task-details-modal .modal-header .task-header {
     height: 100%;
     min-height: 0;
-    background: #fff;
 }
 
 
-.task-cover-color-grid {
-    display: grid;
-    grid-template-columns: repeat(5, 1fr);
-    gap: 8px;
-}
-
-.task-cover-color {
-    width: 48px;
-    height: 32px;
-    border: none;
-    border-radius: 4px;
-    padding: 0;
-    margin: 0;
-    cursor: pointer;
-}
-
-.task-cover-color.selected {
-    outline: 2px solid #0c66e4;
-    outline-offset: 2px;
-}
 
 @media (max-width: 1096px) {
     .task-details-modal .modal-dialog {
