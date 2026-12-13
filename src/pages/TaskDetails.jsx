@@ -26,6 +26,7 @@ export function TaskDetails() {
     const [activeChecklistId, setActiveChecklistId] = useState('')
     const [isDatesOpen, setIsDatesOpen] = useState(false)
     const [isLabelsOpen, setIsLabelsOpen] = useState(false)
+    const [isMembersOpen, setIsMembersOpen] = useState(false)
 
     const navigate = useNavigate()
     const { boardId, taskId } = useParams()
@@ -46,6 +47,7 @@ export function TaskDetails() {
     const uploadTriggerRef = useRef(null)
     const datesTriggerRef = useRef(null)
     const labelsTriggerRef = useRef(null)
+    const membersTriggerRef = useRef(null)
 
     useEffect(() => {
         function onKeyDown(ev) {
@@ -263,6 +265,11 @@ export function TaskDetails() {
         setIsLabelsOpen(true)
     }
 
+    function onOpenMembers(trigger) {
+        membersTriggerRef.current = trigger
+        setIsMembersOpen(true)
+    }
+
     return (
         <div
             className="modal-backdrop task-details-modal"
@@ -305,6 +312,7 @@ export function TaskDetails() {
                                 <TaskAddMenu
                                     onSelectDates={onOpenDates}
                                     onSelectLabels={onOpenLabels}
+                                    onSelectMembers={onOpenMembers}
                                 />
                                 {!hasTaskDates && (
                                     <TaskDates
@@ -357,6 +365,9 @@ export function TaskDetails() {
                                     members={board?.members || []}
                                     memberIds={task.memberIds || []}
                                     onChange={memberIds => onSaveField('memberIds', memberIds)}
+                                    isOpen={isMembersOpen}
+                                    setIsOpen={setIsMembersOpen}
+                                    triggerRef={membersTriggerRef}
                                 />
                                 <TaskLabels
                                     labels={board?.labels || []}
