@@ -1,19 +1,23 @@
 import { useEffect, useRef, useState } from "react"
 import { CloseIcon, MembersIcon, PlusIcon } from "../../assets/icons/task-icons.jsx"
+import { usePopoverPosition } from '../../customHooks/usePopoverPosition.js'
+import { usePopoverDismiss } from '../../customHooks/usePopoverDismiss.js'
 
 export function TaskMembers({ members = [], memberIds = [], onChange }) {
     const [isOpen, setIsOpen] = useState(false)
     const [searchText, setSearchText] = useState('')
-    const pickerRef = useRef(null)
 
-    useEffect(() => {
-        if (!isOpen) return
-        function onPointerDown(ev) {
-            if (!pickerRef.current?.contains(ev.target)) setIsOpen(false)
-        }
-        document.addEventListener('pointerdown', onPointerDown)
-        return () => document.removeEventListener('pointerdown', onPointerDown)
-    }, [isOpen])
+    const triggerRef = useRef(null)
+    const popupRef = useRef(null)
+
+    const pickerRef = usePopoverDismiss(
+        isOpen, () => setIsOpen(false)
+    )
+
+    const position = usePopoverPosition(
+        isOpen, triggerRef, popupRef
+    )
+
 
     useEffect(() => {
         if (!isOpen) setSearchText('')
@@ -52,10 +56,17 @@ export function TaskMembers({ members = [], memberIds = [], onChange }) {
                 aria-label={isOpen ? 'Close member picker' : 'Choose members'}
                 aria-expanded={isOpen}
                 onClick={() => setIsOpen(open => !open)}
+                ref={triggerRef}
             >{PlusIcon}</button>
         </div>
         {isOpen && (
-            <section className="task-toolbar-popover task-member-picker" role="dialog" aria-label="Members">
+            <section 
+            className="task-toolbar-popover task-member-picker" 
+            ref={popupRef}
+            style={{ position: 'fixed', ...position }}
+            role="dialog" 
+            aria-label="Members"
+            >
                 <header className="task-picker-header">
                     <h3>Members</h3>
                     <button type="button" aria-label="Close member picker" onClick={() => setIsOpen(false)}>{CloseIcon}</button>

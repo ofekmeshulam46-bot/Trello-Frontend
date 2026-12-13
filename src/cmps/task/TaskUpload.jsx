@@ -1,12 +1,15 @@
 import { useEffect, useRef, useState } from 'react'
 import { uploadService } from '../../services/upload.service.js'
+import { usePopoverPosition } from '../../customHooks/usePopoverPosition.js'
 
-export function TaskUpload({ onUpload, onAttachLink, onClose }) {
+
+export function TaskUpload({ onUpload, onAttachLink, onClose, triggerRef }) {
     const [isUploading, setIsUploading] = useState(false)
     const [linkUrl, setLinkUrl] = useState('')
     const [displayText, setDisplayText] = useState('')
     const [error, setError] = useState('')
     const menuRef = useRef(null)
+    const position = usePopoverPosition(true, triggerRef, menuRef)
 
     useEffect(() => {
         function onPointerDown(ev) {
@@ -81,6 +84,7 @@ export function TaskUpload({ onUpload, onAttachLink, onClose }) {
         <section
             className="task-upload-popup"
             ref={menuRef}
+            style={position}
             role="dialog"
             aria-label="Attach to card"
         >

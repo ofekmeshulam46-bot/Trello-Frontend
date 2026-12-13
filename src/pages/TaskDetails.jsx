@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react"
+import { useEffect, useState, useRef } from "react"
 import { useSelector } from "react-redux"
 import { useNavigate, useParams } from "react-router-dom"
 import { saveBoard, saveTask } from "../store/actions/board.actions.js"
@@ -18,6 +18,7 @@ import { TaskUpload } from "../cmps/task/TaskUpload.jsx"
 import { TaskAttachments } from "../cmps/task/TaskAttachments.jsx"
 import { TaskChecklistAdd } from "../cmps/task/TaskChecklistAdd.jsx"
 import { getTaskActivity } from '../services/board/board.activity.js'
+
 
 export function TaskDetails() {
     const [saveError, setSaveError] = useState('')
@@ -40,6 +41,8 @@ export function TaskDetails() {
 
     const comments = task?.comments || []
     const checklists = task?.checklists || []
+
+    const uploadTriggerRef = useRef(null)
 
     useEffect(() => {
         function onKeyDown(ev) {
@@ -68,7 +71,7 @@ export function TaskDetails() {
         try {
             const activity = getTaskActivity(
                 group, task, fields,
-                 board.members || [],
+                board.members || [],
                 board.labels || [])
 
             console.log('fields:', fields, 'activity:', activity)
@@ -92,7 +95,7 @@ export function TaskDetails() {
             id: makeId(),
             ...fileData // מכיל url, originalName, format, resourceType, createdAt
         }
-        const updatedAttachments = [...(task.attachments || []), newAttachment]
+        const updatedAttachments = [newAttachment, ...(task.attachments || [])]
 
         const fields = { attachments: updatedAttachments }
 
@@ -102,7 +105,7 @@ export function TaskDetails() {
             fileData.format?.toLowerCase()
         )
 
-        if (isImage && imageUrl && !task.style?.backgroundImage) {
+        if (isImage && imageUrl && !task.style?.backgroundImage && !task.style?.backgroundColor) {
             fields.style = {
                 ...task.style,
                 backgroundImage: imageUrl
@@ -189,37 +192,59 @@ export function TaskDetails() {
     }
 
     async function onAddComment(commentText) {
-    const text = commentText.trim()
-    if (!text || !task || !group) return false
+        const text = commentText.trim()
+        if (!text || !task || !group) return false
 
-    if (!loggedInUser?._id) {
-        setSaveError('Please log in to add a comment.')
-        return false
-    }
-
-    const newComment = {
-        id: makeId(),
-        title: text,
-        createdAt: Date.now(),
-        byMember: {
-            _id: loggedInUser._id,
-            fullname: loggedInUser.fullname,
-            imgUrl: loggedInUser.imgUrl
+        if (!loggedInUser?._id) {
+            setSaveError('Please log in to add a comment.')
+            return false
         }
-    }
 
-    return onSaveFields({
-        comments: [...(task.comments || []), newComment]
-    })
-}
+        const newComment = {
+            id: makeId(),
+            title: text,
+            createdAt: Date.now(),
+            byMember: {
+                _id: loggedInUser._id,
+                fullname: loggedInUser.fullname,
+                imgUrl: loggedInUser.imgUrl
+            }
+        }
+
+        return onSaveFields({
+            comments: [...(task.comments || []), newComment]
+        })
+    }
 
     const activityItems = [
         ...comments.map(item => ({ ...item, txt: item.title, type: 'comment' })),
-        ...activities.map(item => ({...item, type: 'activity'}))
+        ...activities.map(item => ({ ...item, type: 'activity' }))
     ].sort((a, b) => b.createdAt - a.createdAt)
 
     if (!task) return null
 
+    function onSelectCoverColor(color) {
+        console.log('Selected cover color:', color)
+
+        return onSaveField('style', {
+            ...task.style,
+            backgroundColor: color,
+            backgroundImage: '',
+        })
+    }
+
+    function onRemoveCover() {
+        return onSaveField('style', {
+            ...task.style,
+            backgroundColor: '',
+            backgroundImage: '',
+        })
+    }
+
+    function onOpenUpload(ev) {
+        uploadTriggerRef.current = ev.currentTarget
+        setIsOpen(true)
+    }
     return (
         <div
             className="modal-backdrop task-details-modal"
@@ -240,10 +265,8 @@ export function TaskDetails() {
                         task={task}
                         group={group}
                         onClose={onClose}
-                        onRemoveCover={() => onSaveField('style', {
-                            ...(task.style || {}),
-                            backgroundImage: '',
-                        })}
+                        onRemoveCover={onRemoveCover}
+                        onSelectCoverColor={onSelectCoverColor}
                     />
                 </div>
 
@@ -290,7 +313,8 @@ export function TaskDetails() {
                                         title="Attachment"
                                         aria-haspopup="dialog"
                                         aria-expanded={isOpen}
-                                        onClick={() => setIsOpen(!isOpen)}
+                                        onClick={onOpenUpload}
+
                                     >
                                         <span aria-hidden="true">{AttachmentIcon}</span>
                                         Attachment
@@ -300,6 +324,7 @@ export function TaskDetails() {
                                             onUpload={onUpload}
                                             onAttachLink={onAttachLink}
                                             onClose={() => setIsOpen(false)}
+                                            triggerRef={uploadTriggerRef}
                                         />
                                     )}
                                 </div>
@@ -339,10 +364,11 @@ export function TaskDetails() {
                                 attachments={task.attachments || []}
                                 coverUrl={task.style?.backgroundImage || ''}
                                 onRemoveAttachment={onRemoveAttachment}
-                                onOpenUpload={() => setIsOpen(true)}
+                                onOpenUpload={onOpenUpload}
                                 onSetCover={url => onSaveField('style', {
                                     ...task.style,
-                                    backgroundImage: url
+                                    backgroundImage: url,
+                                    backgroundColor: '',
                                 })}
                             />
 

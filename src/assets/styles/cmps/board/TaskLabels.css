@@ -4,6 +4,7 @@
     max-width: calc(100vw - 20px);
     gap: 6px;
     padding: 0 10px 16px;
+    overflow-y: auto;
 }
 
 .task-label-picker-panel .task-label-create-trigger {
