@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react"
+import { useEffect, useState, useRef } from "react"
 import { useSelector } from "react-redux"
 import { useNavigate, useParams } from "react-router-dom"
 import { saveBoard, saveTask } from "../store/actions/board.actions.js"
@@ -18,6 +18,7 @@ import { TaskUpload } from "../cmps/task/TaskUpload.jsx"
 import { TaskAttachments } from "../cmps/task/TaskAttachments.jsx"
 import { TaskChecklistAdd } from "../cmps/task/TaskChecklistAdd.jsx"
 import { getTaskActivity } from '../services/board/board.activity.js'
+
 
 export function TaskDetails() {
     const [saveError, setSaveError] = useState('')
@@ -40,6 +41,8 @@ export function TaskDetails() {
 
     const comments = task?.comments || []
     const checklists = task?.checklists || []
+
+    const uploadTriggerRef = useRef(null)
 
     useEffect(() => {
         function onKeyDown(ev) {
@@ -92,7 +95,7 @@ export function TaskDetails() {
             id: makeId(),
             ...fileData // מכיל url, originalName, format, resourceType, createdAt
         }
-        const updatedAttachments = [newAttachment, ...(task.attachments || []) ]
+        const updatedAttachments = [newAttachment, ...(task.attachments || [])]
 
         const fields = { attachments: updatedAttachments }
 
@@ -238,6 +241,10 @@ export function TaskDetails() {
         })
     }
 
+    function onOpenUpload(ev) {
+        uploadTriggerRef.current = ev.currentTarget
+        setIsOpen(true)
+    }
     return (
         <div
             className="modal-backdrop task-details-modal"
@@ -306,7 +313,8 @@ export function TaskDetails() {
                                         title="Attachment"
                                         aria-haspopup="dialog"
                                         aria-expanded={isOpen}
-                                        onClick={() => setIsOpen(!isOpen)}
+                                        onClick={onOpenUpload}
+
                                     >
                                         <span aria-hidden="true">{AttachmentIcon}</span>
                                         Attachment
@@ -316,6 +324,7 @@ export function TaskDetails() {
                                             onUpload={onUpload}
                                             onAttachLink={onAttachLink}
                                             onClose={() => setIsOpen(false)}
+                                            triggerRef={uploadTriggerRef}
                                         />
                                     )}
                                 </div>
@@ -355,7 +364,7 @@ export function TaskDetails() {
                                 attachments={task.attachments || []}
                                 coverUrl={task.style?.backgroundImage || ''}
                                 onRemoveAttachment={onRemoveAttachment}
-                                onOpenUpload={() => setIsOpen(true)}
+                                onOpenUpload={onOpenUpload}
                                 onSetCover={url => onSaveField('style', {
                                     ...task.style,
                                     backgroundImage: url,
