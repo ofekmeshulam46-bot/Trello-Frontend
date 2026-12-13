@@ -2,6 +2,7 @@ import { makeId } from '../../services/util.service.js'
 import { boardService } from '../../services/board/index.js'
 import { store } from '../store'
 import { reorderGroups, reorderTasks, moveTaskBetweenGroups } from '../../services/board/board.drag-and-drop.js'
+import { createTaskActivity } from '../../services/board/board.activity.js'
 
 import {
     ADD_BOARD,
@@ -170,11 +171,8 @@ export async function addTask(boardId, groupId, taskTitle) {
 
         if (!board) throw new Error('Board not found')
 
-        const groupExists = board.groups.some(
-            group => group.id === groupId
-        )
-
-        if (!groupExists) throw new Error('Group not found')
+        const group = board.groups.find(group => group.id === groupId)
+        if(!group) throw new Error('Gtoup not found')
 
         const newTask = {
             id: makeId(),
@@ -202,7 +200,8 @@ export async function addTask(boardId, groupId, taskTitle) {
             groups: updatedGroups
         }
 
-        const savedBoard = await boardService.save(updatedBoard)
+        const activity = createTaskActivity('created this card', group, newTask)
+        const savedBoard = await boardService.save(updatedBoard, activity)
 
         store.dispatch(getCmdSetBoard(savedBoard))
 
