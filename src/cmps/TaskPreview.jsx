@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom"
 import PropTypes from "prop-types"
 import { removeTask } from "../store/actions/board.actions.js"
+import { DescriptionIcon } from "../assets/icons/BoardDetails/board-details-icons.jsx"
 
 export function TaskPreview({ task, labels = [], boardId, groupId }) {
   const taskLabels = labels.filter((label) => task.labelIds?.includes(label.id))
@@ -69,7 +70,7 @@ export function TaskPreview({ task, labels = [], boardId, groupId }) {
           <h3>{task.title}</h3>
 
           {task.description && (
-            <p className="task-description">{task.description}</p>
+            <p className="task-description">{DescriptionIcon}</p>
           )}
 
           {(hasValidDueDate ||
