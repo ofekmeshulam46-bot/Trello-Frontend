@@ -65,6 +65,14 @@ export function TaskActivity({ activityItems = [], onAddComment, saveError }) {
                                 <strong>{item.byMember?.fullname || 'A member'}</strong> {item.txt}
                             </p>
                             <time>{formatDate(item.createdAt)}</time>
+                            {item.imageUrl && (
+                                <img
+                                    className="task-activity-image"
+                                    src={item.imageUrl}
+                                    alt="Attached image"
+                                    loading="lazy"
+                                />
+                            )}
                         </div>
                     </article>
                 ))}

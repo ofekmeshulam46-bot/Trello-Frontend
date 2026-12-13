@@ -59,12 +59,21 @@ export function getTaskActivity(group, task, changes, members = [], labels = [])
             getCoverChangeText(prev || {}, next || {})
     }
 
-    const txt = getEntityChange(task, changes, rules)
+    const change = getEntityChange(task, changes, rules)
         || getDateChangeText(task, changes)
 
-    return txt
-        ? createTaskActivity(txt, group, { ...task, ...changes })
-        : null
+    if (!change) return null
+
+    const { txt, imageUrl } = typeof change === 'string'
+        ? { txt: change }
+        : change
+
+    const activity = createTaskActivity(txt, group, { ...task, ...changes })
+
+    if (imageUrl) activity.imageUrl = imageUrl
+    return activity
+
+
 }
 
 
@@ -145,15 +154,28 @@ function getChecklistChangeText(prev, next) {
 }
 
 function getAttachmentChangeText(prev, next) {
-    const prevIds = prev.map(item => item.id)
-    const nextIds = next.map(item => item.id)
-    const getName = item => item.originalName || item.url || 'attachment'
+    const added = next.find(item =>
+        !prev.some(old => old.id === item.id)
+    )
 
-    const added = getChangedNames(next, prevIds, nextIds, 'id', getName)
-    const removed = getChangedNames(prev, nextIds, prevIds, 'id', getName)
+    const removed = prev.find(item =>
+        !next.some(current => current.id === item.id)
+    )
 
-    if (added) return `attached "${added}"`
-    if (removed) return `removed attachment "${removed}"`
+    if (added) {
+        const isImage = ['jpg', 'jpeg', 'png', 'webp']
+            .includes(added.format?.toLowerCase())
+
+        return {
+            txt: `attached "${added.originalName || added.url || 'attachment'}"`,
+            imageUrl: isImage
+                ? added.url || added.secure_url
+                : null
+        }
+    }
+
+    if (removed)
+        return `removed attachment "${removed.originalName || removed.url || 'attachment'}"`
 
     return null
 }

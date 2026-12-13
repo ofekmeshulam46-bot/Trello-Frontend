@@ -358,7 +358,8 @@ export function TaskDetails() {
                                 onOpenUpload={() => setIsOpen(true)}
                                 onSetCover={url => onSaveField('style', {
                                     ...task.style,
-                                    backgroundImage: url
+                                    backgroundImage: url,
+                                    backgroundColor: '',
                                 })}
                             />
 
