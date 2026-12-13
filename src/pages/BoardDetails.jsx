@@ -36,6 +36,19 @@ export function BoardDetails() {
     }
 
     useEffect(() => {
+        
+        socketService.on(SOCKET_EVENT_REVIEW_ADDED, board => {
+            if (board._id !== boardId) return
+            console.log('GOT from socket update', board)
+            dispatch(getCmdSetBoard(board))
+        })
+
+        return () => {
+            socketService.off(SOCKET_EVENT_REVIEW_ADDED)
+        }
+    },[boardId, dispatch])
+
+    useEffect(() => {
         const boardDetailsEl = boardDetailsRef.current
         if (!boardDetailsEl) return
 
@@ -55,14 +68,6 @@ export function BoardDetails() {
         boardDetailsEl.style.backgroundPosition = 'center'
         boardDetailsEl.style.backgroundRepeat = 'no-repeat'
 
-        socketService.on(SOCKET_EVENT_REVIEW_ADDED, board => {
-            console.log('GOT from socket update', board)
-            dispatch(getCmdSetBoard(board))
-        })
-
-        return () => {
-            socketService.off(SOCKET_EVENT_REVIEW_ADDED)
-        }
     }, [backgroundImage])
 
     useEffect(() => {
