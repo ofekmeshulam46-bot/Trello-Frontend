@@ -3,6 +3,11 @@ import { CommentIcon } from "../../assets/icons/task-icons.jsx"
 
 export function TaskActivity({ activityItems = [], onAddComment, saveError }) {
     const [comment, setComment] = useState('')
+    const [showActivity, setShowActivity] = useState(true)
+
+    const visibleItems = showActivity
+        ? activityItems
+        : activityItems.filter(item => item.type === 'comment')
 
     async function onSubmitComment(ev) {
         ev.preventDefault()
@@ -25,6 +30,13 @@ export function TaskActivity({ activityItems = [], onAddComment, saveError }) {
         <>
             <div className="sidebar-header">
                 <h2><span aria-hidden="true">{CommentIcon}</span>Comments and activity</h2>
+                <button
+                    className="task-activity-toggle"
+                    type="button"
+                    onClick={() => setShowActivity(prev => !prev)}
+                >
+                    {showActivity ? 'Hide details' : 'Show details'}
+                </button>
             </div>
             <form className="comment-input-container" onSubmit={onSubmitComment}>
                 <textarea
@@ -33,7 +45,7 @@ export function TaskActivity({ activityItems = [], onAddComment, saveError }) {
                     value={comment}
                     onChange={ev => setComment(ev.target.value)}
                     onKeyDown={ev => {
-                        if(ev.key === 'Enter' && !ev.shiftKey) {
+                        if (ev.key === 'Enter' && !ev.shiftKey) {
                             ev.preventDefault()
                             ev.currentTarget.form?.requestSubmit()
                         }
@@ -43,7 +55,7 @@ export function TaskActivity({ activityItems = [], onAddComment, saveError }) {
                 {comment.trim() && <button type="submit">Save</button>}
             </form>
             <div className="activity-feed">
-                {activityItems.map(item => (
+                {visibleItems.map(item => (
                     <article className="task-activity-entry" key={item.id}>
                         <span className="task-activity-avatar">
                             {item.byMember?.fullname?.charAt(0).toUpperCase() || '?'}
@@ -56,7 +68,7 @@ export function TaskActivity({ activityItems = [], onAddComment, saveError }) {
                         </div>
                     </article>
                 ))}
-                {!activityItems.length && (
+                {!visibleItems.length && (
                     <p className="task-activity-empty">
                         Activity and comments will appear here.
                     </p>

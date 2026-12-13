@@ -20,6 +20,23 @@
     height: 16px;
 }
 
+.task-activity-toggle {
+    flex-shrink: 0;
+    margin: 0;
+    padding: 6px 10px;
+    border: none;
+    border-radius: 4px;
+    background: #091e420f;
+    color: #172b4d;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.task-activity-toggle:hover {
+    background: #091e4224;
+}
+
 .comment-input-container {
     display: flex;
     min-height: 30px;

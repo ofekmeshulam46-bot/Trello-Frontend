@@ -214,8 +214,8 @@ export function TaskDetails() {
 }
 
     const activityItems = [
-        ...comments.map(item => ({ ...item, txt: item.title })),
-        ...activities
+        ...comments.map(item => ({ ...item, txt: item.title, type: 'comment' })),
+        ...activities.map(item => ({...item, type: 'activity'}))
     ].sort((a, b) => b.createdAt - a.createdAt)
 
     if (!task) return null
