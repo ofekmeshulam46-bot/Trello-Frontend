@@ -242,9 +242,14 @@ export function TaskDetails() {
     }
 
     function onOpenUpload(ev) {
+        const isSameTrigger =
+            uploadTriggerRef.current === ev.currentTarget
+
         uploadTriggerRef.current = ev.currentTarget
-        setIsOpen(true)
+
+        setIsOpen(isOpen && isSameTrigger ? false : true)
     }
+
     return (
         <div
             className="modal-backdrop task-details-modal"
