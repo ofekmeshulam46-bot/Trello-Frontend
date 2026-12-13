@@ -5,7 +5,7 @@ import { getCmdSetBoard, loadBoard, saveBoard, addBoardMember, removeBoardMember
 import { GroupList } from '../cmps/GroupList'
 import { Outlet } from 'react-router-dom'
 import { StarIcon } from '../assets/icons/main-icons/star-icon.jsx'
-import { SOCKET_EVENT_REVIEW_ADDED } from '../services/socket.service.js'
+import { SOCKET_EVENT_REVIEW_ADDED, socketService } from '../services/socket.service.js'
 import { loadUsers } from '../store/actions/user.actions'
 import { BoardFilter } from '../cmps/BoardFilter.jsx'
 import { userService } from '../services/user'
