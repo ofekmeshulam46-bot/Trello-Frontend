@@ -51,6 +51,7 @@ export function GroupPreview({
   onTaskDragEnd,
   onDropTask,
   onPreviewTaskMove,
+  isFilterActive = false,
 }) {
   const tasks = group.tasks
   const [isEditing, setIsEditing] = useState(false)
@@ -79,6 +80,7 @@ export function GroupPreview({
     maxHeight: 0,
   })
   useEffect(() => {
+    if (isFilterActive) return
     const element = groupElementRef.current
     const dragHandle = groupTitleRef.current
     if (!element || !dragHandle) return
@@ -96,7 +98,7 @@ export function GroupPreview({
       onDragStart: () => onGroupDragStart(group.id),
       onDrop: onGroupDragEnd,
     })
-  }, [group.id, isEditing, onGroupDragEnd, onGroupDragStart])
+  }, [group.id, isEditing, onGroupDragEnd, onGroupDragStart, isFilterActive])
 
   // Close add-task form when clicking outside
   useEffect(() => {
@@ -502,6 +504,7 @@ export function GroupPreview({
 
       <div className="list-main">
         <TaskList
+          isFilterActive={isFilterActive}
           tasks={tasks}
           labels={labels}
           boardId={boardId}

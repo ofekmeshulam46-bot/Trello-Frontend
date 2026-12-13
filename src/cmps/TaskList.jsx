@@ -17,11 +17,13 @@ export function TaskList({
     onTaskDragEnd,
     onDropTask,
     onPreviewTaskMove,
+    isFilterActive = false,
 }) {
     const groupCardsRef = useRef(null)
     const taskListRef = useRef(null)
 
     useEffect(() => {
+        if (isFilterActive) return
         const groupCards = groupCardsRef.current
         const taskList = taskListRef.current
         if (!groupCards || !taskList) return
@@ -134,6 +136,7 @@ export function TaskList({
         onTaskDragEnd,
         onTaskDragStart,
         tasks,
+        isFilterActive,
     ])
 
     return (
