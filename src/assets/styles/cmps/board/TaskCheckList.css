@@ -11,6 +11,7 @@
     max-width: calc(100vw - 24px);
     gap: 8px;
     padding: 12px;
+    overflow-y: auto;
 }
 
 .task-item-menu {
@@ -38,7 +39,8 @@
 
 .task-checklist-create-header button {
     position: absolute;
-    top: 0;
+    top: 50%;
+    transform: translateY(-50%);
     right: 0;
     display: grid;
     width: 24px;
@@ -50,6 +52,7 @@
     background: transparent;
     color: #44546f;
     cursor: pointer;
+    padding: 0;
 }
 
 .task-checklist-create-header button:hover {
@@ -57,8 +60,9 @@
 }
 
 .task-checklist-create-header button svg {
-    width: 14px;
-    height: 14px;
+    display: block;
+    width: 16px;
+    height: 16px;
 }
 
 .task-checklist-create-popover>label {

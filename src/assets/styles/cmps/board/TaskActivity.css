@@ -134,3 +134,13 @@
 .task-save-error {
     color: #ae2e24;
 }
+
+
+.task-activity-image {
+    display: block;
+    width: 100%;
+    max-width: 320px;
+    height: auto;
+    margin-top: 8px;
+    border-radius: 4px;
+}

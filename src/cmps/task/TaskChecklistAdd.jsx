@@ -1,10 +1,11 @@
-import { useState } from "react"
+import { useState, useRef } from "react"
 import { usePopoverDismiss } from '../../customHooks/usePopoverDismiss.js'
 import { makeId } from "../../services/util.service.js"
 import {
     ChecklistIcon,
     CloseIcon,
 } from "../../assets/icons/task-icons.jsx"
+import { usePopoverPosition } from '../../customHooks/usePopoverPosition.js'
 
 export function TaskChecklistAdd({ checklists = [], onSave, onOpen, onCreated }) {
     const [isAddChecklistOpen, setIsAddChecklistOpen] = useState(false)
@@ -18,6 +19,12 @@ export function TaskChecklistAdd({ checklists = [], onSave, onOpen, onCreated })
         () => setIsAddChecklistOpen(false)
     )
 
+    const triggerRef = useRef(null)
+    const popupRef = useRef(null)
+
+    const position = usePopoverPosition(
+        isAddChecklistOpen, triggerRef, popupRef
+    )
 
     function onOpenChecklist() {
         if (isAddChecklistOpen) {
@@ -71,6 +78,7 @@ export function TaskChecklistAdd({ checklists = [], onSave, onOpen, onCreated })
                 aria-haspopup="dialog"
                 aria-expanded={isAddChecklistOpen}
                 onClick={onOpenChecklist}
+                ref={triggerRef}
             >
                 <span aria-hidden="true">{ChecklistIcon}</span>
                 Checklist
@@ -81,6 +89,8 @@ export function TaskChecklistAdd({ checklists = [], onSave, onOpen, onCreated })
                     role="dialog"
                     aria-label="Add checklist"
                     onSubmit={onCreateChecklist}
+                    ref={popupRef}
+                    style={{ position: 'fixed', ...position }}
                 >
                     <header className="task-checklist-create-header">
                         <h3>Add checklist</h3>
@@ -122,9 +132,9 @@ export function TaskChecklistAdd({ checklists = [], onSave, onOpen, onCreated })
                             {checklistCreateError}
                         </p>
                     )}
-                    <button 
-                    className="task-primary-btn task-checklist-create-submit" 
-                    type="submit">
+                    <button
+                        className="task-primary-btn task-checklist-create-submit"
+                        type="submit">
                         Add
                     </button>
                 </form>

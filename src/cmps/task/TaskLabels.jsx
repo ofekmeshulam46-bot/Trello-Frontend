@@ -1,5 +1,8 @@
-import { useEffect, useRef, useState } from "react"
+import { useRef, useState } from "react"
 import { CloseIcon, LabelsIcon, PlusIcon } from "../../assets/icons/task-icons.jsx"
+
+import { usePopoverPosition } from '../../customHooks/usePopoverPosition.js'
+import { usePopoverDismiss } from '../../customHooks/usePopoverDismiss.js'
 
 const LABEL_COLORS = [
     '#baf3db', '#f8e6a0', '#ffe2bd', '#ffd5d2', '#dfd2fd',
@@ -40,19 +43,19 @@ export function TaskLabels({ labels = [], labelIds = [], onChange, onCreateLabel
     const [newLabelTitle, setNewLabelTitle] = useState('')
     const [newLabelColor, setNewLabelColor] = useState('')
     const [createError, setCreateError] = useState('')
-    const pickerRef = useRef(null)
 
-    useEffect(() => {
-        if (!isOpen) return
-        function onPointerDown(ev) {
-            if (!pickerRef.current?.contains(ev.target)) {
-                setIsOpen(false)
-                setIsCreatingLabel(false)
-            }
-        }
-        document.addEventListener('pointerdown', onPointerDown)
-        return () => document.removeEventListener('pointerdown', onPointerDown)
-    }, [isOpen])
+
+    const triggerRef = useRef(null)
+    const popupRef = useRef(null)
+
+    const pickerRef = usePopoverDismiss(isOpen, () => {
+        setIsOpen(false)
+        setIsCreatingLabel(false)
+    })
+
+    const position = usePopoverPosition(
+        isOpen, triggerRef, popupRef
+    )
 
     const selectedLabels = labels.filter(label => labelIds.includes(label.id))
     const searchTerm = searchText.trim().toLowerCase()
@@ -92,7 +95,7 @@ export function TaskLabels({ labels = [], labelIds = [], onChange, onCreateLabel
 
     return <div className="task-detail-field task-attribute-picker task-labels-field" ref={pickerRef}>
         <span className="task-detail-label">Labels</span>
-        <div className="task-detail-options task-label-options">
+        <div className="task-detail-options task-label-options" ref={triggerRef}>
             {selectedLabels.map(label => (
                 <button
                     className="task-label-chip"
@@ -111,7 +114,7 @@ export function TaskLabels({ labels = [], labelIds = [], onChange, onCreateLabel
                         color: getLabelTextColor(label.color),
                     } : undefined}
                 >
-                   
+
                     {label.title}
                 </button>
             ))}
@@ -127,7 +130,13 @@ export function TaskLabels({ labels = [], labelIds = [], onChange, onCreateLabel
             >{PlusIcon}</button>
         </div>
         {isOpen && (
-            <section className="task-toolbar-popover task-label-picker-panel" role="dialog" aria-label="Labels">
+            <section 
+            className="task-toolbar-popover task-label-picker-panel"
+            ref={popupRef}
+            style={{ position: 'fixed', ...position }}
+            role="dialog" 
+            aria-label="Labels"
+            >
                 <header className="task-picker-header">
                     {isCreatingLabel && (
                         <button
@@ -230,7 +239,7 @@ export function TaskLabels({ labels = [], labelIds = [], onChange, onCreateLabel
                                             color: getLabelTextColor(label.color || '#dfe1e6'),
                                         }}
                                     >
-                                        
+
                                         {label.title}
                                     </span>
                                 </label>

@@ -45,6 +45,7 @@
     max-width: calc(100vw - 20px);
     gap: 6px;
     padding: 0 10px 16px;
+    overflow-y: auto;
 }
 
 .task-picker-header {
@@ -70,7 +71,8 @@
 
 .task-picker-header button {
     position: absolute;
-    top: 0;
+    top: 50%;
+    transform: translateY(-50%);
     right: 0;
     display: grid;
     width: 30px;
@@ -83,6 +85,13 @@
     color: #44546f;
     font-size: 21px;
     line-height: 1;
+    padding: 0;
+}
+
+.task-picker-header button svg {
+    display: block;
+    width: 16px;
+    height: 16px;
 }
 
 .task-member-picker .task-picker-header button,
