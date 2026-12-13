@@ -20,7 +20,11 @@ function getById(boardId) {
     return httpService.get(`board/${boardId}`)
 }
 
-function save(board) {
+function save(board, activity = null) {
+    if (activity) {
+        const { activities, ...boardToSave } = board
+        board = {...boardToSave, activity}
+    }
     if (board._id) {
         return httpService.put(`board/${board._id}`, board)
     }

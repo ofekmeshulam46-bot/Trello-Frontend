@@ -50,7 +50,13 @@ function remove(boardId) {
   return storageService.remove(STORAGE_KEY, boardId)
 }
 
-function save(board) {
+function save(board, activity = null) {
+  if (activity) {
+    board = {
+        ...board,
+        activities: [activity, ...(board.activities || [])]
+    }
+  }
   if (board._id) return storageService.put(STORAGE_KEY, board)
   return storageService.post(STORAGE_KEY, {
     ...board,
