@@ -230,6 +230,15 @@ export function TaskQuickEdit({
             return
         }
 
+        if (action === 'members') {
+            membersTriggerRef.current = trigger
+            setActiveAction(isMembersOpen ? '' : 'members')
+            setIsMembersOpen(!isMembersOpen)
+            setIsLabelsOpen(false)
+            setIsDatesOpen(false)
+            return
+        }
+
         setActiveAction(currentAction => currentAction === action ? '' : action)
         setIsLabelsOpen(false)
         setIsMembersOpen(false)
@@ -426,7 +435,7 @@ export function TaskQuickEdit({
                         </div>
                     )}
                     {activeAction === 'members' && (
-                        <div className="task-quick-edit-feature">
+                       
                             <TaskMembers
                                 members={members}
                                 memberIds={currentTask.memberIds || []}
@@ -434,20 +443,21 @@ export function TaskQuickEdit({
                                 isOpen={isMembersOpen}
                                 setIsOpen={setIsMembersOpen}
                                 triggerRef={membersTriggerRef}
+                                pickerOnly={true}
                             />
-                        </div>
+                      
                     )}
                     {activeAction === 'cover' && (
-                        <div className="task-quick-edit-feature">
+                       
                             <TaskCover
                                 selectedColor={currentTask.style?.backgroundColor}
                                 onSelectColor={onSelectCoverColor}
                                 onRemoveCover={onRemoveCover}
                             />
-                        </div>
+                       
                     )}
                     {activeAction === 'dates' && (
-                        <div className="task-quick-edit-feature">
+                        
                             <TaskDates
                                 dueDate={currentTask.dueDate || ''}
                                 startDate={currentTask.startDate || ''}
@@ -459,7 +469,7 @@ export function TaskQuickEdit({
                                 setIsOpen={setIsDatesOpen}
                                 triggerRef={datesTriggerRef}
                             />
-                        </div>
+                       
                     )}
                 </div>
             </div>

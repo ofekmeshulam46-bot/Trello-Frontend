@@ -9,7 +9,8 @@ export function TaskMembers({
     onChange,
     isOpen,
     setIsOpen,
-    triggerRef
+    triggerRef,
+    pickerOnly = false
 }) {
 
     const [searchText, setSearchText] = useState('')
@@ -17,9 +18,11 @@ export function TaskMembers({
 
     const popupRef = useRef(null)
 
-    const pickerRef = usePopoverDismiss(
-        isOpen, () => setIsOpen(false)
-    )
+   const pickerRef = usePopoverDismiss(
+    isOpen,
+    () => setIsOpen(false),
+    triggerRef
+)
 
     const position = usePopoverPosition(
         isOpen, triggerRef, popupRef
@@ -51,25 +54,27 @@ export function TaskMembers({
     }
 
     return <div className="task-detail-field task-attribute-picker task-members-field" ref={pickerRef}>
-        <span className="task-detail-label">Members</span>
-        <div className="task-detail-options">
-            {selectedMembers.map(member => (
-                <span
-                    className="task-member-avatar"
-                    key={member._id}
-                    title={member.fullname}
-                >
-                    {member.fullname?.charAt(0).toUpperCase() || '?'}
-                </span>
-            ))}
-            <button
-                className="task-add-option"
-                type="button"
-                aria-label={isOpen ? 'Close member picker' : 'Choose members'}
-                aria-expanded={isOpen}
-                onClick={onTogglePicker}
-            >{PlusIcon}</button>
-        </div>
+        {!pickerOnly && <>
+            <span className="task-detail-label">Members</span>
+            <div className="task-detail-options">
+                {selectedMembers.map(member => (
+                    <span
+                        className="task-member-avatar"
+                        key={member._id}
+                        title={member.fullname}
+                    >
+                        {member.fullname?.charAt(0).toUpperCase() || '?'}
+                    </span>
+                ))}
+                <button
+                    className="task-add-option"
+                    type="button"
+                    aria-label={isOpen ? 'Close member picker' : 'Choose members'}
+                    aria-expanded={isOpen}
+                    onClick={onTogglePicker}
+                >{PlusIcon}</button>
+            </div>
+        </>}
         {isOpen && (
             <section
                 className="task-toolbar-popover task-member-picker"
