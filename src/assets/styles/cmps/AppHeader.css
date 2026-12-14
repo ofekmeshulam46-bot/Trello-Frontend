@@ -256,3 +256,7 @@
   z-index: 3000;
   overflow: visible;
 }
+
+.app-header .mobile-app-menu {
+    display: none;
+}

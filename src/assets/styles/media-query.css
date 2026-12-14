@@ -93,6 +93,7 @@
     }
 }
 
+
 @media (max-width: 600px) {
     .home {
         & .home-main {
@@ -294,5 +295,46 @@
     .task-description-section .task-description-editor-frame textarea {
         min-height: 160px;
         padding: 20px;
+    }
+}
+
+@media (max-width: 600px) {
+    .app-header.board-page-header,
+    .app-header.boards-page-header {
+        grid-template-columns: 32px auto minmax(0, 1fr) auto;
+    }
+
+    .app-header .mobile-app-menu {
+        display: block;
+    }
+
+    .mobile-app-menu summary {
+        display: grid;
+        width: 32px;
+        height: 32px;
+        place-items: center;
+        border-radius: 4px;
+        list-style: none;
+        cursor: pointer;
+    }
+
+    .mobile-app-menu summary::-webkit-details-marker {
+        display: none;
+    }
+
+    .mobile-app-menu-panel {
+        position: absolute;
+        top: 100%;
+        left: 8px;
+        width: min(344px, calc(100vw - 16px));
+        border: 1px solid var(--board-border);
+        border-radius: 8px;
+        background: var(--board-surface);
+        box-shadow: 0 8px 16px #091e4240;
+        overflow: hidden;
+    }
+
+    .mobile-app-menu-panel .sidebar-workspaces {
+        display: none;
     }
 }
