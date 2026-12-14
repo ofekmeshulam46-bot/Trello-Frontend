@@ -19,6 +19,8 @@ import { TaskCover } from './task/TaskCover.jsx'
 import { TaskDates } from './task/TaskDates.jsx'
 import { TaskLabels } from './task/TaskLabels.jsx'
 import { TaskMembers } from './task/TaskMembers.jsx'
+import { usePopoverPosition } from '../customHooks/usePopoverPosition.js'
+import { usePopoverDismiss } from '../customHooks/usePopoverDismiss.js'
 
 const QUICK_EDIT_ACTIONS = [
     { id: 'open', label: 'Open card' },
@@ -52,6 +54,19 @@ export function TaskQuickEdit({
     const labelsTriggerRef = useRef(null)
     const membersTriggerRef = useRef(null)
     const datesTriggerRef = useRef(null)
+    const coverTriggerRef = useRef(null)
+
+    const coverPickerRef = usePopoverDismiss(
+        activeAction === 'cover',
+        () => setActiveAction(''),
+        coverTriggerRef
+    )
+
+    const coverPosition = usePopoverPosition(
+        activeAction === 'cover',
+        coverTriggerRef,
+        coverPickerRef
+    )
     const board = useSelector(storeState => storeState.boardModule.board)
     const currentGroup = board?.groups.find(group => group.id === groupId)
     const currentTask = currentGroup?.tasks.find(item => item.id === task.id) || task
@@ -62,6 +77,8 @@ export function TaskQuickEdit({
     )
     const dueDate = currentTask.dueDate ? new Date(currentTask.dueDate) : null
     const hasValidDueDate = dueDate && !Number.isNaN(dueDate.getTime())
+
+
 
     useEffect(() => {
         titleInputRef.current?.focus()
@@ -221,6 +238,10 @@ export function TaskQuickEdit({
     }
 
     function onToggleAction(action, trigger) {
+        if (action === 'cover') {
+            coverTriggerRef.current = trigger
+        }
+
         if (action === 'labels') {
             labelsTriggerRef.current = trigger
             setActiveAction(isLabelsOpen ? '' : 'labels')
@@ -457,13 +478,19 @@ export function TaskQuickEdit({
 
                     )}
                     {activeAction === 'cover' && (
-
-                        <TaskCover
-                            selectedColor={currentTask.style?.backgroundColor}
-                            onSelectColor={onSelectCoverColor}
-                            onRemoveCover={onRemoveCover}
-                        />
-
+                        <section
+                            className="task-toolbar-popover"
+                            ref={coverPickerRef}
+                            style={{ position: 'fixed', ...coverPosition }}
+                            role="dialog"
+                            aria-label="Cover"
+                        >
+                            <TaskCover
+                                selectedColor={currentTask.style?.backgroundColor}
+                                onSelectColor={onSelectCoverColor}
+                                onRemoveCover={onRemoveCover}
+                            />
+                        </section>
                     )}
                     {activeAction === 'dates' && (
 
