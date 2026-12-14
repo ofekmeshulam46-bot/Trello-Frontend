@@ -16,6 +16,7 @@ export function TaskDates({
     isOpen,
     setIsOpen,
     triggerRef,
+    pickerOnly = false,
 }) {
 
     const [activeDateType, setActiveDateType] = useState('due')
@@ -24,7 +25,7 @@ export function TaskDates({
     const [draftDueTime, setDraftDueTime] = useState(dueTime)
     const [draftRecurring, setDraftRecurring] = useState(recurring)
     const [draftReminder, setDraftReminder] = useState(reminder)
-    const pickerRef = usePopoverDismiss(isOpen, () => setIsOpen(false))
+    const pickerRef = usePopoverDismiss(isOpen, () => setIsOpen(false), triggerRef)
 
 
     const popupRef = useRef(null)
@@ -92,21 +93,23 @@ export function TaskDates({
         className={`task-detail-field task-attribute-picker task-dates-field${compact ? ' task-dates-field-compact' : ''}`}
         ref={pickerRef}
     >
-        {!compact && <span className="task-detail-label">{dueDate ? 'Due date' : 'Start date'}</span>}
-        <button
-            className="task-due-date-button"
-            type="button"
-            aria-label={compact ? 'Open dates' : `Edit ${dueDate ? 'due date' : 'start date'}`}
-            title={compact ? 'Open dates' : undefined}
-            aria-expanded={isOpen}
+        {!pickerOnly && <>
+            {!compact && <span className="task-detail-label">{dueDate ? 'Due date' : 'Start date'}</span>}
+            <button
+                className="task-due-date-button"
+                type="button"
+                aria-label={compact ? 'Open dates' : `Edit ${dueDate ? 'due date' : 'start date'}`}
+                title={compact ? 'Open dates' : undefined}
+                aria-expanded={isOpen}
 
-            onClick={onTogglePicker}
-        >
-            {compact && <span className="task-due-date-icon" aria-hidden="true">{ClockIcon}</span>}
-            <span>{compact ? (formattedDate || 'Dates') : (formattedDate || 'Set due date')}</span>
-            {isOverdue && <span className="task-due-date-overdue">Overdue</span>}
-            {!compact && <span className="task-due-date-chevron" aria-hidden="true">{ChevronDownIcon}</span>}
-        </button>
+                onClick={onTogglePicker}
+            >
+                {compact && <span className="task-due-date-icon" aria-hidden="true">{ClockIcon}</span>}
+                <span>{compact ? (formattedDate || 'Dates') : (formattedDate || 'Set due date')}</span>
+                {isOverdue && <span className="task-due-date-overdue">Overdue</span>}
+                {!compact && <span className="task-due-date-chevron" aria-hidden="true">{ChevronDownIcon}</span>}
+            </button>
+        </>}
         {isOpen && (
             <div
                 className="task-toolbar-popover task-date-picker"

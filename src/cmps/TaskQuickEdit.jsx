@@ -239,6 +239,15 @@ export function TaskQuickEdit({
             return
         }
 
+        if (action === 'dates') {
+            datesTriggerRef.current = trigger
+            setActiveAction(isDatesOpen ? '' : 'dates')
+            setIsDatesOpen(!isDatesOpen)
+            setIsLabelsOpen(false)
+            setIsMembersOpen(false)
+            return
+        }
+
         setActiveAction(currentAction => currentAction === action ? '' : action)
         setIsLabelsOpen(false)
         setIsMembersOpen(false)
@@ -435,41 +444,42 @@ export function TaskQuickEdit({
                         </div>
                     )}
                     {activeAction === 'members' && (
-                       
-                            <TaskMembers
-                                members={members}
-                                memberIds={currentTask.memberIds || []}
-                                onChange={memberIds => onSaveFields({ memberIds })}
-                                isOpen={isMembersOpen}
-                                setIsOpen={setIsMembersOpen}
-                                triggerRef={membersTriggerRef}
-                                pickerOnly={true}
-                            />
-                      
+
+                        <TaskMembers
+                            members={members}
+                            memberIds={currentTask.memberIds || []}
+                            onChange={memberIds => onSaveFields({ memberIds })}
+                            isOpen={isMembersOpen}
+                            setIsOpen={setIsMembersOpen}
+                            triggerRef={membersTriggerRef}
+                            pickerOnly={true}
+                        />
+
                     )}
                     {activeAction === 'cover' && (
-                       
-                            <TaskCover
-                                selectedColor={currentTask.style?.backgroundColor}
-                                onSelectColor={onSelectCoverColor}
-                                onRemoveCover={onRemoveCover}
-                            />
-                       
+
+                        <TaskCover
+                            selectedColor={currentTask.style?.backgroundColor}
+                            onSelectColor={onSelectCoverColor}
+                            onRemoveCover={onRemoveCover}
+                        />
+
                     )}
                     {activeAction === 'dates' && (
-                        
-                            <TaskDates
-                                dueDate={currentTask.dueDate || ''}
-                                startDate={currentTask.startDate || ''}
-                                dueTime={currentTask.dueTime || ''}
-                                recurring={currentTask.recurring || 'never'}
-                                reminder={currentTask.reminder || '1d'}
-                                onChange={onSaveFields}
-                                isOpen={isDatesOpen}
-                                setIsOpen={setIsDatesOpen}
-                                triggerRef={datesTriggerRef}
-                            />
-                       
+
+                        <TaskDates
+                            dueDate={currentTask.dueDate || ''}
+                            startDate={currentTask.startDate || ''}
+                            dueTime={currentTask.dueTime || ''}
+                            recurring={currentTask.recurring || 'never'}
+                            reminder={currentTask.reminder || '1d'}
+                            onChange={onSaveFields}
+                            isOpen={isDatesOpen}
+                            setIsOpen={setIsDatesOpen}
+                            triggerRef={datesTriggerRef}
+                            pickerOnly={true}
+                        />
+
                     )}
                 </div>
             </div>
