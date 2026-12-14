@@ -1,6 +1,8 @@
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
 import { uploadService } from '../../services/upload.service.js'
 import { usePopoverPosition } from '../../customHooks/usePopoverPosition.js'
+import { usePopoverDismiss } from '../../customHooks/usePopoverDismiss.js'
+import { CloseIcon } from '../../assets/icons/task-icons.jsx'
 
 
 export function TaskUpload({ onUpload, onAttachLink, onClose, triggerRef }) {
@@ -8,28 +10,11 @@ export function TaskUpload({ onUpload, onAttachLink, onClose, triggerRef }) {
     const [linkUrl, setLinkUrl] = useState('')
     const [displayText, setDisplayText] = useState('')
     const [error, setError] = useState('')
-    const menuRef = useRef(null)
+
+    const menuRef = usePopoverDismiss(true, onClose, triggerRef)
+
     const position = usePopoverPosition(true, triggerRef, menuRef)
 
-    useEffect(() => {
-        function onPointerDown(ev) {
-            if (!menuRef.current?.contains(ev.target)) onClose()
-        }
-
-        function onKeyDown(ev) {
-            if (ev.key === 'Escape') {
-                ev.stopPropagation()
-                onClose()
-            }
-        }
-
-        document.addEventListener('pointerdown', onPointerDown)
-        document.addEventListener('keydown', onKeyDown, true)
-        return () => {
-            document.removeEventListener('pointerdown', onPointerDown)
-            document.removeEventListener('keydown', onKeyDown, true)
-        }
-    }, [onClose])
 
     async function handleFileChange(ev) {
         const file = ev.target.files[0]
@@ -90,7 +75,13 @@ export function TaskUpload({ onUpload, onAttachLink, onClose, triggerRef }) {
         >
             <header className="task-upload-header">
                 <h2>Attachment</h2>
-                <button type="button" aria-label="Close attachment menu" onClick={onClose}>×</button>
+                <button
+                    type="button"
+                    aria-label="Close attachment menu"
+                    onClick={onClose}
+                >
+                    {CloseIcon}
+                </button>
             </header>
 
             <div className="task-upload-content">

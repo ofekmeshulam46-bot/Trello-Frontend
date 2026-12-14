@@ -1,9 +1,16 @@
 import { useEffect, useRef, useState } from "react"
-import { ChecklistIcon, ClockIcon, CloseIcon, LabelsIcon, MembersIcon, PlusIcon } from "../../assets/icons/task-icons.jsx"
+import { ChecklistIcon, ClockIcon, CloseIcon, LabelsIcon, MembersIcon, PlusIcon, AttachmentIcon } from "../../assets/icons/task-icons.jsx"
 
-export function TaskAddMenu() {
+export function TaskAddMenu({
+    onSelectDates,
+    onSelectLabels,
+    onSelectMembers,
+    onSelectChecklist,
+    onSelectAttachment
+}) {
     const [isOpen, setIsOpen] = useState(false)
     const menuRef = useRef(null)
+    const triggerRef = useRef(null)
 
     useEffect(() => {
         if (!isOpen) return
@@ -35,6 +42,7 @@ export function TaskAddMenu() {
             aria-haspopup="dialog"
             aria-controls="task-add-menu-panel"
             onClick={() => setIsOpen(open => !open)}
+            ref={triggerRef}
         >
             <span className="task-add-menu-icon" aria-hidden="true">{PlusIcon}</span>
             Add
@@ -50,7 +58,15 @@ export function TaskAddMenu() {
                     >{CloseIcon}</button>
                 </header>
                 <div className="options">
-                    <div className="option">
+
+                    <button
+                        className="option"
+                        type="button"
+                        onClick={() => {
+                            setIsOpen(false)
+                            onSelectLabels(triggerRef.current)
+                        }}
+                    >
                         <span className="icon" aria-hidden="true">
                             {LabelsIcon}
                         </span>
@@ -58,17 +74,33 @@ export function TaskAddMenu() {
                             <strong>Labels</strong>
                             <small>Organize, categorize, and prioritize</small>
                         </span>
-                    </div>
-                    <div className="option">
+                    </button>
+
+                    <button
+                        className="option"
+                        type="button"
+                        onClick={() => {
+                            setIsOpen(false)
+                            onSelectDates(triggerRef.current)
+                        }}
+                    >
                         <span className="icon" aria-hidden="true">
                             {ClockIcon}
                         </span>
                         <span>
                             <strong>Dates</strong>
-                            <small>Start dates, due dates, and reminders</small>
+                            <small>Start dates and due dates</small>
                         </span>
-                    </div>
-                    <div className="option">
+                    </button>
+
+                    <button
+                        className="option"
+                        type="button"
+                        onClick={() => {
+                            setIsOpen(false)
+                            onSelectChecklist(triggerRef.current)
+                        }}
+                    >
                         <span className="icon" aria-hidden="true">
                             {ChecklistIcon}
                         </span>
@@ -76,8 +108,16 @@ export function TaskAddMenu() {
                             <strong>Checklist</strong>
                             <small>Add subtasks</small>
                         </span>
-                    </div>
-                    <div className="option">
+                    </button>
+
+                    <button
+                        className="option"
+                        type="button"
+                        onClick={() => {
+                            setIsOpen(false)
+                            onSelectMembers(triggerRef.current)
+                        }}
+                    >
                         <span className="icon" aria-hidden="true">
                             {MembersIcon}
                         </span>
@@ -85,7 +125,25 @@ export function TaskAddMenu() {
                             <strong>Members</strong>
                             <small>Assign members</small>
                         </span>
-                    </div>
+                    </button>
+
+                    <button
+                        className="option"
+                        type="button"
+                        onClick={() => {
+                            setIsOpen(false)
+                            onSelectAttachment(triggerRef.current)
+                        }}
+                    >
+                        <span className="icon" aria-hidden="true">
+                            {AttachmentIcon}
+                        </span>
+                        <span>
+                            <strong>Attachment</strong>
+                            <small>Add files and links</small>
+                        </span>
+                    </button>
+
                 </div>
             </section>
         )}
