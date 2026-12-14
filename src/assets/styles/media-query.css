@@ -193,16 +193,29 @@
             gap: 1px;
         }
 
-        & .board-toolbar-actions button:not(.board-share):not(.board-toolbar-star) {
+        & .board-toolbar-actions button:not(.board-share):not(.board-toolbar-star):not(.board-filter-trigger) {
             display: none;
         }
 
-        & .board-member:nth-child(n + 4) {
+        & .board-members {
             display: none;
         }
 
         & .list-preview {
             max-height: calc(100vh - 160px);
+        }
+
+
+        & .board-toolbar-actions .board-filter-container {
+            position: static;
+        }
+
+        & .board-filter-popover {
+            top: calc(100% + 4px);
+            right: 4px;
+            left: 4px;
+            width: auto;
+            max-height: calc(100dvh - 110px);
         }
     }
 }
