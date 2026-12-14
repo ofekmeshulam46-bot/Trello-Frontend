@@ -25,6 +25,9 @@ export function TaskDetails() {
     const [isOpen, setIsOpen] = useState(false)
     const [activeChecklistId, setActiveChecklistId] = useState('')
     const [isDatesOpen, setIsDatesOpen] = useState(false)
+    const [isLabelsOpen, setIsLabelsOpen] = useState(false)
+    const [isMembersOpen, setIsMembersOpen] = useState(false)
+    const [isChecklistOpen, setIsChecklistOpen] = useState(false)
 
     const navigate = useNavigate()
     const { boardId, taskId } = useParams()
@@ -43,6 +46,10 @@ export function TaskDetails() {
     const checklists = task?.checklists || []
 
     const uploadTriggerRef = useRef(null)
+    const datesTriggerRef = useRef(null)
+    const labelsTriggerRef = useRef(null)
+    const membersTriggerRef = useRef(null)
+    const checklistTriggerRef = useRef(null)
 
     useEffect(() => {
         function onKeyDown(ev) {
@@ -242,14 +249,45 @@ export function TaskDetails() {
     }
 
     function onOpenUpload(ev) {
+        const isSameTrigger =
+            uploadTriggerRef.current === ev.currentTarget
+
         uploadTriggerRef.current = ev.currentTarget
-        setIsOpen(true)
+
+        setIsOpen(isOpen && isSameTrigger ? false : true)
     }
+
+    function onOpenAttachment(trigger) {
+    uploadTriggerRef.current = trigger
+    setIsOpen(true)
+}
+
+    function onOpenDates(trigger) {
+        datesTriggerRef.current = trigger
+        setIsDatesOpen(true)
+    }
+
+    function onOpenLabels(trigger) {
+        labelsTriggerRef.current = trigger
+        setIsLabelsOpen(true)
+    }
+
+    function onOpenMembers(trigger) {
+        membersTriggerRef.current = trigger
+        setIsMembersOpen(true)
+    }
+
+    function onOpenChecklist(trigger) {
+        checklistTriggerRef.current = trigger
+        setActiveChecklistId('')
+        setIsChecklistOpen(true)
+    }
+
     return (
         <div
             className="modal-backdrop task-details-modal"
             onPointerDown={ev => {
-                if (ev.target !== ev.currentTarget) return
+                if (ev.defaultPrevented || ev.target !== ev.currentTarget) return
 
                 if (isDatesOpen) {
                     setIsDatesOpen(false)
@@ -284,7 +322,13 @@ export function TaskDetails() {
 
                         <div className="modal-main-content">
                             <div className="modal-action-pills" role="group" aria-label="Task actions">
-                                <TaskAddMenu />
+                                <TaskAddMenu
+                                    onSelectDates={onOpenDates}
+                                    onSelectLabels={onOpenLabels}
+                                    onSelectMembers={onOpenMembers}
+                                    onSelectChecklist={onOpenChecklist}
+                                    onSelectAttachment={onOpenAttachment}
+                                />
                                 {!hasTaskDates && (
                                     <TaskDates
                                         compact
@@ -296,6 +340,7 @@ export function TaskDetails() {
                                         onChange={onSaveFields}
                                         isOpen={isDatesOpen}
                                         setIsOpen={setIsDatesOpen}
+                                        triggerRef={datesTriggerRef}
                                     />
                                 )}
                                 <TaskChecklistAdd
@@ -303,6 +348,9 @@ export function TaskDetails() {
                                     onSave={onSaveChecklists}
                                     onOpen={() => setActiveChecklistId('')}
                                     onCreated={setActiveChecklistId}
+                                    isAddChecklistOpen={isChecklistOpen}
+                                    setIsAddChecklistOpen={setIsChecklistOpen}
+                                    triggerRef={checklistTriggerRef}
                                 />
 
                                 <div className="task-attachment-menu-anchor">
@@ -335,12 +383,18 @@ export function TaskDetails() {
                                     members={board?.members || []}
                                     memberIds={task.memberIds || []}
                                     onChange={memberIds => onSaveField('memberIds', memberIds)}
+                                    isOpen={isMembersOpen}
+                                    setIsOpen={setIsMembersOpen}
+                                    triggerRef={membersTriggerRef}
                                 />
                                 <TaskLabels
                                     labels={board?.labels || []}
                                     labelIds={task.labelIds || []}
                                     onChange={labelIds => onSaveField('labelIds', labelIds)}
                                     onCreateLabel={onCreateLabel}
+                                    isOpen={isLabelsOpen}
+                                    setIsOpen={setIsLabelsOpen}
+                                    triggerRef={labelsTriggerRef}
                                 />
                                 {hasTaskDates && (
                                     <TaskDates
@@ -352,6 +406,7 @@ export function TaskDetails() {
                                         onChange={onSaveFields}
                                         isOpen={isDatesOpen}
                                         setIsOpen={setIsDatesOpen}
+                                        triggerRef={datesTriggerRef}
                                     />
                                 )}
                             </div>

@@ -1,7 +1,7 @@
 .app-header {
   z-index: 100;
   position: sticky;
-  top: 0; 
+  top: 0;
   display: grid;
   grid-template-columns: minmax(0, 1fr) 780px minmax(0, 1fr);
   height: 48px;
@@ -22,7 +22,7 @@
     text-decoration: none;
     border-radius: 4px;
     overflow: hidden;
-    
+
   }
 
   & .board-brand img {
@@ -139,118 +139,124 @@
 
 
 @media (max-width: 1100px) {
-    .app-header.board-page-header {
-        grid-template-columns: auto minmax(0, 1fr) auto;
-    }
+
+  .app-header.board-page-header,
+  .app-header.boards-page-header {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
 }
 
 
 .app-header .board-search {
-    position: relative;
-    overflow: visible;
-    cursor: text;
+  position: relative;
+  overflow: visible;
+  cursor: text;
 }
 
 .app-header .board-search input.search-text {
-    width: 100%;
-    min-width: 0;
-    border: none;
-    outline: none;
-    background: transparent;
-    box-shadow: none;
-    color: inherit;
-    font: inherit;
-    margin: 0;
-    padding: 0;
+  width: 100%;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  box-shadow: none;
+  color: inherit;
+  font: inherit;
+  margin: 0;
+  padding: 0;
 }
 
 .app-header .board-search input::placeholder {
-    color: inherit;
-    opacity: 0.8;
+  color: inherit;
+  opacity: 0.8;
 }
 
 .global-search-results {
-    position: absolute;
-    top: calc(100% + 5px);
-    left: 0;
-    right: 0;
-    z-index: 3000;
+  position: absolute;
+  top: calc(100% + 5px);
+  left: 0;
+  right: 0;
+  z-index: 3000;
 
-    max-height: 420px;
-    overflow-y: auto;
+  max-height: 420px;
+  overflow-y: auto;
 
-    background: #ffffff;
-    color: #172b4d;
-    border: 1px solid #dfe1e6;
-    border-radius: 8px;
-    box-shadow: 0 8px 16px #091e4226;
-    padding: 6px 0;
-    cursor: default;
+  background: #ffffff;
+  color: #172b4d;
+  border: 1px solid #dfe1e6;
+  border-radius: 8px;
+  box-shadow: 0 8px 16px #091e4226;
+  padding: 6px 0;
+  cursor: default;
 
-    overflow-x: hidden;
+  overflow-x: hidden;
 }
 
 .global-search-section h4 {
-    margin: 0;
-    padding: 10px 12px 6px;
-    font-size: 11px;
-    font-weight: 600;
-    text-transform: uppercase;
-    color: #626f86;
+  margin: 0;
+  padding: 10px 12px 6px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  color: #626f86;
 }
 
 .global-search-result {
-    display: flex;
-    align-items: center;
-    gap: 10px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
 
-    width: 100%;
-    padding: 8px 12px;
-    border: none;
-    background: transparent;
-    color: inherit;
-    text-align: left;
-    cursor: pointer;
+  width: 100%;
+  padding: 8px 12px;
+  border: none;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
 }
 
 .global-search-result:hover,
 .global-search-result:focus-visible {
-    background: #091e4214;
+  background: #091e4214;
 }
 
 .global-search-result-icon {
-    font-size: 21px;
-    color: #44546f;
-    flex-shrink: 0;
+  font-size: 21px;
+  color: #44546f;
+  flex-shrink: 0;
 }
 
 .global-search-result-info {
-    display: flex;
-    flex-direction: column;
-    gap: 3px;
-    min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
 }
 
 .global-search-result-title {
-    font-size: 14px;
-    font-weight: 500;
-    overflow-wrap: anywhere;
+  font-size: 14px;
+  font-weight: 500;
+  overflow-wrap: anywhere;
 }
 
 .global-search-result-subtitle {
-    font-size: 11px;
-    color: #626f86;
+  font-size: 11px;
+  color: #626f86;
 }
 
 .global-search-empty {
-    padding: 16px;
-    font-size: 13px;
-    color: #626f86;
-    text-align: center;
+  padding: 16px;
+  font-size: 13px;
+  color: #626f86;
+  text-align: center;
 }
 
 .app-header:has(.global-search-results) {
-    position: relative;
-    z-index: 3000;
-    overflow: visible;
+  position: relative;
+  z-index: 3000;
+  overflow: visible;
+}
+
+.app-header .mobile-app-menu {
+    display: none;
 }

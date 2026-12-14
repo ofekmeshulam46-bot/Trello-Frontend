@@ -19,7 +19,9 @@ export function TaskHeader({
     const triggerRef = useRef(null)
 
     const popupRef = usePopoverDismiss(
-        isCoverOpen, () => setIsCoverOpen(false)
+        isCoverOpen,
+        () => setIsCoverOpen(false),
+        triggerRef
     )
 
     const position = usePopoverPosition(
@@ -29,7 +31,7 @@ export function TaskHeader({
     const { backgroundImage, backgroundColor } = task.style || {}
 
     return <header
-        className={`task-header${backgroundImage ? ' has-image' : ''}`}
+        className={`task-header${backgroundImage ? ' has-image' : backgroundColor ? ' has-color' : ''}`}
         style={{
             backgroundColor,
             backgroundImage: backgroundImage

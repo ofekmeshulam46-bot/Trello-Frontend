@@ -1,4 +1,4 @@
-import { useState, useRef } from "react"
+import { useState, useRef, useEffect } from "react"
 import { usePopoverDismiss } from '../../customHooks/usePopoverDismiss.js'
 import { makeId } from "../../services/util.service.js"
 import {
@@ -7,8 +7,16 @@ import {
 } from "../../assets/icons/task-icons.jsx"
 import { usePopoverPosition } from '../../customHooks/usePopoverPosition.js'
 
-export function TaskChecklistAdd({ checklists = [], onSave, onOpen, onCreated }) {
-    const [isAddChecklistOpen, setIsAddChecklistOpen] = useState(false)
+export function TaskChecklistAdd({
+    checklists = [],
+    onSave,
+    onOpen,
+    onCreated,
+    isAddChecklistOpen,
+    setIsAddChecklistOpen,
+    triggerRef
+}) {
+    
     const [newChecklistTitle, setNewChecklistTitle] = useState('Checklist')
     const [copyChecklistId, setCopyChecklistId] = useState('')
     const [checklistCreateError, setChecklistCreateError] = useState('')
@@ -19,25 +27,31 @@ export function TaskChecklistAdd({ checklists = [], onSave, onOpen, onCreated })
         () => setIsAddChecklistOpen(false)
     )
 
-    const triggerRef = useRef(null)
+   
     const popupRef = useRef(null)
 
     const position = usePopoverPosition(
         isAddChecklistOpen, triggerRef, popupRef
     )
 
-    function onOpenChecklist() {
-        if (isAddChecklistOpen) {
-            setIsAddChecklistOpen(false)
-            return
-        }
+    useEffect(() => {
+    if (!isAddChecklistOpen) return
 
-        setNewChecklistTitle('Checklist')
-        setCopyChecklistId('')
-        setChecklistCreateError('')
-        onOpen?.()
-        setIsAddChecklistOpen(true)
+    setNewChecklistTitle('Checklist')
+    setCopyChecklistId('')
+    setChecklistCreateError('')
+}, [isAddChecklistOpen])
+
+function onOpenChecklist(ev) {
+    if (isAddChecklistOpen) {
+        setIsAddChecklistOpen(false)
+        return
     }
+
+    triggerRef.current = ev.currentTarget
+    onOpen?.()
+    setIsAddChecklistOpen(true)
+}
 
     async function onCreateChecklist(ev) {
         ev.preventDefault()
@@ -78,7 +92,7 @@ export function TaskChecklistAdd({ checklists = [], onSave, onOpen, onCreated })
                 aria-haspopup="dialog"
                 aria-expanded={isAddChecklistOpen}
                 onClick={onOpenChecklist}
-                ref={triggerRef}
+        
             >
                 <span aria-hidden="true">{ChecklistIcon}</span>
                 Checklist

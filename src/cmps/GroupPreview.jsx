@@ -266,10 +266,6 @@ export function GroupPreview({
     setNewTaskTitle("")
   }
 
-  function onGroupMenuAction(action) {
-    console.log("Clicked:", action)
-  }
-
   async function onSelectGroupColor(color) {
     try {
       await updateGroupColor(boardId, group.id, color)
@@ -381,23 +377,9 @@ export function GroupPreview({
                       }}
                       aria-label="Close list actions"
                     >
-                      ×
+                      {XIcon}
                     </button>
                   </header>
-
-                  <ul className="group-actions-list">
-                    {GROUP_ACTIONS.map((action) => (
-                      <li key={action}>
-                        <button
-                          className="group-actions-item"
-                          type="button"
-                          onClick={() => onGroupMenuAction(action)}
-                        >
-                          {action}
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
 
                   <div className="group-actions-divider" />
 
@@ -465,7 +447,6 @@ export function GroupPreview({
                           disabled={!selectedGroupColor}
                           onClick={onRemoveGroupColor}
                         >
-                          <span aria-hidden="true">×</span>
                           Remove color
                         </button>
                       </div>
@@ -475,25 +456,23 @@ export function GroupPreview({
                   <div className="group-actions-divider" />
 
                   <ul className="group-actions-list">
-                    {["Remove this list", "Archive all cards in this list"].map(
-                      (action) => (
-                        <li key={action}>
-                          <button
-                            className="group-actions-item"
-                            type="button"
-                            onClick={() => {
-                              if (action === "Remove this list") {
-                                onRemoveGroup()
-                                return
-                              }
-                              onGroupMenuAction(action)
-                            }}
-                          >
-                            {action}
-                          </button>
-                        </li>
-                      ),
-                    )}
+                    {["Remove this list"].map((action) => (
+                      <li key={action}>
+                        <button
+                          className="group-actions-item"
+                          type="button"
+                          onClick={() => {
+                            if (action === "Remove this list") {
+                              onRemoveGroup()
+                              return
+                            }
+                            onGroupMenuAction(action)
+                          }}
+                        >
+                          {action}
+                        </button>
+                      </li>
+                    ))}
                   </ul>
                 </div>
               </div>,

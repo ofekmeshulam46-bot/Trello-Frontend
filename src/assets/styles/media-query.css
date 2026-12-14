@@ -93,6 +93,7 @@
     }
 }
 
+
 @media (max-width: 600px) {
     .home {
         & .home-main {
@@ -157,7 +158,7 @@
             padding: 14px;
         }
 
-        & .home-rearrange-visual > .home-shot-board-toolbar {
+        & .home-rearrange-visual>.home-shot-board-toolbar {
             margin-inline: -14px;
             padding-inline: 26px;
         }
@@ -192,16 +193,29 @@
             gap: 1px;
         }
 
-        & .board-toolbar-actions button:not(.board-share):not(.board-toolbar-star) {
+        & .board-toolbar-actions button:not(.board-share):not(.board-toolbar-star):not(.board-filter-trigger) {
             display: none;
         }
 
-        & .board-member:nth-child(n + 4) {
+        & .board-members {
             display: none;
         }
 
         & .list-preview {
             max-height: calc(100vh - 160px);
+        }
+
+
+        & .board-toolbar-actions .board-filter-container {
+            position: static;
+        }
+
+        & .board-filter-popover {
+            top: calc(100% + 4px);
+            right: 4px;
+            left: 4px;
+            width: auto;
+            max-height: calc(100dvh - 110px);
         }
     }
 }
@@ -285,6 +299,7 @@
 }
 
 @media (max-width: 760px) {
+
     .task-description-editor,
     .task-description-display {
         width: 100%;
@@ -294,5 +309,71 @@
     .task-description-section .task-description-editor-frame textarea {
         min-height: 160px;
         padding: 20px;
+    }
+}
+
+@media (max-width: 600px) {
+
+    .app-header.board-page-header,
+    .app-header.boards-page-header {
+        grid-template-columns: 32px auto minmax(0, 1fr) auto;
+    }
+
+    .app-header .mobile-app-menu {
+        display: block;
+    }
+
+    .mobile-app-menu summary {
+        display: grid;
+        width: 32px;
+        height: 32px;
+        place-items: center;
+        border-radius: 4px;
+        list-style: none;
+        cursor: pointer;
+    }
+
+    .mobile-app-menu summary::-webkit-details-marker {
+        display: none;
+    }
+
+    .mobile-app-menu-panel {
+        position: absolute;
+        top: 100%;
+        left: 8px;
+        width: min(344px, calc(100vw - 16px));
+        border: 1px solid var(--board-border);
+        border-radius: 8px;
+        background: var(--board-surface);
+        box-shadow: 0 8px 16px #091e4240;
+        overflow: hidden;
+    }
+
+    .mobile-app-menu-panel .sidebar-workspaces {
+        display: none;
+    }
+
+    .board-index.board-sidebar-layout,
+    .home.board-sidebar-layout {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .board-index>.board-sidebar,
+    .home>.board-sidebar {
+        display: none;
+    }
+
+
+    .board-index .board-main {
+        padding: 24px 16px;
+        gap: 24px;
+        overflow-y: auto;
+    }
+
+    .board-index .board-list {
+        grid-template-columns: minmax(0, 296px);
+        justify-content: center;
+        gap: 20px;
+        max-width: 100%;
     }
 }

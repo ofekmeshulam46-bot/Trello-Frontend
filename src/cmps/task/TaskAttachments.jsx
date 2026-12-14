@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { AttachmentIcon, CoverIcon } from '../../assets/icons/task-icons.jsx'
+import { AttachmentIcon, CoverIcon, ChevronDownIcon, ChevronRightIcon } from '../../assets/icons/task-icons.jsx'
 
 export function TaskAttachments({
     attachments = [],
@@ -10,6 +10,7 @@ export function TaskAttachments({
 }) {
 
     const [openMenuId, setOpenMenuId] = useState('')
+    const [isExpanded, setIsExpanded] = useState(true)
 
     if (!attachments.length) return null
 
@@ -17,17 +18,30 @@ export function TaskAttachments({
         <section className="task-attachments-section" aria-labelledby="task-attachments-heading">
             <header className="task-attachments-header">
                 <h2 className="task-attachments-heading" id="task-attachments-heading">
-                    <span aria-hidden="true">{AttachmentIcon}</span>
+                    <button
+                        className="task-description-toggle"
+                        type="button"
+                        aria-label={isExpanded ? 'Collapse attachments' : 'Expand attachments'}
+                        aria-expanded={isExpanded}
+                        onClick={() => setIsExpanded(expanded => !expanded)}
+                    >
+                        {isExpanded ? (
+                            <>
+                                <span className="task-description-toggle-default">{AttachmentIcon}</span>
+                                <span className="task-description-toggle-hover">{ChevronDownIcon}</span>
+                            </>
+                        ) : ChevronRightIcon}
+                    </button>
                     Attachments
                 </h2>
-                {onOpenUpload && (
+                {isExpanded && onOpenUpload && (
                     <button className="task-attachments-add" type="button" onClick={onOpenUpload}>
                         Add
                     </button>
                 )}
             </header>
 
-            <div className="task-attachments-list">
+            <div className="task-attachments-list task-description-content" hidden={!isExpanded}>
                 <h3>Files</h3>
                 <ul>
                     {attachments.map((item, idx) => {

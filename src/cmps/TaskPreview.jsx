@@ -1,10 +1,16 @@
 
+import { useCallback, useRef, useState } from "react"
 import { Link } from "react-router-dom"
 import PropTypes from "prop-types"
 
 import { DescriptionIcon } from "../assets/icons/BoardDetails/board-details-icons.jsx"
+import { TaskQuickEdit } from "./TaskQuickEdit.jsx"
 
-export function TaskPreview({ task, labels = [], boardId }) {
+export function TaskPreview({ task, labels = [], boardId, groupId }) {
+  const [isQuickEditOpen, setIsQuickEditOpen] = useState(false)
+  const taskCardRef = useRef(null)
+  const editButtonRef = useRef(null)
+  const onCloseQuickEdit = useCallback(() => setIsQuickEditOpen(false), [])
   const taskLabels = labels.filter((label) => task.labelIds?.includes(label.id))
 
   const checklistItems = (task.checklists || []).flatMap(
@@ -17,12 +23,15 @@ export function TaskPreview({ task, labels = [], boardId }) {
   const hasValidDueDate = dueDate && !Number.isNaN(dueDate.getTime())
 
   const taskCard = (
-    <article className="task-card">
-      {task.style?.backgroundImage && (
+    <article className="task-card" ref={taskCardRef}>
+      {(task.style?.backgroundImage || task.style?.backgroundColor) && (
         <div
-          className="task-cover"
+          className={`task-cover${task.style.backgroundImage ? '' : ' is-color'}`}
           style={{
-            backgroundImage: `url("${task.style.backgroundImage}")`,
+            backgroundColor: task.style.backgroundColor,
+            backgroundImage: task.style.backgroundImage
+              ? `url("${task.style.backgroundImage}")`
+              : undefined,
           }}
         />
       )}
@@ -51,30 +60,30 @@ export function TaskPreview({ task, labels = [], boardId }) {
         task.comments?.length > 0 ||
         checklistItems.length > 0 ||
         task.byMember) && (
-        <footer className="task-meta">
-          {hasValidDueDate && (
-            <span className="task-due-date">
-              ◷ {dueDate.toLocaleDateString()}
-            </span>
-          )}
+          <footer className="task-meta">
+            {hasValidDueDate && (
+              <span className="task-due-date">
+                ◷ {dueDate.toLocaleDateString()}
+              </span>
+            )}
 
-          {task.comments?.length > 0 && (
-            <span>◉ {task.comments.length}</span>
-          )}
+            {task.comments?.length > 0 && (
+              <span>◉ {task.comments.length}</span>
+            )}
 
-          {checklistItems.length > 0 && (
-            <span>
-              ☑ {completedItems}/{checklistItems.length}
-            </span>
-          )}
+            {checklistItems.length > 0 && (
+              <span>
+                ☑ {completedItems}/{checklistItems.length}
+              </span>
+            )}
 
-          {task.byMember && (
-            <span className="task-member" title={task.byMember.fullname}>
-              {task.byMember.fullname?.charAt(0).toUpperCase() || "?"}
-            </span>
-          )}
-        </footer>
-      )}
+            {task.byMember && (
+              <span className="task-member" title={task.byMember.fullname}>
+                {task.byMember.fullname?.charAt(0).toUpperCase() || "?"}
+              </span>
+            )}
+          </footer>
+        )}
     </article>
   )
 
@@ -89,10 +98,13 @@ export function TaskPreview({ task, labels = [], boardId }) {
       </Link>
 
       <button
+        ref={editButtonRef}
         type="button"
         className="task-edit-icon-btn"
         aria-label="Edit card"
         title="Edit card"
+        aria-expanded={isQuickEditOpen}
+        onClick={() => setIsQuickEditOpen(true)}
       >
         <svg
           width="14"
@@ -107,6 +119,17 @@ export function TaskPreview({ task, labels = [], boardId }) {
           <path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z" />
         </svg>
       </button>
+      {isQuickEditOpen && (
+        <TaskQuickEdit
+          task={task}
+          labels={labels}
+          boardId={boardId}
+          groupId={groupId}
+          cardRef={taskCardRef}
+          triggerRef={editButtonRef}
+          onClose={onCloseQuickEdit}
+        />
+      )}
     </div>
   )
 }
@@ -143,6 +166,7 @@ TaskPreview.propTypes = {
 
     style: PropTypes.shape({
       backgroundImage: PropTypes.string,
+      backgroundColor: PropTypes.string,
     }),
   }).isRequired,
 

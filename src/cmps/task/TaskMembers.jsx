@@ -3,11 +3,18 @@ import { CloseIcon, MembersIcon, PlusIcon } from "../../assets/icons/task-icons.
 import { usePopoverPosition } from '../../customHooks/usePopoverPosition.js'
 import { usePopoverDismiss } from '../../customHooks/usePopoverDismiss.js'
 
-export function TaskMembers({ members = [], memberIds = [], onChange }) {
-    const [isOpen, setIsOpen] = useState(false)
+export function TaskMembers({
+    members = [],
+    memberIds = [],
+    onChange,
+    isOpen,
+    setIsOpen,
+    triggerRef
+}) {
+
     const [searchText, setSearchText] = useState('')
 
-    const triggerRef = useRef(null)
+
     const popupRef = useRef(null)
 
     const pickerRef = usePopoverDismiss(
@@ -30,6 +37,11 @@ export function TaskMembers({ members = [], memberIds = [], onChange }) {
     )
     const cardMembers = filteredMembers.filter(member => memberIds.includes(member._id))
     const boardMembers = filteredMembers.filter(member => !memberIds.includes(member._id))
+
+    function onTogglePicker(ev) {
+        triggerRef.current = ev.currentTarget
+        setIsOpen(open => !open)
+    }
 
     function onToggleMember(memberId) {
         const nextMemberIds = memberIds.includes(memberId)
@@ -55,17 +67,16 @@ export function TaskMembers({ members = [], memberIds = [], onChange }) {
                 type="button"
                 aria-label={isOpen ? 'Close member picker' : 'Choose members'}
                 aria-expanded={isOpen}
-                onClick={() => setIsOpen(open => !open)}
-                ref={triggerRef}
+                onClick={onTogglePicker}
             >{PlusIcon}</button>
         </div>
         {isOpen && (
-            <section 
-            className="task-toolbar-popover task-member-picker" 
-            ref={popupRef}
-            style={{ position: 'fixed', ...position }}
-            role="dialog" 
-            aria-label="Members"
+            <section
+                className="task-toolbar-popover task-member-picker"
+                ref={popupRef}
+                style={{ position: 'fixed', ...position }}
+                role="dialog"
+                aria-label="Members"
             >
                 <header className="task-picker-header">
                     <h3>Members</h3>
