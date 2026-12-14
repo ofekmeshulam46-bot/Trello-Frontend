@@ -57,7 +57,7 @@
 
     border-radius: 8px;
     background: var(--board-surface);
-    padding: 12px 12px 16px 12px;
+    padding: 12px 12px 12px 12px;
     color: var(--board-text);
     box-shadow:
       0 8px 16px -4px rgb(9 30 66 / 25%),
@@ -294,7 +294,7 @@
 
     & .btn-primary {
       padding: 0;
-      margin: 3px 0 0 0;
+      margin: 5px 0 0 0;
       background: var(--board-blue);
       color: var(--board-surface);
       font-size: 15px;
