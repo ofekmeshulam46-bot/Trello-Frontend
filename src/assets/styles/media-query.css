@@ -337,4 +337,25 @@
     .mobile-app-menu-panel .sidebar-workspaces {
         display: none;
     }
+
+    .board-index.board-sidebar-layout {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+.board-index > .board-sidebar {
+    display: none;
+}
+
+.board-index .board-main {
+    padding: 24px 16px;
+    gap: 24px;
+    overflow-y: auto;
+}
+
+.board-index .board-list {
+    grid-template-columns: minmax(0, 296px);
+    justify-content: center;
+    gap: 20px;
+    max-width: 100%;
+}
 }
