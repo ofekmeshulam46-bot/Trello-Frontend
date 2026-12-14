@@ -1,0 +1,409 @@
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
+import { Link } from 'react-router-dom'
+import PropTypes from 'prop-types'
+import { useSelector } from 'react-redux'
+import { saveBoard, saveTask } from '../store/actions/board.actions.js'
+import { makeId } from '../services/util.service.js'
+import { showErrorMsg } from '../services/event-bus.service.js'
+import { getTaskActivity } from '../services/board/board.activity.js'
+import { TaskCover } from './task/TaskCover.jsx'
+import { TaskDates } from './task/TaskDates.jsx'
+import { TaskLabels } from './task/TaskLabels.jsx'
+import { TaskMembers } from './task/TaskMembers.jsx'
+
+const QUICK_EDIT_ACTIONS = [
+    { id: 'open', label: 'Open card' },
+    { id: 'labels', label: 'Edit labels' },
+    { id: 'members', label: 'Change members' },
+    { id: 'cover', label: 'Change cover' },
+    { id: 'dates', label: 'Edit dates' },
+]
+
+export function TaskQuickEdit({
+    task,
+    labels = [],
+    boardId,
+    groupId,
+    cardRef,
+    triggerRef,
+    onClose,
+}) {
+    const [title, setTitle] = useState(task.title || '')
+    const [description, setDescription] = useState(task.description || '')
+    const [activeAction, setActiveAction] = useState('')
+    const [isLabelsOpen, setIsLabelsOpen] = useState(false)
+    const [isMembersOpen, setIsMembersOpen] = useState(false)
+    const [isDatesOpen, setIsDatesOpen] = useState(false)
+    const [isSaving, setIsSaving] = useState(false)
+    const [position, setPosition] = useState(null)
+    const popoverRef = useRef(null)
+    const titleInputRef = useRef(null)
+    const isSavingRef = useRef(false)
+    const labelsTriggerRef = useRef(null)
+    const membersTriggerRef = useRef(null)
+    const datesTriggerRef = useRef(null)
+    const board = useSelector(storeState => storeState.boardModule.board)
+    const currentGroup = board?.groups.find(group => group.id === groupId)
+    const currentTask = currentGroup?.tasks.find(item => item.id === task.id) || task
+    const taskLabels = board?.labels || labels
+    const members = board?.members || []
+
+    useEffect(() => {
+        titleInputRef.current?.focus()
+        titleInputRef.current?.select()
+
+        function handleKeyDown(ev) {
+            if (ev.key === 'Escape') {
+                ev.preventDefault()
+                onClose()
+                triggerRef.current?.focus()
+            }
+        }
+
+        document.addEventListener('keydown', handleKeyDown)
+        return () => document.removeEventListener('keydown', handleKeyDown)
+    }, [onClose, triggerRef])
+
+    useLayoutEffect(() => {
+        const titleInput = titleInputRef.current
+        if (titleInput) {
+            titleInput.style.height = 'auto'
+            titleInput.style.height = `${titleInput.scrollHeight}px`
+        }
+    }, [title])
+
+    useLayoutEffect(() => {
+        function updatePosition() {
+            const anchor = cardRef.current
+            const popover = popoverRef.current
+            if (!anchor || !popover) return
+
+            const rect = anchor.getBoundingClientRect()
+            const zoom = popover.currentCSSZoom || 1
+            const margin = 12
+            const viewportWidth = window.innerWidth * zoom
+            const viewportHeight = window.innerHeight * zoom
+            const popoverRect = popover.getBoundingClientRect()
+            const shouldFlipLeft =
+                rect.right + popoverRect.width > viewportWidth - margin * zoom
+            const left = shouldFlipLeft
+                ? Math.max(margin * zoom, rect.right - popoverRect.width)
+                : Math.min(
+                    rect.left,
+                    viewportWidth - popoverRect.width - margin * zoom,
+                )
+            const top = Math.max(
+                margin * zoom,
+                Math.min(
+                    rect.top,
+                    viewportHeight - popoverRect.height - margin * zoom,
+                ),
+            )
+
+            setPosition({
+                top: top / zoom,
+                left: left / zoom,
+                cardWidth: rect.width / zoom,
+                shouldFlipLeft,
+            })
+        }
+
+        updatePosition()
+        const observer = new ResizeObserver(updatePosition)
+        if (popoverRef.current) observer.observe(popoverRef.current)
+        if (cardRef.current) observer.observe(cardRef.current)
+        window.addEventListener('resize', updatePosition)
+        window.addEventListener('scroll', updatePosition, true)
+
+        return () => {
+            observer.disconnect()
+            window.removeEventListener('resize', updatePosition)
+            window.removeEventListener('scroll', updatePosition, true)
+        }
+    }, [activeAction, cardRef])
+
+    async function onSaveFields(fields) {
+        if (!board || !currentGroup || !currentTask) {
+            showErrorMsg('Cannot save card changes')
+            return false
+        }
+
+        try {
+            const activity = getTaskActivity(
+                currentGroup,
+                currentTask,
+                fields,
+                members,
+                taskLabels,
+            )
+            await saveTask(boardId, groupId, task.id, fields, activity)
+            return true
+        } catch (err) {
+            console.error('Unable to save quick card edits', err)
+            showErrorMsg('Cannot save card changes')
+            return false
+        }
+    }
+
+    async function onSaveCard() {
+        if (isSavingRef.current) return
+
+        const nextTitle = title.trim()
+        if (!nextTitle) {
+            titleInputRef.current?.focus()
+            return
+        }
+
+        isSavingRef.current = true
+        setIsSaving(true)
+
+        try {
+            const wasSaved = await onSaveFields({
+                title: nextTitle,
+                description: description.trim(),
+            })
+
+            if (wasSaved) {
+                onClose()
+                triggerRef.current?.focus()
+            }
+        } finally {
+            isSavingRef.current = false
+            setIsSaving(false)
+        }
+    }
+
+    async function onCreateLabel(labelData) {
+        if (!board || !currentGroup || !currentTask) {
+            showErrorMsg('Cannot create a label')
+            return false
+        }
+
+        const label = { ...labelData, id: makeId() }
+        const updatedBoard = {
+            ...board,
+            labels: [...(board.labels || []), label],
+            groups: board.groups.map(group => group.id !== groupId
+                ? group
+                : {
+                    ...group,
+                    tasks: group.tasks.map(item => item.id !== task.id
+                        ? item
+                        : {
+                            ...item,
+                            labelIds: [...(item.labelIds || []), label.id],
+                        }),
+                }),
+        }
+
+        try {
+            await saveBoard(updatedBoard)
+            return true
+        } catch (err) {
+            console.error('Unable to create card label', err)
+            showErrorMsg('Cannot create a label')
+            return false
+        }
+    }
+
+    function onToggleAction(action) {
+        setActiveAction(currentAction => currentAction === action ? '' : action)
+        setIsLabelsOpen(false)
+        setIsMembersOpen(false)
+        setIsDatesOpen(false)
+    }
+
+    function onSelectCoverColor(color) {
+        onSaveFields({
+            style: {
+                ...currentTask.style,
+                backgroundColor: color,
+                backgroundImage: '',
+            },
+        })
+    }
+
+    function onRemoveCover() {
+        onSaveFields({
+            style: {
+                ...currentTask.style,
+                backgroundColor: '',
+                backgroundImage: '',
+            },
+        })
+    }
+
+    const quickEditContent = (
+        <div className="task-quick-edit">
+            <button
+                className="task-quick-edit-backdrop"
+                type="button"
+                aria-label="Close quick edit"
+                onClick={() => {
+                    onClose()
+                    triggerRef.current?.focus()
+                }}
+            />
+            <div
+                className={`task-quick-edit-popover${position?.shouldFlipLeft ? ' flip-left' : ''}`}
+                ref={popoverRef}
+                style={position ? {
+                    top: position.top,
+                    left: position.left,
+                } : undefined}
+                role="dialog"
+                aria-label="Quick edit card"
+            >
+                <div
+                    className="task-quick-edit-left"
+                    style={position ? { width: position.cardWidth } : undefined}
+                >
+                    <article className="task-quick-edit-card">
+                        {(currentTask.style?.backgroundImage || currentTask.style?.backgroundColor) && (
+                            <div
+                                className={`task-quick-edit-cover${currentTask.style.backgroundImage ? ' has-image' : ''}`}
+                                style={{
+                                    backgroundColor: currentTask.style.backgroundColor,
+                                    backgroundImage: currentTask.style.backgroundImage
+                                        ? `url("${currentTask.style.backgroundImage}")`
+                                        : undefined,
+                                }}
+                            />
+                        )}
+                        <div className="task-quick-edit-content">
+                            <textarea
+                                ref={titleInputRef}
+                                className="task-quick-edit-title"
+                                rows="1"
+                                aria-label="Card title"
+                                value={title}
+                                onChange={ev => setTitle(ev.target.value)}
+                                onInput={ev => {
+                                    ev.currentTarget.style.height = 'auto'
+                                    ev.currentTarget.style.height = `${ev.currentTarget.scrollHeight}px`
+                                }}
+                                onKeyDown={ev => {
+                                    if (ev.key === 'Enter' && !ev.shiftKey) {
+                                        ev.preventDefault()
+                                        onSaveCard()
+                                    }
+                                }}
+                            />
+                            <label className="task-quick-edit-description-label" htmlFor={`quick-edit-description-${task.id}`}>
+                                Description
+                            </label>
+                            <textarea
+                                id={`quick-edit-description-${task.id}`}
+                                className="task-quick-edit-description"
+                                aria-label="Card description"
+                                placeholder="Add a more detailed description..."
+                                value={description}
+                                onChange={ev => setDescription(ev.target.value)}
+                            />
+                            <div className="task-quick-edit-meta">
+                                {task.comments?.length > 0 && <span>{task.comments.length} comments</span>}
+                                {task.attachments?.length > 0 && <span>{task.attachments.length} attachments</span>}
+                            </div>
+                        </div>
+                    </article>
+                    <button className="task-quick-edit-save" type="button" onClick={onSaveCard} disabled={isSaving}>
+                        {isSaving ? 'Saving...' : 'Save'}
+                    </button>
+                </div>
+
+                <div className="task-quick-edit-actions">
+                    <ul className="task-quick-edit-action-menu">
+                        {QUICK_EDIT_ACTIONS.map(action => (
+                            <li key={action.id}>
+                                {action.id === 'open' ? (
+                                    <Link
+                                        className="task-quick-edit-action"
+                                        to={`/board/${boardId}/task/${task.id}`}
+                                        onClick={() => {
+                                            onClose()
+                                            triggerRef.current?.focus()
+                                        }}
+                                    >
+                                        <span>{action.label}</span>
+                                    </Link>
+                                ) : (
+                                    <button
+                                        className={`task-quick-edit-action${activeAction === action.id ? ' active' : ''}`}
+                                        type="button"
+                                        aria-expanded={activeAction === action.id}
+                                        onClick={() => onToggleAction(action.id)}
+                                    >
+                                        <span>{action.label}</span>
+                                    </button>
+                                )}
+                            </li>
+                        ))}
+                    </ul>
+
+                    {activeAction === 'labels' && (
+                        <div className="task-quick-edit-feature">
+                            <TaskLabels
+                                labels={taskLabels}
+                                labelIds={currentTask.labelIds || []}
+                                onChange={labelIds => onSaveFields({ labelIds })}
+                                onCreateLabel={onCreateLabel}
+                                isOpen={isLabelsOpen}
+                                setIsOpen={setIsLabelsOpen}
+                                triggerRef={labelsTriggerRef}
+                            />
+                        </div>
+                    )}
+                    {activeAction === 'members' && (
+                        <div className="task-quick-edit-feature">
+                            <TaskMembers
+                                members={members}
+                                memberIds={currentTask.memberIds || []}
+                                onChange={memberIds => onSaveFields({ memberIds })}
+                                isOpen={isMembersOpen}
+                                setIsOpen={setIsMembersOpen}
+                                triggerRef={membersTriggerRef}
+                            />
+                        </div>
+                    )}
+                    {activeAction === 'cover' && (
+                        <div className="task-quick-edit-feature">
+                            <TaskCover
+                                selectedColor={currentTask.style?.backgroundColor}
+                                onSelectColor={onSelectCoverColor}
+                                onRemoveCover={onRemoveCover}
+                            />
+                        </div>
+                    )}
+                    {activeAction === 'dates' && (
+                        <div className="task-quick-edit-feature">
+                            <TaskDates
+                                dueDate={currentTask.dueDate || ''}
+                                startDate={currentTask.startDate || ''}
+                                dueTime={currentTask.dueTime || ''}
+                                recurring={currentTask.recurring || 'never'}
+                                reminder={currentTask.reminder || '1d'}
+                                onChange={onSaveFields}
+                                isOpen={isDatesOpen}
+                                setIsOpen={setIsDatesOpen}
+                                triggerRef={datesTriggerRef}
+                            />
+                        </div>
+                    )}
+                </div>
+            </div>
+        </div>
+    )
+
+    return createPortal(quickEditContent, document.body)
+}
+
+TaskQuickEdit.propTypes = {
+    task: PropTypes.object.isRequired,
+    labels: PropTypes.array,
+    boardId: PropTypes.string.isRequired,
+    groupId: PropTypes.string.isRequired,
+    cardRef: PropTypes.object.isRequired,
+    triggerRef: PropTypes.object.isRequired,
+    onClose: PropTypes.func.isRequired,
+}
