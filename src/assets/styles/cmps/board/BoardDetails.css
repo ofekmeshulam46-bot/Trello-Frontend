@@ -641,6 +641,10 @@
     background-size: cover;
     background-repeat: no-repeat;
   }
+  & .task-cover.is-color {
+    aspect-ratio: auto;
+    height: 36px;
+}
 
   & .task-labels {
     display: flex;

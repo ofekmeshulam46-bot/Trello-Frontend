@@ -18,11 +18,14 @@ export function TaskPreview({ task, labels = [], boardId }) {
 
   const taskCard = (
     <article className="task-card">
-      {task.style?.backgroundImage && (
+      {(task.style?.backgroundImage || task.style?.backgroundColor) && (
         <div
-          className="task-cover"
+          className={`task-cover${task.style.backgroundImage ? '' : ' is-color'}`}
           style={{
-            backgroundImage: `url("${task.style.backgroundImage}")`,
+            backgroundColor: task.style.backgroundColor,
+            backgroundImage: task.style.backgroundImage
+              ? `url("${task.style.backgroundImage}")`
+              : undefined,
           }}
         />
       )}
@@ -51,30 +54,30 @@ export function TaskPreview({ task, labels = [], boardId }) {
         task.comments?.length > 0 ||
         checklistItems.length > 0 ||
         task.byMember) && (
-        <footer className="task-meta">
-          {hasValidDueDate && (
-            <span className="task-due-date">
-              ◷ {dueDate.toLocaleDateString()}
-            </span>
-          )}
+          <footer className="task-meta">
+            {hasValidDueDate && (
+              <span className="task-due-date">
+                ◷ {dueDate.toLocaleDateString()}
+              </span>
+            )}
 
-          {task.comments?.length > 0 && (
-            <span>◉ {task.comments.length}</span>
-          )}
+            {task.comments?.length > 0 && (
+              <span>◉ {task.comments.length}</span>
+            )}
 
-          {checklistItems.length > 0 && (
-            <span>
-              ☑ {completedItems}/{checklistItems.length}
-            </span>
-          )}
+            {checklistItems.length > 0 && (
+              <span>
+                ☑ {completedItems}/{checklistItems.length}
+              </span>
+            )}
 
-          {task.byMember && (
-            <span className="task-member" title={task.byMember.fullname}>
-              {task.byMember.fullname?.charAt(0).toUpperCase() || "?"}
-            </span>
-          )}
-        </footer>
-      )}
+            {task.byMember && (
+              <span className="task-member" title={task.byMember.fullname}>
+                {task.byMember.fullname?.charAt(0).toUpperCase() || "?"}
+              </span>
+            )}
+          </footer>
+        )}
     </article>
   )
 
@@ -143,6 +146,7 @@ TaskPreview.propTypes = {
 
     style: PropTypes.shape({
       backgroundImage: PropTypes.string,
+      backgroundColor: PropTypes.string,
     }),
   }).isRequired,
 
