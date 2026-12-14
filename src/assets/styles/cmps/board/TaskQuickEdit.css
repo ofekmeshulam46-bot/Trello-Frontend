@@ -30,9 +30,16 @@
         pointer-events: auto;
     }
 
+    
     & .task-quick-edit-popover.flip-left {
-        flex-direction: row-reverse;
+    flex-direction: row-reverse;
+}
+
+@media (min-width: 641px) {
+    & .task-quick-edit-popover.flip-left .task-quick-edit-action-menu {
+        align-items: flex-end;
     }
+}
 
     & .task-quick-edit-left {
         display: flex;
