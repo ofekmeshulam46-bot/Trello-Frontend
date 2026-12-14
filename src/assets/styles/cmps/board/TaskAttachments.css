@@ -39,16 +39,16 @@
 }
 
 .task-attachments-add {
-    min-height: 32px;
+    min-height: 28px;
     align-items: center;
     margin: 0;
     border: 1px solid #dfe1e6;
     border-radius: 4px;
     background: #fff;
-    padding: 6px 12px;
+    padding: 4px 10px;
     color: #44546f;
     font: inherit;
-    font-size: 14px;
+    font-size: 12px;
     cursor: pointer;
 }
 
