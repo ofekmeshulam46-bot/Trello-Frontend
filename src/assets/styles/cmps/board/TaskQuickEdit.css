@@ -30,16 +30,16 @@
         pointer-events: auto;
     }
 
-    
-    & .task-quick-edit-popover.flip-left {
-    flex-direction: row-reverse;
-}
 
-@media (min-width: 641px) {
-    & .task-quick-edit-popover.flip-left .task-quick-edit-action-menu {
-        align-items: flex-end;
+    & .task-quick-edit-popover.flip-left {
+        flex-direction: row-reverse;
     }
-}
+
+    @media (min-width: 641px) {
+        & .task-quick-edit-popover.flip-left .task-quick-edit-action-menu {
+            align-items: flex-end;
+        }
+    }
 
     & .task-quick-edit-left {
         display: flex;
@@ -296,6 +296,16 @@
         background: var(--board-surface);
         padding: 10px;
         box-shadow: 0 2px 8px rgba(9, 30, 66, 0.3);
+    }
+
+    & .task-quick-edit-feature.is-direct-picker,
+    & .task-quick-edit-feature.is-direct-picker>.task-detail-field {
+        display: contents;
+    }
+
+    & .is-direct-picker .task-detail-label,
+    & .is-direct-picker .task-detail-options {
+        display: none;
     }
 
     & .task-quick-edit-feature .task-detail-field {

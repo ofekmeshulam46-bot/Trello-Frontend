@@ -220,7 +220,16 @@ export function TaskQuickEdit({
         }
     }
 
-    function onToggleAction(action) {
+    function onToggleAction(action, trigger) {
+        if (action === 'labels') {
+            labelsTriggerRef.current = trigger
+            setActiveAction(isLabelsOpen ? '' : 'labels')
+            setIsLabelsOpen(!isLabelsOpen)
+            setIsMembersOpen(false)
+            setIsDatesOpen(false)
+            return
+        }
+
         setActiveAction(currentAction => currentAction === action ? '' : action)
         setIsLabelsOpen(false)
         setIsMembersOpen(false)
@@ -391,7 +400,7 @@ export function TaskQuickEdit({
                                         className={`task-quick-edit-action${activeAction === action.id ? ' active' : ''}`}
                                         type="button"
                                         aria-expanded={activeAction === action.id}
-                                        onClick={() => onToggleAction(action.id)}
+                                        onClick={ev => onToggleAction(action.id, ev.currentTarget)}
                                     >
                                         <span className="task-quick-edit-action-icon" aria-hidden="true">
                                             {getQuickEditActionIcon(action.id)}
@@ -404,7 +413,7 @@ export function TaskQuickEdit({
                     </ul>
 
                     {activeAction === 'labels' && (
-                        <div className="task-quick-edit-feature">
+                        <div className="task-quick-edit-feature is-direct-picker">
                             <TaskLabels
                                 labels={taskLabels}
                                 labelIds={currentTask.labelIds || []}
