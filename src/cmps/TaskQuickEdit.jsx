@@ -7,6 +7,14 @@ import { saveBoard, saveTask } from '../store/actions/board.actions.js'
 import { makeId } from '../services/util.service.js'
 import { showErrorMsg } from '../services/event-bus.service.js'
 import { getTaskActivity } from '../services/board/board.activity.js'
+import {
+    AttachmentIcon,
+    ClockIcon,
+    CommentIcon,
+    CoverIcon,
+    LabelsIcon,
+    MembersIcon,
+} from '../assets/icons/task-icons.jsx'
 import { TaskCover } from './task/TaskCover.jsx'
 import { TaskDates } from './task/TaskDates.jsx'
 import { TaskLabels } from './task/TaskLabels.jsx'
@@ -31,6 +39,7 @@ export function TaskQuickEdit({
 }) {
     const [title, setTitle] = useState(task.title || '')
     const [description, setDescription] = useState(task.description || '')
+    const [isDescriptionEditing, setIsDescriptionEditing] = useState(false)
     const [activeAction, setActiveAction] = useState('')
     const [isLabelsOpen, setIsLabelsOpen] = useState(false)
     const [isMembersOpen, setIsMembersOpen] = useState(false)
@@ -48,10 +57,14 @@ export function TaskQuickEdit({
     const currentTask = currentGroup?.tasks.find(item => item.id === task.id) || task
     const taskLabels = board?.labels || labels
     const members = board?.members || []
+    const selectedLabels = taskLabels.filter(label =>
+        currentTask.labelIds?.includes(label.id)
+    )
+    const dueDate = currentTask.dueDate ? new Date(currentTask.dueDate) : null
+    const hasValidDueDate = dueDate && !Number.isNaN(dueDate.getTime())
 
     useEffect(() => {
         titleInputRef.current?.focus()
-        titleInputRef.current?.select()
 
         function handleKeyDown(ev) {
             if (ev.key === 'Escape') {
@@ -272,6 +285,23 @@ export function TaskQuickEdit({
                             />
                         )}
                         <div className="task-quick-edit-content">
+                            {selectedLabels.length > 0 && (
+                                <div className="task-quick-edit-labels">
+                                    {selectedLabels.map(label => (
+                                        <span
+                                            className="task-quick-edit-label"
+                                            key={label.id}
+                                            style={{
+                                                backgroundColor: label.color || 'var(--board-border)',
+                                                color: label.fontColor || 'var(--board-text)',
+                                            }}
+                                            aria-label={label.title || 'Card label'}
+                                        >
+                                            {label.title}
+                                        </span>
+                                    ))}
+                                </div>
+                            )}
                             <textarea
                                 ref={titleInputRef}
                                 className="task-quick-edit-title"
@@ -290,20 +320,43 @@ export function TaskQuickEdit({
                                     }
                                 }}
                             />
-                            <label className="task-quick-edit-description-label" htmlFor={`quick-edit-description-${task.id}`}>
-                                Description
-                            </label>
-                            <textarea
-                                id={`quick-edit-description-${task.id}`}
-                                className="task-quick-edit-description"
-                                aria-label="Card description"
-                                placeholder="Add a more detailed description..."
-                                value={description}
-                                onChange={ev => setDescription(ev.target.value)}
-                            />
+                            {isDescriptionEditing ? (
+                                <textarea
+                                    className="task-quick-edit-description"
+                                    aria-label="Card description"
+                                    placeholder="Add a more detailed description..."
+                                    value={description}
+                                    onChange={ev => setDescription(ev.target.value)}
+                                />
+                            ) : description ? (
+                                <button
+                                    className="task-quick-edit-description-display"
+                                    type="button"
+                                    aria-label="Edit card description"
+                                    onClick={() => setIsDescriptionEditing(true)}
+                                >
+                                    {description}
+                                </button>
+                            ) : null}
                             <div className="task-quick-edit-meta">
-                                {task.comments?.length > 0 && <span>{task.comments.length} comments</span>}
-                                {task.attachments?.length > 0 && <span>{task.attachments.length} attachments</span>}
+                                {hasValidDueDate && (
+                                    <span className="task-quick-edit-badge" title="Due date">
+                                        {ClockIcon}
+                                        {dueDate.toLocaleDateString([], { month: 'short', day: 'numeric' })}
+                                    </span>
+                                )}
+                                {currentTask.comments?.length > 0 && (
+                                    <span className="task-quick-edit-badge" title="Comments">
+                                        {CommentIcon}
+                                        {currentTask.comments.length}
+                                    </span>
+                                )}
+                                {currentTask.attachments?.length > 0 && (
+                                    <span className="task-quick-edit-badge" title="Attachments">
+                                        {AttachmentIcon}
+                                        {currentTask.attachments.length}
+                                    </span>
+                                )}
                             </div>
                         </div>
                     </article>
@@ -325,6 +378,12 @@ export function TaskQuickEdit({
                                             triggerRef.current?.focus()
                                         }}
                                     >
+                                        <span className="task-quick-edit-action-icon" aria-hidden="true">
+                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                                <rect x="3" y="4" width="18" height="16" rx="2" />
+                                                <path d="M3 9h18" />
+                                            </svg>
+                                        </span>
                                         <span>{action.label}</span>
                                     </Link>
                                 ) : (
@@ -334,6 +393,9 @@ export function TaskQuickEdit({
                                         aria-expanded={activeAction === action.id}
                                         onClick={() => onToggleAction(action.id)}
                                     >
+                                        <span className="task-quick-edit-action-icon" aria-hidden="true">
+                                            {getQuickEditActionIcon(action.id)}
+                                        </span>
                                         <span>{action.label}</span>
                                     </button>
                                 )}
@@ -396,6 +458,21 @@ export function TaskQuickEdit({
     )
 
     return createPortal(quickEditContent, document.body)
+}
+
+function getQuickEditActionIcon(actionId) {
+    switch (actionId) {
+        case 'labels':
+            return LabelsIcon
+        case 'members':
+            return MembersIcon
+        case 'cover':
+            return CoverIcon
+        case 'dates':
+            return ClockIcon
+        default:
+            return null
+    }
 }
 
 TaskQuickEdit.propTypes = {
