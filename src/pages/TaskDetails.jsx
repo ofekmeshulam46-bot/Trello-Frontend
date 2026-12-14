@@ -257,6 +257,11 @@ export function TaskDetails() {
         setIsOpen(isOpen && isSameTrigger ? false : true)
     }
 
+    function onOpenAttachment(trigger) {
+    uploadTriggerRef.current = trigger
+    setIsOpen(true)
+}
+
     function onOpenDates(trigger) {
         datesTriggerRef.current = trigger
         setIsDatesOpen(true)
@@ -322,6 +327,7 @@ export function TaskDetails() {
                                     onSelectLabels={onOpenLabels}
                                     onSelectMembers={onOpenMembers}
                                     onSelectChecklist={onOpenChecklist}
+                                    onSelectAttachment={onOpenAttachment}
                                 />
                                 {!hasTaskDates && (
                                     <TaskDates

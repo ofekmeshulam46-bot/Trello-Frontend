@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from "react"
-import { ChecklistIcon, ClockIcon, CloseIcon, LabelsIcon, MembersIcon, PlusIcon } from "../../assets/icons/task-icons.jsx"
+import { ChecklistIcon, ClockIcon, CloseIcon, LabelsIcon, MembersIcon, PlusIcon, AttachmentIcon } from "../../assets/icons/task-icons.jsx"
 
 export function TaskAddMenu({
     onSelectDates,
     onSelectLabels,
     onSelectMembers,
-    onSelectChecklist
+    onSelectChecklist,
+    onSelectAttachment
 }) {
     const [isOpen, setIsOpen] = useState(false)
     const menuRef = useRef(null)
@@ -123,6 +124,23 @@ export function TaskAddMenu({
                         <span>
                             <strong>Members</strong>
                             <small>Assign members</small>
+                        </span>
+                    </button>
+
+                    <button
+                        className="option"
+                        type="button"
+                        onClick={() => {
+                            setIsOpen(false)
+                            onSelectAttachment(triggerRef.current)
+                        }}
+                    >
+                        <span className="icon" aria-hidden="true">
+                            {AttachmentIcon}
+                        </span>
+                        <span>
+                            <strong>Attachment</strong>
+                            <small>Add files and links</small>
                         </span>
                     </button>
 
