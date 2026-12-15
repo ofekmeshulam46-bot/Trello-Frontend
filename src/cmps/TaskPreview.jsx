@@ -61,15 +61,18 @@ export function TaskPreview({ task, labels = [], boardId, groupId }) {
 
       <h3>{task.title}</h3>
 
-      {task.description && (
-        <p className="task-description">{DescriptionIcon}</p>
-      )}
 
-      {(hasValidDueDate ||
+
+      {(task.description || hasValidDueDate ||
         task.comments?.length > 0 ||
         checklistItems.length > 0 ||
         taskMembers.length > 0) && (
           <footer className="task-meta">
+            {task.description && (
+              <span title="Description">
+                {DescriptionIcon}
+              </span>
+            )}
             {hasValidDueDate && (
               <span className="task-due-date">
                 ◷ {dueDate.toLocaleDateString()}
