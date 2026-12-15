@@ -1,7 +1,6 @@
 import {
     CloseIcon,
     CoverIcon,
-    MoreIcon,
 } from "../../assets/icons/task-icons.jsx"
 import { useState, useRef } from 'react'
 import { TaskCover } from './TaskCover.jsx'
@@ -45,9 +44,7 @@ export function TaskHeader({
             <button className="task-icon-btn" type="button" aria-label="Cover" title="Cover" ref={triggerRef} onClick={() => setIsCoverOpen(prev => !prev)}>
                 {CoverIcon}
             </button>
-            <button className="task-icon-btn" type="button" aria-label="More" title="More">
-                {MoreIcon}
-            </button>
+            
             <button className="task-icon-btn" type="button" aria-label="Close task details" onClick={onClose}>
                 {CloseIcon}
             </button>

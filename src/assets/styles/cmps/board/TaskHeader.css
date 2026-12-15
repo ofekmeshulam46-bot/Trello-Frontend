@@ -83,13 +83,13 @@
 .task-header:not(.has-image) .actions .task-icon-btn {
     width: 32px;
     height: 32px;
-    border-radius: 8px;
+    border-radius: 50%;
     background: transparent;
     color: #292a2e;
 }
 
 .task-header:not(.has-image) .actions .task-icon-btn:hover {
-    background: #091e4224;
+    background: #091e420a;
 }
 
 .task-header:not(.has-image) .actions .task-icon-btn svg {
