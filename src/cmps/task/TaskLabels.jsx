@@ -4,7 +4,7 @@ import { CloseIcon, LabelsIcon, PlusIcon, ChevronDownIcon } from "../../assets/i
 import { usePopoverPosition } from '../../customHooks/usePopoverPosition.js'
 import { usePopoverDismiss } from '../../customHooks/usePopoverDismiss.js'
 
-const LABEL_COLORS = [
+export const LABEL_COLORS = [
     '#baf3db', '#f8e6a0', '#ffe2bd', '#ffd5d2', '#dfd2fd',
     '#4bce97', '#e2b203', '#fea362', '#f87168', '#9f8fef',
     '#1f845a', '#946f00', '#b65c02', '#c9372c', '#8f4fc2',
@@ -13,7 +13,7 @@ const LABEL_COLORS = [
     '#0c66e4', '#1f7a8c', '#5f7c00', '#ae4787', '#6c757d',
 ]
 
-function getLabelTextColor(color) {
+export function getLabelTextColor(color) {
     const [red, green, blue] = color.match(/[0-9a-f]{2}/gi).map(channel => parseInt(channel, 16))
     const luminanceOf = value => {
         const normalized = value / 255
