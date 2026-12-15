@@ -665,6 +665,7 @@
 
   & .task-meta {
     display: flex;
+    flex-wrap: wrap;
     min-height: 24px;
     align-items: center;
     gap: 10px;
@@ -672,12 +673,16 @@
     color: #626f86;
     font-size: 11px;
   }
+  & .task-priority-row {
+    width: 100%;
+}
 
   & .task-due-date {
     border-radius: 3px;
     background: #dffcf0;
     padding: 3px 5px;
     color: #216e4e;
+    white-space: nowrap;
   }
 
   .task-member {
@@ -1443,6 +1448,8 @@
   font-size: 12px;
   font-weight: 500;
   text-transform: capitalize;
+  white-space: nowrap;
+flex-shrink: 0;
 
   &.low {
     background: #c6edfb;
@@ -1500,6 +1507,7 @@
   flex-wrap: wrap;
   gap: 4px;
   margin-left: auto;
+  width: 100%;
 }
 
 .board-details .board-toolbar-actions .board-filter-header button {

@@ -70,21 +70,20 @@ export function TaskPreview({ task, labels = [], boardId, groupId }) {
         checklistItems.length > 0 ||
         taskMembers.length > 0) && (
           <footer className="task-meta">
-            {task.priority && (
-              <span className={`task-priority-badge ${task.priority}`}>
-                Priority: {task.priority}
-              </span>
-            )}
-            {task.description && (
-              <span title="Description">
-                {DescriptionIcon}
-              </span>
-            )}
+
             {hasValidDueDate && (
               <span className="task-due-date">
                 ◷ {dueDate.toLocaleDateString()}
               </span>
             )}
+
+
+            {task.description && (
+              <span title="Description">
+                {DescriptionIcon}
+              </span>
+            )}
+            
 
             {task.comments?.length > 0 && (
               <span>◉ {task.comments.length}</span>
@@ -94,6 +93,13 @@ export function TaskPreview({ task, labels = [], boardId, groupId }) {
               <span>
                 ☑ {completedItems}/{checklistItems.length}
               </span>
+            )}
+            {task.priority && (
+              <div className="task-priority-row">
+                <span className={`task-priority-badge ${task.priority}`}>
+                  Priority: {task.priority}
+                </span>
+              </div>
             )}
 
             {taskMembers.length > 0 && (
