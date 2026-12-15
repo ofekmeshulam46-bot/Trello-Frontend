@@ -1685,6 +1685,39 @@
     color: #172b4d;
   }
 
+  & .board-menu-labels-view {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+    padding: 4px 2px;
+  }
+
+  & .board-menu-label-search {
+    width: 100%;
+    box-sizing: border-box;
+    height: 34px;
+    padding: 6px 10px;
+    border: 1px solid #8590a2;
+    border-radius: 3px;
+    background: #ffffff;
+    color: #172b4d;
+    font-size: 14px;
+  }
+
+  & .board-menu-label-search:focus {
+    outline: 2px solid #0c66e4;
+    outline-offset: -1px;
+    border-color: #0c66e4;
+  }
+
+  & .board-menu-labels-heading {
+    color: #626f86;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 16px;
+  }
+
   & .board-menu-labels-list {
     display: flex;
     flex-direction: column;
@@ -1696,13 +1729,39 @@
     display: flex;
     align-items: center;
     min-height: 32px;
-    padding: 4px 10px;
-    border-radius: 4px;
-    font-size: 13px;
+    padding: 4px 12px;
+    border-radius: 3px;
+    font-size: 14px;
     font-weight: 500;
+    line-height: 20px;
     overflow-wrap: anywhere;
   }
 
+  & .board-menu-labels-empty {
+    margin: 2px 0;
+    color: #626f86;
+    font-size: 13px;
+  }
+
+  & .board-menu-label-outline-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 34px;
+    margin-top: 2px;
+    padding: 6px 12px;
+    border: 1px solid #091e4224;
+    border-radius: 3px;
+    background: #091e4208;
+    color: #172b4d;
+    font-size: 14px;
+    font-weight: 500;
+  }
+
+  & .board-menu-label-outline-btn:hover {
+    background: #091e4214;
+  }
   & .board-menu-label-form {
     display: flex;
     flex-direction: column;

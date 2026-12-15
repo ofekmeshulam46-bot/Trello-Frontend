@@ -32,6 +32,7 @@ export function BoardDetails() {
   const [isCreatingBoardLabel, setIsCreatingBoardLabel] = useState(false)
   const [boardLabelTitle, setBoardLabelTitle] = useState("")
   const [boardLabelColor, setBoardLabelColor] = useState("")
+  const [boardLabelSearch, setBoardLabelSearch] = useState("")
   const [boardLabelError, setBoardLabelError] = useState("")
   const [isFilterOpen, setIsFilterOpen] = useState(false)
   const [filters, setFilters] = useState({
@@ -849,35 +850,63 @@ export function BoardDetails() {
                       </button>
                     </form>
                   ) : (
-                    <div className="board-menu-labels-list">
-                      {(board.labels || []).length > 0 ? (
-                        (board.labels || []).map((label, idx) => (
-                          <span
-                            key={label.id || idx}
-                            className="board-menu-label-pill"
-                            style={{
-                              backgroundColor: label.color || "#dfe1e6",
-                              color: getLabelTextColor(
-                                label.color || "#dfe1e6",
-                              ),
-                            }}
-                          >
-                            {label.title}
-                          </span>
-                        ))
-                      ) : (
-                        <p>No labels created yet.</p>
-                      )}
+                    <div className="board-menu-labels-view">
+                      <input
+                        type="search"
+                        className="board-menu-label-search"
+                        placeholder="Search labels..."
+                        aria-label="Search labels"
+                        value={boardLabelSearch}
+                        onChange={(ev) => setBoardLabelSearch(ev.target.value)}
+                      />
+
+                      <div className="board-menu-labels-heading">Labels</div>
+
+                      <div className="board-menu-labels-list">
+                        {(() => {
+                          const term = boardLabelSearch.trim().toLowerCase()
+                          const visibleLabels = (board.labels || []).filter(
+                            (label) =>
+                              !term ||
+                              (label.title || "").toLowerCase().includes(term),
+                          )
+
+                          if (visibleLabels.length === 0) {
+                            return (
+                              <p className="board-menu-labels-empty">
+                                {(board.labels || []).length === 0
+                                  ? "No labels created yet."
+                                  : "No labels found."}
+                              </p>
+                            )
+                          }
+
+                          return visibleLabels.map((label, idx) => (
+                            <span
+                              key={label.id || idx}
+                              className="board-menu-label-pill"
+                              style={{
+                                backgroundColor: label.color || "#dfe1e6",
+                                color: getLabelTextColor(
+                                  label.color || "#dfe1e6",
+                                ),
+                              }}
+                            >
+                              {label.title}
+                            </span>
+                          ))
+                        })()}
+                      </div>
 
                       <button
                         type="button"
-                        className="board-menu-item"
+                        className="board-menu-label-outline-btn"
                         onClick={() => {
                           setIsCreatingBoardLabel(true)
                           setBoardLabelError("")
                         }}
                       >
-                        <span>Create a new label</span>
+                        Create a new label
                       </button>
                     </div>
                   )}
