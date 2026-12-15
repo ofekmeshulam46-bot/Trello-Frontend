@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react"
 import { CloseIcon, MembersIcon, PlusIcon } from "../../assets/icons/task-icons.jsx"
 import { usePopoverPosition } from '../../customHooks/usePopoverPosition.js'
 import { usePopoverDismiss } from '../../customHooks/usePopoverDismiss.js'
+import { UserAvatar } from '../UserAvatar.jsx'
 
 export function TaskMembers({
     members = [],
@@ -18,11 +19,11 @@ export function TaskMembers({
 
     const popupRef = useRef(null)
 
-   const pickerRef = usePopoverDismiss(
-    isOpen,
-    () => setIsOpen(false),
-    triggerRef
-)
+    const pickerRef = usePopoverDismiss(
+        isOpen,
+        () => setIsOpen(false),
+        triggerRef
+    )
 
     const position = usePopoverPosition(
         isOpen, triggerRef, popupRef
@@ -58,13 +59,11 @@ export function TaskMembers({
             <span className="task-detail-label">Members</span>
             <div className="task-detail-options">
                 {selectedMembers.map(member => (
-                    <span
-                        className="task-member-avatar"
+                    <UserAvatar
                         key={member._id}
-                        title={member.fullname}
-                    >
-                        {member.fullname?.charAt(0).toUpperCase() || '?'}
-                    </span>
+                        user={member}
+                        size={26}
+                    />
                 ))}
                 <button
                     className="task-add-option"
@@ -107,9 +106,7 @@ export function TaskMembers({
                                 aria-pressed={memberIds.includes(member._id)}
                                 onClick={() => onToggleMember(member._id)}
                             >
-                                <span className="task-member-avatar">
-                                    {member.fullname?.charAt(0).toUpperCase() || '?'}
-                                </span>
+                                <UserAvatar user={member} size={26} />
                                 <span className="task-picker-member-name">{member.fullname}</span>
                                 <span className="task-card-member-remove-mark" aria-hidden="true">×</span>
                             </button>
@@ -128,9 +125,7 @@ export function TaskMembers({
                                 aria-pressed={memberIds.includes(member._id)}
                                 onClick={() => onToggleMember(member._id)}
                             >
-                                <span className="task-member-avatar">
-                                    {member.fullname?.charAt(0).toUpperCase() || '?'}
-                                </span>
+                                <UserAvatar user={member} size={26} />
                                 <span className="task-picker-member-name">{member.fullname}</span>
                             </button>
                         ))}

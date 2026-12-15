@@ -9,6 +9,7 @@ import { SOCKET_EVENT_REVIEW_ADDED, socketService } from '../services/socket.ser
 import { loadUsers } from '../store/actions/user.actions'
 import { BoardFilter } from '../cmps/BoardFilter.jsx'
 import { userService } from '../services/user'
+import { UserAvatar } from '../cmps/UserAvatar.jsx'
 
 export function BoardDetails() {
     const dispatch = useDispatch()
@@ -28,6 +29,8 @@ export function BoardDetails() {
         matchMode: 'any'
     })
     const filterRef = useRef(null)
+
+
 
     useEffect(() => {
         if (!isFilterOpen) return
@@ -154,12 +157,14 @@ export function BoardDetails() {
     }, [isShareOpen])
 
     useEffect(() => {
-        if (isShareOpen) loadUsers()
-    }, [isShareOpen])
+        loadUsers()
+    }, [boardId])
 
     const currentUserId = userService.getLoggedinUser()?._id
 
     if (!board) return <p>Loading board...</p>
+
+
 
     const availableUsers = (users || []).filter(user =>
         !(board.members || []).some(member => member._id === user._id)
@@ -265,10 +270,22 @@ export function BoardDetails() {
                 const memberIds = task.memberIds || []
                 const labelIds = task.labelIds || []
 
+                const matchesMemberName = (board.members || []).some(member =>
+                    memberIds.includes(member._id) &&
+                    (member.fullname || '').toLowerCase().includes(keyword)
+                )
+
+                const matchesLabelName = (board.labels || []).some(label =>
+                    labelIds.includes(label.id) &&
+                    (label.title || '').toLowerCase().includes(keyword)
+                )
+
                 const matchesKeyword =
                     !keyword ||
                     title.includes(keyword) ||
-                    description.includes(keyword)
+                    description.includes(keyword) ||
+                    matchesMemberName ||
+                    matchesLabelName
 
                 const matchesStatus =
                     !filters.status.length ||
@@ -382,11 +399,14 @@ export function BoardDetails() {
             )}
             <div className="board-toolbar-actions" aria-label="Board actions">
                 <span className="board-members">
-                    {(board.members || []).slice(0, 4).map((member, index) =>
-                        <span className="board-member" key={member._id || index} title={member.fullname}>
-                            {member.fullname?.charAt(0).toUpperCase() || '?'}
-                        </span>
-                    )}
+                    {(board.members || []).slice(0, 4).map(member => (
+                        <UserAvatar
+                            key={member._id}
+                            user={member}
+                            size={30}
+                            className="board-member-avatar"
+                        />
+                    ))}
                 </span>
                 <div className="board-filter-container" ref={filterRef}>
 
@@ -485,7 +505,8 @@ export function BoardDetails() {
                                         type="button"
                                         onClick={() => onAddBoardMember(user)}
                                     >
-                                        {user.fullname}
+                                        <UserAvatar user={user} size={30} />
+                                        <span>{user.fullname}</span>
                                     </button>
                                 ))}
                             </div>
@@ -497,16 +518,16 @@ export function BoardDetails() {
                                             className="board-share-member"
                                             key={member._id}
                                         >
-                                            <span className="board-share-avatar">
-                                                {member.fullname?.charAt(0).toUpperCase() || '?'}
-                                            </span>
+                                            <UserAvatar user={member} size={32} />
                                             <span>{member.fullname}</span>
-                                            <button
-                                                type="button"
-                                                onClick={() => onRemoveBoardMember(member._id)}
-                                            >
-                                                Remove
-                                            </button>
+                                            {String(member._id) !== String(board.createdBy?._id) && (
+                                                <button
+                                                    type="button"
+                                                    onClick={() => onRemoveBoardMember(member._id)}
+                                                >
+                                                    Remove
+                                                </button>
+                                            )}
                                         </div>
                                     ))
                                 ) : (

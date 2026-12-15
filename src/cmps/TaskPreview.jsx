@@ -1,10 +1,14 @@
 
 import { useCallback, useRef, useState } from "react"
 import { Link } from "react-router-dom"
+import { useSelector } from 'react-redux'
 import PropTypes from "prop-types"
 
 import { DescriptionIcon } from "../assets/icons/BoardDetails/board-details-icons.jsx"
 import { TaskQuickEdit } from "./TaskQuickEdit.jsx"
+
+import { UserAvatar } from './UserAvatar.jsx'
+
 
 export function TaskPreview({ task, labels = [], boardId, groupId }) {
   const [isQuickEditOpen, setIsQuickEditOpen] = useState(false)
@@ -12,6 +16,11 @@ export function TaskPreview({ task, labels = [], boardId, groupId }) {
   const editButtonRef = useRef(null)
   const onCloseQuickEdit = useCallback(() => setIsQuickEditOpen(false), [])
   const taskLabels = labels.filter((label) => task.labelIds?.includes(label.id))
+  const board = useSelector(state => state.boardModule.board)
+
+  const taskMembers = (board?.members || []).filter(
+    member => task.memberIds?.includes(member._id)
+  )
 
   const checklistItems = (task.checklists || []).flatMap(
     (checklist) => checklist.todos || [],
@@ -59,7 +68,7 @@ export function TaskPreview({ task, labels = [], boardId, groupId }) {
       {(hasValidDueDate ||
         task.comments?.length > 0 ||
         checklistItems.length > 0 ||
-        task.byMember) && (
+        taskMembers.length > 0) && (
           <footer className="task-meta">
             {hasValidDueDate && (
               <span className="task-due-date">
@@ -77,10 +86,16 @@ export function TaskPreview({ task, labels = [], boardId, groupId }) {
               </span>
             )}
 
-            {task.byMember && (
-              <span className="task-member" title={task.byMember.fullname}>
-                {task.byMember.fullname?.charAt(0).toUpperCase() || "?"}
-              </span>
+            {taskMembers.length > 0 && (
+              <div className="task-preview-members">
+                {taskMembers.map(member => (
+                  <UserAvatar
+                    key={member._id}
+                    user={member}
+                    size={26}
+                  />
+                ))}
+              </div>
             )}
           </footer>
         )}

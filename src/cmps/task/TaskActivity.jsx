@@ -1,5 +1,6 @@
 import { useState } from "react"
 import { CommentIcon } from "../../assets/icons/task-icons.jsx"
+import { UserAvatar } from '../UserAvatar.jsx'
 
 export function TaskActivity({ activityItems = [], onAddComment, saveError }) {
     const [comment, setComment] = useState('')
@@ -57,9 +58,10 @@ export function TaskActivity({ activityItems = [], onAddComment, saveError }) {
             <div className="activity-feed">
                 {visibleItems.map(item => (
                     <article className="task-activity-entry" key={item.id}>
-                        <span className="task-activity-avatar">
-                            {item.byMember?.fullname?.charAt(0).toUpperCase() || '?'}
-                        </span>
+                        <UserAvatar
+                            user={item.byMember}
+                            size={32}
+                        />
                         <div>
                             <p>
                                 <strong>{item.byMember?.fullname || 'A member'}</strong> {item.txt}

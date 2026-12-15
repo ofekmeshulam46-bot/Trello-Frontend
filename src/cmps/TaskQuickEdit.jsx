@@ -19,6 +19,7 @@ import { TaskCover } from './task/TaskCover.jsx'
 import { TaskDates } from './task/TaskDates.jsx'
 import { TaskLabels } from './task/TaskLabels.jsx'
 import { TaskMembers } from './task/TaskMembers.jsx'
+import { UserAvatar } from './UserAvatar.jsx'
 import { usePopoverPosition } from '../customHooks/usePopoverPosition.js'
 import { usePopoverDismiss } from '../customHooks/usePopoverDismiss.js'
 
@@ -72,6 +73,9 @@ export function TaskQuickEdit({
     const currentTask = currentGroup?.tasks.find(item => item.id === task.id) || task
     const taskLabels = board?.labels || labels
     const members = board?.members || []
+    const assignedMembers = members.filter(member =>
+        currentTask.memberIds?.includes(member._id)
+    )
     const selectedLabels = taskLabels.filter(label =>
         currentTask.labelIds?.includes(label.id)
     )
@@ -404,6 +408,17 @@ export function TaskQuickEdit({
                                         {AttachmentIcon}
                                         {currentTask.attachments.length}
                                     </span>
+                                )}
+                                {assignedMembers.length > 0 && (
+                                    <div className="task-quick-edit-members">
+                                        {assignedMembers.map(member => (
+                                            <UserAvatar
+                                                key={member._id}
+                                                user={member}
+                                                size={26}
+                                            />
+                                        ))}
+                                    </div>
                                 )}
                             </div>
                         </div>

@@ -300,8 +300,7 @@ export function GroupPreview({
   return (
     <article
       ref={groupElementRef}
-      className={`list-preview${isGroupMenuOpen ? " list-menu-open" : ""}`}
-      style={{
+      className={`list-preview${isGroupMenuOpen ? " list-menu-open" : ""}${isFilterActive && tasks.length === 0 ? " filtered-empty" : ""}`} style={{
         backgroundColor: group.style?.backgroundColor || "var(--list-bg)",
       }}
     >
@@ -337,7 +336,9 @@ export function GroupPreview({
             {group.title}
           </h2>
         )}
-        <span className="list-task-count">{tasks.length}</span>
+        {!isFilterActive && (
+          <span className="list-task-count">{tasks.length}</span>
+        )}
         <div className="group-menu-container" ref={groupMenuRef}>
           <button
             ref={groupMenuTriggerRef}
@@ -480,6 +481,14 @@ export function GroupPreview({
             )}
         </div>
       </header>
+      {isFilterActive && (
+        <div className="list-filter-match-count">
+          {group.tasks?.length || 0}{' '}
+          {group.tasks?.length === 1
+            ? 'card matches filters'
+            : 'cards match filters'}
+        </div>
+      )}
 
       <div className="list-main">
         <TaskList

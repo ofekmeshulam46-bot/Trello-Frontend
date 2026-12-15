@@ -48,11 +48,11 @@
 .comment-input-container textarea {
     width: 100%;
     min-height: 34px;
-    resize: vertical;
+    resize: none;
     border: 1px solid #dcdfe4;
     border-radius: 8px;
     background: #fff;
-    padding: 8px 10px;
+    padding: 10px 12px;
     color: #172b4d;
     font: inherit;
     font-size: 12px;
@@ -66,15 +66,23 @@
 
 .comment-input-container button {
     align-self: flex-start;
+    min-width: 60px;
+    height: 32px;
     margin: 0;
-    border: 0;
-    border-radius: 4px;
+    padding: 0 16px;
+
+    border: none;
+    border-radius: 6px;
     background: #0c66e4;
-    padding: 7px 12px;
-    color: #fff;
-    font: inherit;
+    color: #ffffff;
+
     font-size: 13px;
+    font-weight: 500;
     cursor: pointer;
+}
+
+.comment-input-container button:hover {
+    background: #0055cc;
 }
 
 .activity-feed {
@@ -87,7 +95,8 @@
 .task-activity-entry {
     display: flex;
     align-items: flex-start;
-    gap: 8px;
+    gap: 10px;
+    padding: 4px 0;
 }
 
 .task-activity-avatar {
@@ -103,7 +112,7 @@
     font-weight: 600;
 }
 
-.task-activity-entry > div {
+.task-activity-entry>div {
     min-width: 0;
 }
 

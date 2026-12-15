@@ -1,3 +1,5 @@
+import { UserAvatar } from './UserAvatar.jsx'
+
 
 export function BoardFilter({
     filters,
@@ -59,6 +61,19 @@ export function BoardFilter({
 
             <div className="board-filter-content">
 
+                <section className="board-filter-section">
+                    <h4>Keyword</h4>
+
+                    <input
+                        type="text"
+                        placeholder="Enter a keyword..."
+                        value={filters.keyword}
+                        onChange={handleKeywordChange}
+                    />
+
+                    <p>Search cards, members, labels, and more.</p>
+                </section>
+
 
                 <section className="board-filter-section">
                     <h4>Members</h4>
@@ -69,6 +84,13 @@ export function BoardFilter({
                             checked={filters.members.includes('none')}
                             onChange={() => toggleFilter('members', 'none')}
                         />
+                        <span className="filter-date-icon">
+                            <img
+                                src="/img/no-member.svg"
+                                alt=""
+                            />
+                        </span>
+
                         <span>No members</span>
                     </label>
 
@@ -79,11 +101,43 @@ export function BoardFilter({
                             checked={filters.members.includes('me')}
                             onChange={() => toggleFilter('members', 'me')}
                         />
+                        <UserAvatar
+                            user={{ _id: currentUserId }}
+                            size={24}
+                        />
+
                         <span>Cards assigned to me</span>
                     </label>
 
                     <details className="board-filter-select">
-                        <summary>Select members</summary>
+                        <summary>
+                            <span className="filter-select-members-text">
+                                Select members
+
+                                {filters.members.filter(
+                                    id => id !== 'none' && id !== 'me'
+                                ).length > 0 && (
+                                        <span className="filter-selected-count">
+                                            {filters.members.filter(
+                                                id => id !== 'none' && id !== 'me'
+                                            ).length}
+                                        </span>
+                                    )}
+                            </span>
+
+                            <svg
+                                width="16"
+                                height="16"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="1.8"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                            >
+                                <path d="m6 9 6 6 6-6" />
+                            </svg>
+                        </summary>
 
                         {members.map(member => (
                             <label
@@ -98,9 +152,7 @@ export function BoardFilter({
                                     }
                                 />
 
-                                <span className="filter-member-avatar">
-                                    {member.fullname?.charAt(0).toUpperCase() || '?'}
-                                </span>
+                                <UserAvatar user={member} size={24} />
 
                                 <span>{member.fullname}</span>
                             </label>
@@ -108,18 +160,7 @@ export function BoardFilter({
                     </details>
                 </section>
 
-                <section className="board-filter-section">
-                    <h4>Keyword</h4>
 
-                    <input
-                        type="text"
-                        placeholder="Enter a keyword..."
-                        value={filters.keyword}
-                        onChange={handleKeywordChange}
-                    />
-
-                    <p>Search cards, members, labels, and more.</p>
-                </section>
 
                 <section className="board-filter-section">
                     <h4>Card status</h4>
@@ -173,6 +214,22 @@ export function BoardFilter({
                                 }
                             />
 
+                            <span className={`filter-date-icon ${option.value}`}>
+                                {option.value === 'none' ? (
+                                    <svg width="16" height="16" viewBox="0 0 24 24"
+                                        fill="none" stroke="currentColor" strokeWidth="1.8">
+                                        <rect x="3" y="5" width="18" height="16" rx="2" />
+                                        <path d="M16 3v4M8 3v4M3 10h18" />
+                                    </svg>
+                                ) : (
+                                    <svg width="16" height="16" viewBox="0 0 24 24"
+                                        fill="none" stroke="currentColor" strokeWidth="1.8">
+                                        <circle cx="12" cy="12" r="9" />
+                                        <path d="M12 7v5l3 2" />
+                                    </svg>
+                                )}
+                            </span>
+
                             <span>{option.label}</span>
                         </label>
                     ))}
@@ -187,6 +244,13 @@ export function BoardFilter({
                             checked={filters.labels.includes('none')}
                             onChange={() => toggleFilter('labels', 'none')}
                         />
+                        <span className="filter-date-icon">
+                            <img
+                                src="/img/label-empty.svg"
+                                alt=""
+                            />
+                        </span>
+
                         <span>No labels</span>
                     </label>
 

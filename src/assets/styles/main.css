@@ -13,6 +13,7 @@
 @import "cmps/HomePage";
 @import "cmps/LoginSignup";
 @import "cmps/Chat";
+@import 'cmps/UserAvatar.css';
 
 @import "cmps/AppHeader";
 @import "cmps/UserMsg";
