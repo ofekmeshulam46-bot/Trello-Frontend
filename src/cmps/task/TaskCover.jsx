@@ -17,7 +17,11 @@ export function TaskCover({ selectedColor, onSelectColor, onRemoveCover }) {
                         aria-pressed={selectedColor === color.hex}
                         title={color.name}
                         onClick={() => onSelectColor(color.hex)}
-                    />
+                    >
+                        {selectedColor === color.hex && (
+                            <span aria-hidden="true">✓</span>
+                        )}
+                    </button>
                 ))}
             </div>
 

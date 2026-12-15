@@ -513,7 +513,7 @@
 
   & .group-actions-color-grid {
     display: grid;
-    grid-template-columns: repeat(5, 1fr);
+    grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: 6px;
     padding: 4px 12px 8px;
   }
@@ -522,6 +522,10 @@
     position: relative;
     display: flex;
     height: 32px;
+    width: 100%;
+    min-width: 0;
+    padding: 0;
+    box-sizing: border-box;
     align-items: center;
     justify-content: center;
     border: 0;
@@ -532,12 +536,12 @@
   }
 
   & .group-actions-color-swatch:hover {
-    filter: brightness(0.92);
+    filter: brightness(1.08);
   }
 
-  & .group-actions-color-swatch:active {
+  /* & .group-actions-color-swatch:active {
     transform: scale(0.96);
-  }
+  } */
 
   & .group-actions-color-swatch.selected {
     box-shadow:
@@ -1446,15 +1450,15 @@
   }
 
   &.medium {
-      background: #f8e88a;
+    background: #f8e88a;
     color: #533f04;
   }
 
- &.high,
-&.critical {
+  &.high,
+  &.critical {
     background: #ffd5d2;
     color: #ae2e24;
-}
+  }
 }
 
 .board-details .task-preview-wrapper:hover .task-edit-icon-btn {
@@ -2165,4 +2169,3 @@
     background: #ae2e24;
   }
 }
-
