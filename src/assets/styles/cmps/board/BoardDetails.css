@@ -1748,25 +1748,101 @@
     align-items: center;
     justify-content: center;
     width: 100%;
-    min-height: 34px;
-    margin-top: 2px;
+    min-height: 36px;
+    margin-top: 6px;
     padding: 6px 12px;
-    border: 1px solid #091e4224;
+    border: 1px solid #dfe1e6;
     border-radius: 3px;
-    background: #091e4208;
+    background: #ffffff;
     color: #172b4d;
     font-size: 14px;
     font-weight: 500;
+    line-height: 20px;
   }
 
   & .board-menu-label-outline-btn:hover {
     background: #091e4214;
+  }
+  & .board-menu-label-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  & .board-menu-label-row .board-menu-label-pill {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  & .board-menu-label-edit-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    flex: 0 0 32px;
+    border: 0;
+    border-radius: 4px;
+    background: transparent;
+    color: #44546f;
+    padding: 0;
+  }
+
+  & .board-menu-label-edit-btn:hover {
+    background: #091e4214;
+    color: #172b4d;
+  }
+
+  & .board-menu-label-edit-btn svg {
+    display: block;
+    width: 16px;
+    height: 16px;
   }
   & .board-menu-label-form {
     display: flex;
     flex-direction: column;
     gap: 8px;
     min-width: 0;
+    padding: 4px 2px;
+  }
+
+  & .board-menu-label-preview-box {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px;
+    border-radius: 4px;
+    background: #f7f8f9;
+  }
+
+  & .board-menu-label-preview-box .board-menu-label-pill {
+    width: 100%;
+  }
+
+  & .board-menu-label-field-label {
+    color: #172b4d;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 16px;
+  }
+
+  & .board-menu-label-input {
+    width: 100%;
+    box-sizing: border-box;
+    height: 34px;
+    padding: 6px 10px;
+    border: 1px solid #8590a2;
+    border-radius: 3px;
+    background: #ffffff;
+    color: #172b4d;
+    font-size: 14px;
+  }
+
+  & .board-menu-label-input:focus {
+    outline: 2px solid #0c66e4;
+    outline-offset: -1px;
+    border-color: #0c66e4;
   }
 
   & .board-menu-label-colors {
@@ -1778,11 +1854,93 @@
   & .board-menu-label-color-btn {
     height: 28px;
     border: 0;
-    border-radius: 4px;
+    border-radius: 3px;
   }
 
   & .board-menu-label-color-btn.selected {
     outline: 2px solid #0c66e4;
     outline-offset: 1px;
+  }
+
+  & .board-menu-label-secondary-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 32px;
+    padding: 6px 10px;
+    border: 0;
+    border-radius: 3px;
+    background: #091e4208;
+    color: #172b4d;
+    font-size: 13px;
+    font-weight: 500;
+  }
+
+  & .board-menu-label-secondary-btn:hover:not(:disabled) {
+    background: #091e4214;
+  }
+
+  & .board-menu-label-secondary-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  & .board-menu-label-error {
+    margin: 0;
+    color: #c9372c;
+    font-size: 12px;
+  }
+  & .board-menu-label-form-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 8px;
+  }
+
+  & button.board-menu-label-primary-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    width: auto;
+    min-width: 64px;
+    height: 32px;
+    min-height: 32px;
+    padding: 6px 12px;
+    border: 0;
+    border-radius: 3px;
+    background: #0c66e4;
+    color: #ffffff;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 20px;
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  & button.board-menu-label-primary-btn:hover {
+    background: #0055cc;
+    color: #ffffff;
+  }
+
+  & button.board-menu-label-primary-btn:focus-visible {
+    outline: 2px solid #0c66e4;
+    outline-offset: 2px;
+  }
+  & .board-menu-label-danger-btn {
+    min-height: 32px;
+    padding: 6px 12px;
+    border: 0;
+    border-radius: 3px;
+    background: #c9372c;
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 500;
+  }
+
+  & .board-menu-label-danger-btn:hover {
+    background: #ae2e24;
   }
 }

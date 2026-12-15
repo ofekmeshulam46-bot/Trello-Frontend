@@ -19,6 +19,8 @@ import { loadUsers } from "../store/actions/user.actions"
 import { BoardFilter } from "../cmps/BoardFilter.jsx"
 import { userService } from "../services/user"
 import { LABEL_COLORS, getLabelTextColor } from "../cmps/task/TaskLabels.jsx"
+import { ChevronLeftIcon } from "../assets/icons/main-icons/main-icons.jsx"
+import { MenuLabelsEditIcon } from "../assets/icons/BoardDetails/board-details-icons.jsx"
 
 export function BoardDetails() {
   const dispatch = useDispatch()
@@ -30,9 +32,10 @@ export function BoardDetails() {
   const [isStarSaving, setIsStarSaving] = useState(false)
   const [menuView, setMenuView] = useState("main") // 'main' | 'labels'
   const [isCreatingBoardLabel, setIsCreatingBoardLabel] = useState(false)
+  const [editingBoardLabelId, setEditingBoardLabelId] = useState(null)
+  const [boardLabelSearch, setBoardLabelSearch] = useState("")
   const [boardLabelTitle, setBoardLabelTitle] = useState("")
   const [boardLabelColor, setBoardLabelColor] = useState("")
-  const [boardLabelSearch, setBoardLabelSearch] = useState("")
   const [boardLabelError, setBoardLabelError] = useState("")
   const [isFilterOpen, setIsFilterOpen] = useState(false)
   const [filters, setFilters] = useState({
@@ -51,6 +54,8 @@ export function BoardDetails() {
     setIsMenuOpen(false)
     setMenuView("main")
     setIsCreatingBoardLabel(false)
+    setEditingBoardLabelId(null)
+    setBoardLabelSearch("")
     setBoardLabelError("")
   }
 
@@ -189,11 +194,11 @@ export function BoardDetails() {
   }
 
   async function onCreateBoardLabel({ title, color }) {
-    const cleanTitle = title.trim()
-    if (!cleanTitle) return false
+    const cleanTitle = (title || "").trim()
 
     const existingLabels = board.labels || []
     if (
+      cleanTitle &&
       existingLabels.some(
         (label) =>
           (label.title || "").trim().toLowerCase() === cleanTitle.toLowerCase(),
@@ -224,6 +229,74 @@ export function BoardDetails() {
     } catch (err) {
       console.error("Failed to create board label:", err)
       setBoardLabelError("Unable to create label. Please try again.")
+      return false
+    }
+  }
+  function startEditingBoardLabel(label) {
+    setEditingBoardLabelId(label.id)
+    setIsCreatingBoardLabel(false)
+    setBoardLabelTitle(label.title || "")
+    setBoardLabelColor(label.color || "")
+    setBoardLabelError("")
+  }
+
+  async function onUpdateBoardLabel(labelId, { title, color }) {
+    const cleanTitle = (title || "").trim()
+
+    const existingLabels = board.labels || []
+    if (
+      cleanTitle &&
+      existingLabels.some(
+        (label) =>
+          label.id !== labelId &&
+          (label.title || "").trim().toLowerCase() === cleanTitle.toLowerCase(),
+      )
+    ) {
+      setBoardLabelError("A label with this title already exists.")
+      return false
+    }
+
+    const nextLabels = existingLabels.map((label) =>
+      label.id === labelId
+        ? {
+            ...label,
+            title: cleanTitle,
+            color: color || undefined,
+          }
+        : label,
+    )
+
+    try {
+      await saveBoard({
+        ...board,
+        labels: nextLabels,
+      })
+      setBoardLabelError("")
+      return true
+    } catch (err) {
+      console.error("Failed to update board label:", err)
+      setBoardLabelError("Unable to save label. Please try again.")
+      return false
+    }
+  }
+
+  async function onDeleteBoardLabel(labelId) {
+    const existingLabels = board.labels || []
+    const nextLabels = existingLabels.filter((label) => label.id !== labelId)
+
+    try {
+      await saveBoard({
+        ...board,
+        labels: nextLabels,
+      })
+      setEditingBoardLabelId(null)
+      setBoardLabelTitle("")
+      setBoardLabelColor("")
+      setBoardLabelError("")
+      return true
+    } catch (err) {
+      console.error("Failed to delete board label:", err)
+      setBoardLabelError("Unable to delete label. Please try again.")
       return false
     }
   }
@@ -602,11 +675,16 @@ export function BoardDetails() {
                       type="button"
                       className="board-menu-back"
                       aria-label={
-                        isCreatingBoardLabel ? "Back to labels" : "Back to menu"
+                        isCreatingBoardLabel || editingBoardLabelId
+                          ? "Back to labels"
+                          : "Back to menu"
                       }
                       onClick={() => {
-                        if (isCreatingBoardLabel) {
+                        if (isCreatingBoardLabel || editingBoardLabelId) {
                           setIsCreatingBoardLabel(false)
+                          setEditingBoardLabelId(null)
+                          setBoardLabelTitle("")
+                          setBoardLabelColor("")
                           setBoardLabelError("")
                         } else {
                           setMenuView("main")
@@ -614,14 +692,16 @@ export function BoardDetails() {
                         }
                       }}
                     >
-                      ←
+                      {ChevronLeftIcon}
                     </button>
                   )}
                   <h2>
                     {menuView === "labels"
                       ? isCreatingBoardLabel
                         ? "Create label"
-                        : "Labels"
+                        : editingBoardLabelId
+                          ? "Edit label"
+                          : "Labels"
                       : "Menu"}
                   </h2>
                   <button
@@ -725,6 +805,7 @@ export function BoardDetails() {
                         onClick={() => {
                           setMenuView("labels")
                           setIsCreatingBoardLabel(false)
+                          setEditingBoardLabelId(null)
                           setBoardLabelError("")
                         }}
                       >
@@ -772,37 +853,51 @@ export function BoardDetails() {
                         <span>Activity</span>
                       </button>
                     </>
-                  ) : isCreatingBoardLabel ? (
+                  ) : isCreatingBoardLabel || editingBoardLabelId ? (
                     <form
                       className="board-menu-label-form"
                       onSubmit={async (ev) => {
                         ev.preventDefault()
-                        const created = await onCreateBoardLabel({
-                          title: boardLabelTitle,
-                          color: boardLabelColor || undefined,
-                        })
-                        if (created) {
+                        const ok = editingBoardLabelId
+                          ? await onUpdateBoardLabel(editingBoardLabelId, {
+                              title: boardLabelTitle,
+                              color: boardLabelColor || undefined,
+                            })
+                          : await onCreateBoardLabel({
+                              title: boardLabelTitle,
+                              color: boardLabelColor || undefined,
+                            })
+                        if (ok) {
                           setBoardLabelTitle("")
                           setBoardLabelColor("")
                           setIsCreatingBoardLabel(false)
+                          setEditingBoardLabelId(null)
                         }
                       }}
                     >
-                      <span
-                        className="board-menu-label-pill"
-                        style={{
-                          backgroundColor: boardLabelColor || "#dfe1e6",
-                          color: getLabelTextColor(
-                            boardLabelColor || "#dfe1e6",
-                          ),
-                        }}
-                      >
-                        {boardLabelTitle.trim() || "Label preview"}
-                      </span>
+                      <div className="board-menu-label-preview-box">
+                        <span
+                          className="board-menu-label-pill"
+                          style={{
+                            backgroundColor: boardLabelColor || "#dfe1e6",
+                            color: getLabelTextColor(
+                              boardLabelColor || "#dfe1e6",
+                            ),
+                          }}
+                        >
+                          {boardLabelTitle.trim() || "Label preview"}
+                        </span>
+                      </div>
 
-                      <label htmlFor="board-new-label-title">Title</label>
+                      <label
+                        className="board-menu-label-field-label"
+                        htmlFor="board-new-label-title"
+                      >
+                        Title
+                      </label>
                       <input
                         id="board-new-label-title"
+                        className="board-menu-label-input"
                         type="text"
                         maxLength="40"
                         value={boardLabelTitle}
@@ -811,10 +906,11 @@ export function BoardDetails() {
                           setBoardLabelError("")
                         }}
                         autoFocus
-                        required
                       />
 
-                      <span>Select a color</span>
+                      <span className="board-menu-label-field-label">
+                        Select a color
+                      </span>
                       <div
                         className="board-menu-label-colors"
                         role="group"
@@ -837,17 +933,41 @@ export function BoardDetails() {
 
                       <button
                         type="button"
+                        className="board-menu-label-secondary-btn"
                         disabled={!boardLabelColor}
                         onClick={() => setBoardLabelColor("")}
                       >
                         Remove color
                       </button>
 
-                      {boardLabelError && <p role="alert">{boardLabelError}</p>}
+                      <hr className="board-menu-divider" />
 
-                      <button type="submit" disabled={!boardLabelTitle.trim()}>
-                        Create
-                      </button>
+                      {boardLabelError && (
+                        <p className="board-menu-label-error" role="alert">
+                          {boardLabelError}
+                        </p>
+                      )}
+
+                      <div className="board-menu-label-form-actions">
+                        <button
+                          type="submit"
+                          className="board-menu-label-primary-btn"
+                        >
+                          {editingBoardLabelId ? "Save" : "Create"}
+                        </button>
+
+                        {editingBoardLabelId && (
+                          <button
+                            type="button"
+                            className="board-menu-label-danger-btn"
+                            onClick={() =>
+                              onDeleteBoardLabel(editingBoardLabelId)
+                            }
+                          >
+                            Delete
+                          </button>
+                        )}
+                      </div>
                     </form>
                   ) : (
                     <div className="board-menu-labels-view">
@@ -882,18 +1002,30 @@ export function BoardDetails() {
                           }
 
                           return visibleLabels.map((label, idx) => (
-                            <span
+                            <div
                               key={label.id || idx}
-                              className="board-menu-label-pill"
-                              style={{
-                                backgroundColor: label.color || "#dfe1e6",
-                                color: getLabelTextColor(
-                                  label.color || "#dfe1e6",
-                                ),
-                              }}
+                              className="board-menu-label-row"
                             >
-                              {label.title}
-                            </span>
+                              <span
+                                className="board-menu-label-pill"
+                                style={{
+                                  backgroundColor: label.color || "#dfe1e6",
+                                  color: getLabelTextColor(
+                                    label.color || "#dfe1e6",
+                                  ),
+                                }}
+                              >
+                                {label.title}
+                              </span>
+                              <button
+                                type="button"
+                                className="board-menu-label-edit-btn"
+                                aria-label={`Edit label ${label.title}`}
+                                onClick={() => startEditingBoardLabel(label)}
+                              >
+                                {MenuLabelsEditIcon}
+                              </button>
+                            </div>
                           ))
                         })()}
                       </div>
@@ -902,7 +1034,10 @@ export function BoardDetails() {
                         type="button"
                         className="board-menu-label-outline-btn"
                         onClick={() => {
+                          setEditingBoardLabelId(null)
                           setIsCreatingBoardLabel(true)
+                          setBoardLabelTitle("")
+                          setBoardLabelColor("")
                           setBoardLabelError("")
                         }}
                       >
