@@ -17,18 +17,9 @@ import {
   PlusIcon,
   XIcon,
 } from "../assets/icons/BoardDetails/board-details-icons.jsx"
-const GROUP_COLORS = [
-  { name: "Green", hex: "#22a06b" },
-  { name: "Yellow", hex: "#e2b203" },
-  { name: "Orange", hex: "#faa53d" },
-  { name: "Red", hex: "#f87168" },
-  { name: "Purple", hex: "#9f8fef" },
-  { name: "Blue", hex: "#579dff" },
-  { name: "Teal", hex: "#6cc3e0" },
-  { name: "Lime", hex: "#94c748" },
-  { name: "Magenta", hex: "#e774bb" },
-  { name: "Gray", hex: "#8590a2" },
-]
+import { BOARD_COLORS } from '../services/board/board.colors.js'
+
+const GROUP_COLORS = BOARD_COLORS
 
 const GROUP_ACTIONS = [
   "Add card",
