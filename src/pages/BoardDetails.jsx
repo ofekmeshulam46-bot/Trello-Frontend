@@ -1,530 +1,721 @@
-import { useEffect, useState, useRef } from 'react'
-import { useDispatch, useSelector } from 'react-redux'
-import { useParams } from 'react-router'
-import { getCmdSetBoard, loadBoard, saveBoard, addBoardMember, removeBoardMember } from '../store/actions/board.actions'
-import { GroupList } from '../cmps/GroupList'
-import { Outlet } from 'react-router-dom'
-import { StarIcon } from '../assets/icons/main-icons/star-icon.jsx'
-import { SOCKET_EVENT_REVIEW_ADDED, socketService } from '../services/socket.service.js'
-import { loadUsers } from '../store/actions/user.actions'
-import { BoardFilter } from '../cmps/BoardFilter.jsx'
-import { userService } from '../services/user'
+import { useEffect, useState, useRef } from "react"
+import { useDispatch, useSelector } from "react-redux"
+import { useParams } from "react-router"
+import {
+  getCmdSetBoard,
+  loadBoard,
+  saveBoard,
+  addBoardMember,
+  removeBoardMember,
+} from "../store/actions/board.actions"
+import { GroupList } from "../cmps/GroupList"
+import { Outlet } from "react-router-dom"
+import { StarIcon } from "../assets/icons/main-icons/star-icon.jsx"
+import {
+  SOCKET_EVENT_REVIEW_ADDED,
+  socketService,
+} from "../services/socket.service.js"
+import { loadUsers } from "../store/actions/user.actions"
+import { BoardFilter } from "../cmps/BoardFilter.jsx"
+import { userService } from "../services/user"
 
 export function BoardDetails() {
-    const dispatch = useDispatch()
+  const dispatch = useDispatch()
 
-    const [isEditingTitle, setIsEditingTitle] = useState(false)
-    const [editedTitle, setEditedTitle] = useState('')
-    const [isShareOpen, setIsShareOpen] = useState(false)
-    const [isFilterOpen, setIsFilterOpen] = useState(false)
-    const [filters, setFilters] = useState({
-        keyword: '',
-        members: [],
-        status: [],
-        dueDates: [],
-        labels: [],
-        activity: [],
-        collapseEmpty: false,
-        matchMode: 'any'
-    })
-    const filterRef = useRef(null)
+  const [isEditingTitle, setIsEditingTitle] = useState(false)
+  const [editedTitle, setEditedTitle] = useState("")
+  const [isShareOpen, setIsShareOpen] = useState(false)
+  const [isMenuOpen, setIsMenuOpen] = useState(false)
+  const [isStarSaving, setIsStarSaving] = useState(false)
+  const [isFilterOpen, setIsFilterOpen] = useState(false)
+  const [filters, setFilters] = useState({
+    keyword: "",
+    members: [],
+    status: [],
+    dueDates: [],
+    labels: [],
+    activity: [],
+    collapseEmpty: false,
+    matchMode: "any",
+  })
+  const filterRef = useRef(null)
 
-    useEffect(() => {
-        if (!isFilterOpen) return
+  useEffect(() => {
+    if (!isFilterOpen) return
 
-        function handleOutsideClick(ev) {
-            if (
-                filterRef.current &&
-                !filterRef.current.contains(ev.target)
-            ) {
-                setIsFilterOpen(false)
-            }
-        }
-
-        function handleEscape(ev) {
-            if (ev.key === 'Escape') {
-                setIsFilterOpen(false)
-            }
-        }
-
-        document.addEventListener(
-            'pointerdown',
-            handleOutsideClick
-        )
-
-        document.addEventListener(
-            'keydown',
-            handleEscape
-        )
-
-        return () => {
-            document.removeEventListener(
-                'pointerdown',
-                handleOutsideClick
-            )
-
-            document.removeEventListener(
-                'keydown',
-                handleEscape
-            )
-        }
-    }, [isFilterOpen])
-
-    const shareRef = useRef(null)
-    const cancelTitleEditRef = useRef(false)
-    const boardDetailsRef = useRef(null)
-    const { boardId } = useParams()
-    const board = useSelector(storeState => storeState.boardModule.board)
-    const backgroundImage = board?.style?.backgroundImage?.trim() || ''
-    const users = useSelector(storeState => storeState.userModule.users)
-
-    function getHighResolutionImageUrl(backgroundImage) {
-        const imageUrl = backgroundImage.startsWith('url(')
-            ? backgroundImage.slice(4, -1).replace(/^['"]|['"]$/g, '')
-            : backgroundImage
-
-        const highResolutionUrl = new URL(imageUrl)
-        highResolutionUrl.searchParams.set('auto', 'format')
-        highResolutionUrl.searchParams.set('fit', 'crop')
-        highResolutionUrl.searchParams.set('w', '1920')
-        highResolutionUrl.searchParams.set('q', '90')
-        return highResolutionUrl.toString()
+    function handleOutsideClick(ev) {
+      if (filterRef.current && !filterRef.current.contains(ev.target)) {
+        setIsFilterOpen(false)
+      }
     }
 
-    useEffect(() => {
+    function handleEscape(ev) {
+      if (ev.key === "Escape") {
+        setIsFilterOpen(false)
+      }
+    }
 
-        socketService.on(SOCKET_EVENT_REVIEW_ADDED, board => {
-            if (board._id !== boardId) return
-            console.log('GOT from socket update', board)
-            dispatch(getCmdSetBoard(board))
-        })
+    document.addEventListener("pointerdown", handleOutsideClick)
 
-        return () => {
-            socketService.off(SOCKET_EVENT_REVIEW_ADDED)
-        }
-    }, [boardId, dispatch])
+    document.addEventListener("keydown", handleEscape)
 
-    useEffect(() => {
-        const boardDetailsEl = boardDetailsRef.current
-        if (!boardDetailsEl) return
+    return () => {
+      document.removeEventListener("pointerdown", handleOutsideClick)
 
-        boardDetailsEl.style.background = ''
-        boardDetailsEl.style.backgroundImage = ''
+      document.removeEventListener("keydown", handleEscape)
+    }
+  }, [isFilterOpen])
 
-        if (!backgroundImage || backgroundImage === 'https://unsplash.com') return
+  useEffect(() => {
+    if (!isMenuOpen) return
 
-        if (backgroundImage.startsWith('linear-gradient')) {
-            boardDetailsEl.style.background = backgroundImage
-            return
-        }
+    function handleOutsideClick(ev) {
+      if (
+        menuContainerRef.current &&
+        !menuContainerRef.current.contains(ev.target)
+      ) {
+        setIsMenuOpen(false)
+      }
+    }
 
-        const imageUrl = getHighResolutionImageUrl(backgroundImage)
-        boardDetailsEl.style.backgroundImage = `url("${imageUrl}")`
-        boardDetailsEl.style.backgroundSize = 'cover'
-        boardDetailsEl.style.backgroundPosition = 'center'
-        boardDetailsEl.style.backgroundRepeat = 'no-repeat'
+    function handleEscape(ev) {
+      if (ev.key === "Escape") {
+        setIsMenuOpen(false)
+      }
+    }
 
-    }, [backgroundImage])
+    document.addEventListener("pointerdown", handleOutsideClick)
+    document.addEventListener("keydown", handleEscape)
 
-    useEffect(() => {
-        loadBoard(boardId)
-    }, [boardId])
-    useEffect(() => {
-        if (!isShareOpen) return
+    return () => {
+      document.removeEventListener("pointerdown", handleOutsideClick)
+      document.removeEventListener("keydown", handleEscape)
+    }
+  }, [isMenuOpen])
 
-        function handleOutsideClick(ev) {
-            if (shareRef.current && !shareRef.current.contains(ev.target)) {
-                setIsShareOpen(false)
+  const shareRef = useRef(null)
+  const menuContainerRef = useRef(null)
+  const cancelTitleEditRef = useRef(false)
+  const boardDetailsRef = useRef(null)
+  const { boardId } = useParams()
+  const board = useSelector((storeState) => storeState.boardModule.board)
+  const backgroundImage = board?.style?.backgroundImage?.trim() || ""
+  const users = useSelector((storeState) => storeState.userModule.users)
+
+  function getHighResolutionImageUrl(backgroundImage) {
+    const imageUrl = backgroundImage.startsWith("url(")
+      ? backgroundImage.slice(4, -1).replace(/^['"]|['"]$/g, "")
+      : backgroundImage
+
+    const highResolutionUrl = new URL(imageUrl)
+    highResolutionUrl.searchParams.set("auto", "format")
+    highResolutionUrl.searchParams.set("fit", "crop")
+    highResolutionUrl.searchParams.set("w", "1920")
+    highResolutionUrl.searchParams.set("q", "90")
+    return highResolutionUrl.toString()
+  }
+
+  useEffect(() => {
+    socketService.on(SOCKET_EVENT_REVIEW_ADDED, (board) => {
+      if (board._id !== boardId) return
+      console.log("GOT from socket update", board)
+      dispatch(getCmdSetBoard(board))
+    })
+
+    return () => {
+      socketService.off(SOCKET_EVENT_REVIEW_ADDED)
+    }
+  }, [boardId, dispatch])
+
+  useEffect(() => {
+    const boardDetailsEl = boardDetailsRef.current
+    if (!boardDetailsEl) return
+
+    boardDetailsEl.style.background = ""
+    boardDetailsEl.style.backgroundImage = ""
+
+    if (!backgroundImage || backgroundImage === "https://unsplash.com") return
+
+    if (backgroundImage.startsWith("linear-gradient")) {
+      boardDetailsEl.style.background = backgroundImage
+      return
+    }
+
+    const imageUrl = getHighResolutionImageUrl(backgroundImage)
+    boardDetailsEl.style.backgroundImage = `url("${imageUrl}")`
+    boardDetailsEl.style.backgroundSize = "cover"
+    boardDetailsEl.style.backgroundPosition = "center"
+    boardDetailsEl.style.backgroundRepeat = "no-repeat"
+  }, [backgroundImage])
+
+  useEffect(() => {
+    loadBoard(boardId)
+  }, [boardId])
+  useEffect(() => {
+    if (!isShareOpen) return
+
+    function handleOutsideClick(ev) {
+      if (shareRef.current && !shareRef.current.contains(ev.target)) {
+        setIsShareOpen(false)
+      }
+    }
+
+    function handleEscape(ev) {
+      if (ev.key === "Escape") {
+        setIsShareOpen(false)
+      }
+    }
+
+    document.addEventListener("pointerdown", handleOutsideClick)
+    document.addEventListener("keydown", handleEscape)
+
+    return () => {
+      document.removeEventListener("pointerdown", handleOutsideClick)
+      document.removeEventListener("keydown", handleEscape)
+    }
+  }, [isShareOpen])
+
+  useEffect(() => {
+    if (isShareOpen || isMenuOpen) loadUsers()
+  }, [isShareOpen, isMenuOpen])
+
+  const currentUserId = userService.getLoggedinUser()?._id
+
+  if (!board) return <p>Loading board...</p>
+
+  const isStarred = Boolean(board.isStarred)
+
+  async function onToggleStar() {
+    if (isStarSaving) return
+    setIsStarSaving(true)
+    try {
+      await saveBoard({
+        ...board,
+        isStarred: !isStarred,
+      })
+    } catch (err) {
+      console.error("Failed to update starred status:", err)
+    } finally {
+      setIsStarSaving(false)
+    }
+  }
+
+  const availableUsers = (users || []).filter(
+    (user) => !(board.members || []).some((member) => member._id === user._id),
+  )
+
+  async function onAddBoardMember(user) {
+    try {
+      await addBoardMember(boardId, user)
+    } catch (err) {
+      console.error("Cannot add board member", err)
+    }
+  }
+
+  async function onRemoveBoardMember(userId) {
+    try {
+      await removeBoardMember(boardId, userId)
+    } catch (err) {
+      console.error("Cannot remove board member", err)
+    }
+  }
+
+  async function onSaveTitle() {
+    if (cancelTitleEditRef.current) {
+      cancelTitleEditRef.current = false
+      return
+    }
+    const newTitle = editedTitle.trim()
+
+    setIsEditingTitle(false)
+
+    // don't save empty/unchanged titles
+    if (!newTitle || newTitle === board.title) return
+
+    try {
+      await saveBoard({ ...board, title: newTitle })
+    } catch (err) {
+      console.error("Failed to update board title:", err)
+      alert("Could not save board title. Please try again.")
+    }
+  }
+
+  function matchesDueDateOption(task, option) {
+    const now = new Date()
+
+    if (option === "none") {
+      return !task.dueDate && !task.startDate
+    }
+
+    if (!task.dueDate || task.isDone) {
+      return false
+    }
+
+    const dueDate = new Date(task.dueDate)
+
+    if (Number.isNaN(dueDate.getTime())) {
+      return false
+    }
+
+    const difference = dueDate.getTime() - now.getTime()
+
+    const oneDay = 24 * 60 * 60 * 1000
+
+    switch (option) {
+      case "overdue":
+        return difference < 0
+
+      case "day":
+        return difference >= 0 && difference <= oneDay
+
+      case "week":
+        return difference >= 0 && difference <= oneDay * 7
+
+      case "month":
+        return difference >= 0 && difference <= oneDay * 30
+
+      default:
+        return false
+    }
+  }
+
+  const keyword = filters.keyword.trim().toLowerCase()
+
+  const activeFilterCount =
+    (keyword ? 1 : 0) +
+    filters.status.length +
+    filters.members.length +
+    filters.labels.length +
+    filters.dueDates.length
+
+  const isFilterActive = activeFilterCount > 0
+
+  const groups = (board.groups || [])
+    .map((group) => ({
+      ...group,
+      tasks: (group.tasks || []).filter((task) => {
+        const title = String(task.title || "").toLowerCase()
+        const description = String(task.description || "").toLowerCase()
+
+        const memberIds = task.memberIds || []
+        const labelIds = task.labelIds || []
+
+        const matchesKeyword =
+          !keyword || title.includes(keyword) || description.includes(keyword)
+
+        const matchesStatus =
+          !filters.status.length ||
+          filters.status.includes(task.isDone ? "complete" : "incomplete")
+
+        const matchesMembers =
+          !filters.members.length ||
+          filters.members.some((member) => {
+            if (member === "none") {
+              return memberIds.length === 0
             }
-        }
 
-        function handleEscape(ev) {
-            if (ev.key === 'Escape') {
-                setIsShareOpen(false)
+            if (member === "me") {
+              return Boolean(currentUserId) && memberIds.includes(currentUserId)
             }
+
+            return memberIds.includes(member)
+          })
+
+        const matchesLabels =
+          !filters.labels.length ||
+          filters.labels.some((label) => {
+            if (label === "none") {
+              return labelIds.length === 0
+            }
+
+            return labelIds.includes(label)
+          })
+
+        const matchesDueDate =
+          !filters.dueDates.length ||
+          filters.dueDates.some((option) => matchesDueDateOption(task, option))
+
+        const activeMatches = []
+
+        if (keyword) {
+          activeMatches.push(matchesKeyword)
         }
 
-        document.addEventListener('pointerdown', handleOutsideClick)
-        document.addEventListener('keydown', handleEscape)
-
-        return () => {
-            document.removeEventListener('pointerdown', handleOutsideClick)
-            document.removeEventListener('keydown', handleEscape)
+        if (filters.status.length) {
+          activeMatches.push(matchesStatus)
         }
-    }, [isShareOpen])
 
-    useEffect(() => {
-        if (isShareOpen) loadUsers()
-    }, [isShareOpen])
+        if (filters.members.length) {
+          activeMatches.push(matchesMembers)
+        }
 
-    const currentUserId = userService.getLoggedinUser()?._id
+        if (filters.labels.length) {
+          activeMatches.push(matchesLabels)
+        }
 
-    if (!board) return <p>Loading board...</p>
+        if (filters.dueDates.length) {
+          activeMatches.push(matchesDueDate)
+        }
 
-    const availableUsers = (users || []).filter(user =>
-        !(board.members || []).some(member => member._id === user._id)
+        if (!activeMatches.length) {
+          return true
+        }
+
+        return filters.matchMode === "all"
+          ? activeMatches.every(Boolean)
+          : activeMatches.some(Boolean)
+      }),
+    }))
+    .filter(
+      (group) =>
+        !isFilterActive || !filters.collapseEmpty || group.tasks.length > 0,
     )
 
-    async function onAddBoardMember(user) {
-        try {
-            await addBoardMember(boardId, user)
-        } catch (err) {
-            console.error('Cannot add board member', err)
-        }
-    }
+  return (
+    <section className="board-details" ref={boardDetailsRef}>
+      <div className="board-toolbar">
+        {isEditingTitle ? ( //checks if we are editing title
+          <input
+            type="text"
+            value={editedTitle}
+            autoFocus
+            onChange={(ev) => setEditedTitle(ev.target.value)}
+            onBlur={onSaveTitle}
+            onKeyDown={(ev) => {
+              if (ev.key === "Enter") {
+                ev.currentTarget.blur()
+              }
+              if (ev.key === "Escape") {
+                cancelTitleEditRef.current = true
+                setIsEditingTitle(false)
+                ev.currentTarget.blur()
+              }
+            }}
+          />
+        ) : (
+          <h1
+            onClick={() => {
+              //switches to editing mnode when we click the title
+              cancelTitleEditRef.current = false
+              setEditedTitle(board.title || "")
+              setIsEditingTitle(true)
+            }}
+            style={{ cursor: "pointer" }}
+            title="Click to edit board title"
+          >
+            {board.title || "Untitled board"}
+          </h1>
+        )}
+        <div className="board-toolbar-actions" aria-label="Board actions">
+          <span className="board-members">
+            {(board.members || []).slice(0, 4).map((member, index) => (
+              <span
+                className="board-member"
+                key={member._id || index}
+                title={member.fullname}
+              >
+                {member.fullname?.charAt(0).toUpperCase() || "?"}
+              </span>
+            ))}
+          </span>
+          <div className="board-filter-container" ref={filterRef}>
+            <button
+              type="button"
+              className={`board-filter-trigger${
+                isFilterOpen || isFilterActive ? " active" : ""
+              }`}
+              aria-label="Filter cards"
+              title="Filter cards"
+              aria-expanded={isFilterOpen}
+              onClick={() => {
+                setIsMenuOpen(false)
+                setIsFilterOpen((prev) => !prev)
+              }}
+            >
+              <svg
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+              >
+                <path d="M4 6h16" />
+                <path d="M7 12h10" />
+                <path d="M10 18h4" />
+              </svg>
+              {isFilterActive && (
+                <span className="board-filter-count">{activeFilterCount}</span>
+              )}
+            </button>
 
-    async function onRemoveBoardMember(userId) {
-        try {
-            await removeBoardMember(boardId, userId)
-        } catch (err) {
-            console.error('Cannot remove board member', err)
-        }
-    }
-
-    async function onSaveTitle() {
-        if (cancelTitleEditRef.current) {
-            cancelTitleEditRef.current = false
-            return
-        }
-        const newTitle = editedTitle.trim()
-
-        setIsEditingTitle(false)
-
-        // don't save empty/unchanged titles
-        if (!newTitle || newTitle === board.title) return
-
-        try {
-            await saveBoard({ ...board, title: newTitle })
-        } catch (err) {
-            console.error('Failed to update board title:', err)
-            alert('Could not save board title. Please try again.')
-        }
-    }
-
-    function matchesDueDateOption(task, option) {
-        const now = new Date()
-
-        if (option === 'none') {
-            return !task.dueDate && !task.startDate
-        }
-
-        if (!task.dueDate || task.isDone) {
-            return false
-        }
-
-        const dueDate = new Date(task.dueDate)
-
-        if (Number.isNaN(dueDate.getTime())) {
-            return false
-        }
-
-        const difference = dueDate.getTime() - now.getTime()
-
-        const oneDay = 24 * 60 * 60 * 1000
-
-        switch (option) {
-            case 'overdue':
-                return difference < 0
-
-            case 'day':
-                return difference >= 0 &&
-                    difference <= oneDay
-
-            case 'week':
-                return difference >= 0 &&
-                    difference <= oneDay * 7
-
-            case 'month':
-                return difference >= 0 &&
-                    difference <= oneDay * 30
-
-            default:
-                return false
-        }
-    }
-
-    const keyword = filters.keyword.trim().toLowerCase()
-
-    const activeFilterCount =
-        (keyword ? 1 : 0) +
-        filters.status.length +
-        filters.members.length +
-        filters.labels.length +
-        filters.dueDates.length
-
-    const isFilterActive = activeFilterCount > 0
-
-    const groups = (board.groups || [])
-        .map(group => ({
-            ...group,
-            tasks: (group.tasks || []).filter(task => {
-
-                const title = String(task.title || '').toLowerCase()
-                const description = String(task.description || '').toLowerCase()
-
-                const memberIds = task.memberIds || []
-                const labelIds = task.labelIds || []
-
-                const matchesKeyword =
-                    !keyword ||
-                    title.includes(keyword) ||
-                    description.includes(keyword)
-
-                const matchesStatus =
-                    !filters.status.length ||
-                    filters.status.includes(
-                        task.isDone ? 'complete' : 'incomplete'
-                    )
-
-                const matchesMembers =
-                    !filters.members.length ||
-                    filters.members.some(member => {
-                        if (member === 'none') {
-                            return memberIds.length === 0
-                        }
-
-                        if (member === 'me') {
-                            return Boolean(currentUserId) &&
-                                memberIds.includes(currentUserId)
-                        }
-
-                        return memberIds.includes(member)
-                    })
-
-                const matchesLabels =
-                    !filters.labels.length ||
-                    filters.labels.some(label => {
-                        if (label === 'none') {
-                            return labelIds.length === 0
-                        }
-
-                        return labelIds.includes(label)
-                    })
-
-                const matchesDueDate =
-                    !filters.dueDates.length ||
-                    filters.dueDates.some(option =>
-                        matchesDueDateOption(task, option)
-                    )
-
-
-                const activeMatches = []
-
-                if (keyword) {
-                    activeMatches.push(matchesKeyword)
-                }
-
-                if (filters.status.length) {
-                    activeMatches.push(matchesStatus)
-                }
-
-                if (filters.members.length) {
-                    activeMatches.push(matchesMembers)
-                }
-
-                if (filters.labels.length) {
-                    activeMatches.push(matchesLabels)
-                }
-
-                if (filters.dueDates.length) {
-                    activeMatches.push(matchesDueDate)
-                }
-
-                if (!activeMatches.length) {
-                    return true
-                }
-
-                return filters.matchMode === 'all'
-                    ? activeMatches.every(Boolean)
-                    : activeMatches.some(Boolean)
-
-            })
-        }))
-        .filter(group =>
-            !isFilterActive ||
-            !filters.collapseEmpty ||
-            group.tasks.length > 0
-        )
-
-
-    return <section className="board-details" ref={boardDetailsRef}>
-        <div className="board-toolbar">
-            {isEditingTitle ? (                      //checks if we are editing title
-                <input
-                    type="text"
-                    value={editedTitle}
-                    autoFocus
-                    onChange={(ev) => setEditedTitle(ev.target.value)}
-                    onBlur={onSaveTitle}
-                    onKeyDown={(ev) => {
-                        if (ev.key === 'Enter') {
-                            ev.currentTarget.blur()
-                        }
-                        if (ev.key === 'Escape') {
-                            cancelTitleEditRef.current = true
-                            setIsEditingTitle(false)
-                            ev.currentTarget.blur()
-                        }
-                    }}
-                />
-            ) : (
-                <h1
-                    onClick={() => {                //switches to editing mnode when we click the title
-                        cancelTitleEditRef.current = false
-                        setEditedTitle(board.title || '')
-                        setIsEditingTitle(true)
-                    }}
-                    style={{ cursor: 'pointer' }}
-                    title="Click to edit board title"
-                >
-                    {board.title || 'Untitled board'}
-                </h1>
+            {isFilterOpen && (
+              <BoardFilter
+                filters={filters}
+                onChange={setFilters}
+                onClose={() => setIsFilterOpen(false)}
+                members={board.members || []}
+                labels={board.labels || []}
+                currentUserId={currentUserId}
+              />
             )}
-            <div className="board-toolbar-actions" aria-label="Board actions">
-                <span className="board-members">
-                    {(board.members || []).slice(0, 4).map((member, index) =>
-                        <span className="board-member" key={member._id || index} title={member.fullname}>
-                            {member.fullname?.charAt(0).toUpperCase() || '?'}
-                        </span>
-                    )}
-                </span>
-                <div className="board-filter-container" ref={filterRef}>
+          </div>
 
-                    <button
-                        type="button"
-                        className={`board-filter-trigger${isFilterOpen || isFilterActive ? ' active' : ''
-                            }`}
-                        aria-label="Filter cards"
-                        title="Filter cards"
-                        aria-expanded={isFilterOpen}
-                        onClick={() => setIsFilterOpen(prev => !prev)}
-                    >
-                        <svg
-                            width="20"
-                            height="20"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="2"
-                            strokeLinecap="round"
-                        >
-                            <path d="M4 6h16" />
-                            <path d="M7 12h10" />
-                            <path d="M10 18h4" />
-                        </svg>
-                        {isFilterActive && (
-                            <span className="board-filter-count">
-                                {activeFilterCount}
-                            </span>
-                        )}
-                    </button>
+          <button
+            className={`board-toolbar-star${isStarred ? " starred" : ""}`}
+            type="button"
+            disabled={isStarSaving}
+            onClick={onToggleStar}
+            aria-label={isStarred ? "Unstar board" : "Star board"}
+            title={isStarred ? "Remove from starred boards" : "Star board"}
+            aria-pressed={isStarred}
+          >
+            {StarIcon}
+          </button>
+          <div className="board-share-container" ref={shareRef}>
+            <button
+              className="board-share"
+              type="button"
+              onClick={() => {
+                setIsMenuOpen(false)
+                setIsShareOpen((prev) => !prev)
+              }}
+              aria-expanded={isShareOpen}
+              aria-controls="board-share-popover"
+            >
+              Share
+            </button>
 
-                    {isFilterOpen && (
-                        <BoardFilter
-                            filters={filters}
-                            onChange={setFilters}
-                            onClose={() => setIsFilterOpen(false)}
-                            members={board.members || []}
-                            labels={board.labels || []}
-                            currentUserId={currentUserId}
-                        />
-                    )}
-
-                </div>
-
-                <button
-                    className={`board-toolbar-star${board.isStarred ? ' starred' : ''}`}
+            {isShareOpen && (
+              <div id="board-share-popover" className="board-share-popover">
+                <div className="board-share-header">
+                  <h3>Board members</h3>
+                  <button
                     type="button"
-                    onClick={async () => {
-                        try {
-                            await saveBoard({
-                                ...board,
-                                isStarred: !board.isStarred
-                            })
-                        } catch (err) {
-                            console.error('Failed to update starred status:', err)
-                        }
-                    }}
-                    aria-label={board.isStarred ? 'Unstar board' : 'Star board'}
-                    title={board.isStarred ? 'Remove from starred boards' : 'Star board'}
-                    aria-pressed={board.isStarred === true}
-                >
-                    {StarIcon}
-                </button>
-                <div className="board-share-container" ref={shareRef}>
+                    onClick={() => setIsShareOpen(false)}
+                    aria-label="Close share popover"
+                  >
+                    ×
+                  </button>
+                </div>
+
+                <div className="board-share-available-users">
+                  {availableUsers.map((user) => (
                     <button
-                        className="board-share"
-                        type="button"
-                        onClick={() => setIsShareOpen(prev => !prev)}
-                        aria-expanded={isShareOpen}
-                        aria-controls="board-share-popover"
+                      key={user._id}
+                      type="button"
+                      onClick={() => onAddBoardMember(user)}
                     >
-                        Share
+                      {user.fullname}
+                    </button>
+                  ))}
+                </div>
+
+                <div className="board-share-members">
+                  {(board.members || []).length > 0 ? (
+                    board.members.map((member) => (
+                      <div className="board-share-member" key={member._id}>
+                        <span className="board-share-avatar">
+                          {member.fullname?.charAt(0).toUpperCase() || "?"}
+                        </span>
+                        <span>{member.fullname}</span>
+                        <button
+                          type="button"
+                          onClick={() => onRemoveBoardMember(member._id)}
+                        >
+                          Remove
+                        </button>
+                      </div>
+                    ))
+                  ) : (
+                    <p>No board members yet.</p>
+                  )}
+                </div>
+              </div>
+            )}
+          </div>
+          <div className="board-menu-container" ref={menuContainerRef}>
+            <button
+              type="button"
+              className={`board-menu-trigger${isMenuOpen ? " active" : ""}`}
+              aria-label="Show board menu"
+              title="Menu"
+              aria-expanded={isMenuOpen}
+              aria-controls="board-menu-drawer"
+              onClick={() => {
+                setIsShareOpen(false)
+                setIsFilterOpen(false)
+                setIsMenuOpen((prev) => !prev)
+              }}
+            >
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="currentColor"
+                aria-hidden="true"
+              >
+                <circle cx="5" cy="12" r="2" />
+                <circle cx="12" cy="12" r="2" />
+                <circle cx="19" cy="12" r="2" />
+              </svg>
+            </button>
+
+            {isMenuOpen && (
+              <aside
+                id="board-menu-drawer"
+                className="board-menu-drawer"
+                role="dialog"
+                aria-label="Board menu"
+              >
+                <div className="board-menu-header">
+                  <h2>Menu</h2>
+                  <button
+                    type="button"
+                    className="board-menu-close"
+                    aria-label="Close menu"
+                    onClick={() => setIsMenuOpen(false)}
+                  >
+                    ×
+                  </button>
+                </div>
+
+                <div className="board-menu-body">
+                  <div className="board-menu-row">
+                    <button
+                      type="button"
+                      className="board-menu-item"
+                      onClick={() => {
+                        setIsMenuOpen(false)
+                        setIsShareOpen(true)
+                      }}
+                    >
+                      <span className="board-menu-icon" aria-hidden="true">
+                        <svg
+                          width="16"
+                          height="16"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="1.75"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        >
+                          <path d="M15 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                          <circle cx="8.5" cy="7" r="4" />
+                          <line x1="19" y1="8" x2="19" y2="14" />
+                          <line x1="16" y1="11" x2="22" y2="11" />
+                        </svg>
+                      </span>
+                      <span>Share</span>
                     </button>
 
-                    {isShareOpen && (
-                        <div
-                            id="board-share-popover"
-                            className="board-share-popover"
+                    <span className="board-menu-avatars">
+                      {(board.members || []).slice(0, 4).map((member, idx) => (
+                        <span
+                          className="board-member sm"
+                          key={member._id || idx}
+                          title={member.fullname}
                         >
-                            <div className="board-share-header">
-                                <h3>Board members</h3>
-                                <button
-                                    type="button"
-                                    onClick={() => setIsShareOpen(false)}
-                                    aria-label="Close share popover"
-                                >
-                                    ×
-                                </button>
-                            </div>
+                          {member.fullname?.charAt(0).toUpperCase() || "?"}
+                        </span>
+                      ))}
+                    </span>
+                  </div>
 
-                            <div className="board-share-available-users">
-                                {availableUsers.map(user => (
-                                    <button
-                                        key={user._id}
-                                        type="button"
-                                        onClick={() => onAddBoardMember(user)}
-                                    >
-                                        {user.fullname}
-                                    </button>
-                                ))}
-                            </div>
+                  <button
+                    type="button"
+                    className={`board-menu-item${!isStarred ? " is-unstarred" : ""}`}
+                    disabled={isStarSaving}
+                    onClick={onToggleStar}
+                  >
+                    <span className="board-menu-icon star" aria-hidden="true">
+                      <svg
+                        width="16"
+                        height="16"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.75"
+                        strokeLinejoin="round"
+                      >
+                        <polygon
+                          className="star-polygon"
+                          points="12 2.5 14.95 8.48 21.55 9.44 16.77 14.1 17.9 20.68 12 17.57 6.1 20.68 7.23 14.1 2.45 9.44 9.05 8.48 12 2.5"
+                        />
+                      </svg>
+                    </span>
+                    <span>{isStarred ? "Unstar" : "Star"}</span>
+                  </button>
 
-                            <div className="board-share-members">
-                                {(board.members || []).length > 0 ? (
-                                    board.members.map(member => (
-                                        <div
-                                            className="board-share-member"
-                                            key={member._id}
-                                        >
-                                            <span className="board-share-avatar">
-                                                {member.fullname?.charAt(0).toUpperCase() || '?'}
-                                            </span>
-                                            <span>{member.fullname}</span>
-                                            <button
-                                                type="button"
-                                                onClick={() => onRemoveBoardMember(member._id)}
-                                            >
-                                                Remove
-                                            </button>
-                                        </div>
-                                    ))
-                                ) : (
-                                    <p>No board members yet.</p>
-                                )}
-                            </div>
-                        </div>
-                    )}
+                  <hr className="board-menu-divider" />
+
+                  <button type="button" className="board-menu-item">
+                    <span className="board-menu-icon" aria-hidden="true">
+                      <span className="board-menu-bg-swatch" />
+                    </span>
+                    <span>Change background</span>
+                  </button>
+
+                  <button type="button" className="board-menu-item">
+                    <span className="board-menu-icon" aria-hidden="true">
+                      <svg
+                        width="16"
+                        height="16"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.75"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      >
+                        <path d="M12.5 3H5a2 2 0 0 0-2 2v7.5a2 2 0 0 0 .59 1.41l7.5 7.5a2 2 0 0 0 2.82 0l6.09-6.09a2 2 0 0 0 0-2.82l-7.5-7.5A2 2 0 0 0 12.5 3Z" />
+                        <circle
+                          cx="7.5"
+                          cy="7.5"
+                          r="1.25"
+                          fill="currentColor"
+                          stroke="none"
+                        />
+                      </svg>
+                    </span>
+                    <span>Labels</span>
+                  </button>
+
+                  <button type="button" className="board-menu-item">
+                    <span className="board-menu-icon" aria-hidden="true">
+                      <svg
+                        width="16"
+                        height="16"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.75"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      >
+                        <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+                        <path d="M3 3v5h5" />
+                        <polyline points="12 7 12 12 15.5 14" />
+                      </svg>
+                    </span>
+                    <span>Activity</span>
+                  </button>
                 </div>
-            </div>
+              </aside>
+            )}
+          </div>
         </div>
-        <GroupList
-            groups={groups || []}
-            labels={board.labels || []}
-            boardId={board._id}
-            isFilterActive={isFilterActive}
-        />
-        {/* <pre>{JSON.stringify(board, null, 2)}</pre> */}
-        <Outlet />
+      </div>
+      <GroupList
+        groups={groups || []}
+        labels={board.labels || []}
+        boardId={board._id}
+        isFilterActive={isFilterActive}
+      />
+      {/* <pre>{JSON.stringify(board, null, 2)}</pre> */}
+      <Outlet />
     </section>
+  )
 }

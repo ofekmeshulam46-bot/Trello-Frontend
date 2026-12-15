@@ -247,7 +247,7 @@
 
     background: var(--board-surface);
     color: var(--board-text);
-    padding-inline:5px;
+    padding-inline: 5px;
     border-radius: 8px;
     box-shadow:
       0 8px 16px -4px #091e4240,
@@ -404,7 +404,7 @@
       }
 
       .board-details
-        .board-groups.is-dragging-gro
+        .board-groups.is-dragging-group
         .group-list
         > li[data-group-id],
       .board-details
@@ -647,7 +647,7 @@
   & .task-cover.is-color {
     aspect-ratio: auto;
     height: 36px;
-}
+  }
 
   & .task-labels {
     display: flex;
@@ -1481,4 +1481,182 @@
   display: block;
   width: 16px;
   height: 16px;
+}
+
+/* Board Menu Drawer - Horizontal Layout Fix */
+.board-details {
+  & .board-menu-container {
+    position: relative;
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+  }
+
+  & .board-toolbar-actions button.board-menu-trigger.active {
+    background: #ffffff35;
+  }
+
+  & .board-menu-drawer {
+    position: fixed;
+    top: 48px;
+    right: 8px;
+    z-index: 1100;
+    width: 368px;
+    max-width: calc(100vw - 16px);
+    max-height: calc(var(--page-viewport-height, 100vh) - 64px);
+    display: flex;
+    flex-direction: column;
+    overflow-x: hidden;
+    overflow-y: auto;
+    background: #ffffff;
+    color: #172b4d;
+    border-radius: 10px;
+    box-shadow: 0 8px 16px -4px #091e4240;
+  }
+
+  & .board-menu-body {
+    padding: 6px 8px 10px;
+    overflow-x: hidden;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+  }
+
+  & .board-menu-header {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    padding: 12px 40px 10px;
+    border-bottom: 1px solid #091e4224;
+    flex-shrink: 0;
+  }
+
+  & .board-menu-header h2 {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 600;
+    color: #44546f;
+    text-align: center;
+  }
+
+  & .board-menu-header .board-menu-close {
+    position: absolute;
+    right: 8px;
+    left: auto;
+    top: 50%;
+    transform: translateY(-50%);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    min-width: 28px;
+    padding: 0;
+    margin: 0;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: #44546f;
+    font-size: 16px;
+    line-height: 1;
+  }
+
+  & .board-menu-header .board-menu-close:hover {
+    background: #091e4214;
+    color: #172b4d;
+  }
+
+  & .board-menu-row {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-right: 6px;
+    min-width: 0;
+  }
+
+  & .board-menu-avatars {
+    display: inline-flex;
+    flex-direction: row;
+    align-items: center;
+    flex-shrink: 0;
+  }
+
+  & .board-menu-avatars .board-member.sm {
+    width: 28px;
+    height: 28px;
+    font-size: 10px;
+    margin-left: -3px;
+  }
+
+  & .board-menu-avatars .board-member.sm:first-child {
+    margin-left: 0;
+  }
+
+  & .board-details .board-menu-item,
+  & .board-menu-body .board-menu-item {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    flex: 1 1 auto;
+    width: 100%;
+    height: auto;
+    min-height: 36px;
+    gap: 12px;
+    padding: 8px 10px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: #172b4d;
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 20px;
+    text-align: left;
+  }
+
+  & .board-menu-body .board-menu-item:hover {
+    background: #091e4214;
+  }
+
+  & .board-menu-icon {
+    width: 20px;
+    height: 20px;
+    flex: 0 0 20px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #44546f;
+  }
+
+  & .board-menu-icon.star {
+    color: #e67e22;
+  }
+
+  & .board-menu-icon.star .star-polygon {
+    fill: currentColor;
+  }
+
+  & .board-menu-item.is-unstarred .board-menu-icon.star .star-polygon {
+    fill: none;
+  }
+
+  & .board-menu-bg-swatch {
+    width: 20px;
+    height: 16px;
+    border-radius: 3px;
+    background: linear-gradient(135deg, #2b6cb0 0%, #63b3ed 55%, #bee3f8 100%);
+    border: 1px solid #091e4226;
+  }
+
+  & .board-menu-divider {
+    border: 0;
+    border-top: 1px solid #091e4224;
+    margin: 4px 0;
+    flex-shrink: 0;
+  }
 }
