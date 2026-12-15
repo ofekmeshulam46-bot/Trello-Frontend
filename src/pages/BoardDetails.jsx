@@ -20,7 +20,7 @@ import { BoardFilter } from "../cmps/BoardFilter.jsx"
 import { userService } from "../services/user"
 import { LABEL_COLORS, getLabelTextColor } from "../cmps/task/TaskLabels.jsx"
 import { ChevronLeftIcon } from "../assets/icons/main-icons/main-icons.jsx"
-import { MenuLabelsEditIcon } from "../assets/icons/BoardDetails/board-details-icons.jsx"
+import { MenuLabelsEditIcon, XIcon } from "../assets/icons/BoardDetails/board-details-icons.jsx"
 
 export function BoardDetails() {
   const dispatch = useDispatch()
@@ -710,7 +710,7 @@ export function BoardDetails() {
                     aria-label="Close menu"
                     onClick={closeBoardMenu}
                   >
-                    ×
+                    {XIcon}
                   </button>
                 </div>
 
