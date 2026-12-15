@@ -132,8 +132,8 @@ export function TaskQuickEdit({
             const rect = anchor.getBoundingClientRect()
             const zoom = popover.currentCSSZoom || 1
             const margin = 12
-            const viewportWidth = window.innerWidth * zoom
-            const viewportHeight = window.innerHeight * zoom
+            const viewportWidth = window.innerWidth
+            const viewportHeight = window.innerHeight
             const popoverRect = popover.getBoundingClientRect()
             const shouldFlipLeft =
                 rect.right + popoverRect.width > viewportWidth - margin * zoom
