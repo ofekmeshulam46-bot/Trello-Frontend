@@ -18,6 +18,7 @@ import {
 import { loadUsers } from "../store/actions/user.actions"
 import { BoardFilter } from "../cmps/BoardFilter.jsx"
 import { userService } from "../services/user"
+import { LABEL_COLORS, getLabelTextColor } from "../cmps/task/TaskLabels.jsx"
 
 export function BoardDetails() {
   const dispatch = useDispatch()
@@ -27,6 +28,11 @@ export function BoardDetails() {
   const [isShareOpen, setIsShareOpen] = useState(false)
   const [isMenuOpen, setIsMenuOpen] = useState(false)
   const [isStarSaving, setIsStarSaving] = useState(false)
+  const [menuView, setMenuView] = useState("main") // 'main' | 'labels'
+  const [isCreatingBoardLabel, setIsCreatingBoardLabel] = useState(false)
+  const [boardLabelTitle, setBoardLabelTitle] = useState("")
+  const [boardLabelColor, setBoardLabelColor] = useState("")
+  const [boardLabelError, setBoardLabelError] = useState("")
   const [isFilterOpen, setIsFilterOpen] = useState(false)
   const [filters, setFilters] = useState({
     keyword: "",
@@ -40,31 +46,12 @@ export function BoardDetails() {
   })
   const filterRef = useRef(null)
 
-  useEffect(() => {
-    if (!isFilterOpen) return
-
-    function handleOutsideClick(ev) {
-      if (filterRef.current && !filterRef.current.contains(ev.target)) {
-        setIsFilterOpen(false)
-      }
-    }
-
-    function handleEscape(ev) {
-      if (ev.key === "Escape") {
-        setIsFilterOpen(false)
-      }
-    }
-
-    document.addEventListener("pointerdown", handleOutsideClick)
-
-    document.addEventListener("keydown", handleEscape)
-
-    return () => {
-      document.removeEventListener("pointerdown", handleOutsideClick)
-
-      document.removeEventListener("keydown", handleEscape)
-    }
-  }, [isFilterOpen])
+  function closeBoardMenu() {
+    setIsMenuOpen(false)
+    setMenuView("main")
+    setIsCreatingBoardLabel(false)
+    setBoardLabelError("")
+  }
 
   useEffect(() => {
     if (!isMenuOpen) return
@@ -74,13 +61,13 @@ export function BoardDetails() {
         menuContainerRef.current &&
         !menuContainerRef.current.contains(ev.target)
       ) {
-        setIsMenuOpen(false)
+        closeBoardMenu()
       }
     }
 
     function handleEscape(ev) {
       if (ev.key === "Escape") {
-        setIsMenuOpen(false)
+        closeBoardMenu()
       }
     }
 
@@ -200,6 +187,45 @@ export function BoardDetails() {
     }
   }
 
+  async function onCreateBoardLabel({ title, color }) {
+    const cleanTitle = title.trim()
+    if (!cleanTitle) return false
+
+    const existingLabels = board.labels || []
+    if (
+      existingLabels.some(
+        (label) =>
+          (label.title || "").trim().toLowerCase() === cleanTitle.toLowerCase(),
+      )
+    ) {
+      setBoardLabelError("A label with this title already exists.")
+      return false
+    }
+
+    const newId =
+      typeof crypto !== "undefined" && crypto.randomUUID
+        ? crypto.randomUUID()
+        : `label-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`
+
+    const nextLabel = {
+      id: newId,
+      title: cleanTitle,
+      ...(color ? { color } : {}),
+    }
+
+    try {
+      await saveBoard({
+        ...board,
+        labels: [...existingLabels, nextLabel],
+      })
+      setBoardLabelError("")
+      return true
+    } catch (err) {
+      console.error("Failed to create board label:", err)
+      setBoardLabelError("Unable to create label. Please try again.")
+      return false
+    }
+  }
   const availableUsers = (users || []).filter(
     (user) => !(board.members || []).some((member) => member._id === user._id),
   )
@@ -570,138 +596,291 @@ export function BoardDetails() {
                 aria-label="Board menu"
               >
                 <div className="board-menu-header">
-                  <h2>Menu</h2>
+                  {menuView === "labels" && (
+                    <button
+                      type="button"
+                      className="board-menu-back"
+                      aria-label={
+                        isCreatingBoardLabel ? "Back to labels" : "Back to menu"
+                      }
+                      onClick={() => {
+                        if (isCreatingBoardLabel) {
+                          setIsCreatingBoardLabel(false)
+                          setBoardLabelError("")
+                        } else {
+                          setMenuView("main")
+                          setBoardLabelError("")
+                        }
+                      }}
+                    >
+                      ←
+                    </button>
+                  )}
+                  <h2>
+                    {menuView === "labels"
+                      ? isCreatingBoardLabel
+                        ? "Create label"
+                        : "Labels"
+                      : "Menu"}
+                  </h2>
                   <button
                     type="button"
                     className="board-menu-close"
                     aria-label="Close menu"
-                    onClick={() => setIsMenuOpen(false)}
+                    onClick={closeBoardMenu}
                   >
                     ×
                   </button>
                 </div>
 
                 <div className="board-menu-body">
-                  <div className="board-menu-row">
-                    <button
-                      type="button"
-                      className="board-menu-item"
-                      onClick={() => {
-                        setIsMenuOpen(false)
-                        setIsShareOpen(true)
+                  {menuView === "main" ? (
+                    <>
+                      <div className="board-menu-row">
+                        <button
+                          type="button"
+                          className="board-menu-item"
+                          onClick={() => {
+                            closeBoardMenu()
+                            setIsShareOpen(true)
+                          }}
+                        >
+                          <span className="board-menu-icon" aria-hidden="true">
+                            <svg
+                              width="16"
+                              height="16"
+                              viewBox="0 0 24 24"
+                              fill="none"
+                              stroke="currentColor"
+                              strokeWidth="1.75"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                            >
+                              <path d="M15 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                              <circle cx="8.5" cy="7" r="4" />
+                              <line x1="19" y1="8" x2="19" y2="14" />
+                              <line x1="16" y1="11" x2="22" y2="11" />
+                            </svg>
+                          </span>
+                          <span>Share</span>
+                        </button>
+
+                        <span className="board-menu-avatars">
+                          {(board.members || [])
+                            .slice(0, 4)
+                            .map((member, idx) => (
+                              <span
+                                className="board-member sm"
+                                key={member._id || idx}
+                                title={member.fullname}
+                              >
+                                {member.fullname?.charAt(0).toUpperCase() ||
+                                  "?"}
+                              </span>
+                            ))}
+                        </span>
+                      </div>
+
+                      <button
+                        type="button"
+                        className={`board-menu-item${!isStarred ? " is-unstarred" : ""}`}
+                        disabled={isStarSaving}
+                        onClick={onToggleStar}
+                      >
+                        <span
+                          className="board-menu-icon star"
+                          aria-hidden="true"
+                        >
+                          <svg
+                            width="16"
+                            height="16"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="1.75"
+                            strokeLinejoin="round"
+                          >
+                            <polygon
+                              className="star-polygon"
+                              points="12 2.5 14.95 8.48 21.55 9.44 16.77 14.1 17.9 20.68 12 17.57 6.1 20.68 7.23 14.1 2.45 9.44 9.05 8.48 12 2.5"
+                            />
+                          </svg>
+                        </span>
+                        <span>{isStarred ? "Unstar" : "Star"}</span>
+                      </button>
+
+                      <hr className="board-menu-divider" />
+
+                      <button type="button" className="board-menu-item">
+                        <span className="board-menu-icon" aria-hidden="true">
+                          <span className="board-menu-bg-swatch" />
+                        </span>
+                        <span>Change background</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        className="board-menu-item"
+                        onClick={() => {
+                          setMenuView("labels")
+                          setIsCreatingBoardLabel(false)
+                          setBoardLabelError("")
+                        }}
+                      >
+                        <span className="board-menu-icon" aria-hidden="true">
+                          <svg
+                            width="16"
+                            height="16"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="1.75"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                          >
+                            <path d="M12.5 3H5a2 2 0 0 0-2 2v7.5a2 2 0 0 0 .59 1.41l7.5 7.5a2 2 0 0 0 2.82 0l6.09-6.09a2 2 0 0 0 0-2.82l-7.5-7.5A2 2 0 0 0 12.5 3Z" />
+                            <circle
+                              cx="7.5"
+                              cy="7.5"
+                              r="1.25"
+                              fill="currentColor"
+                              stroke="none"
+                            />
+                          </svg>
+                        </span>
+                        <span>Labels</span>
+                      </button>
+
+                      <button type="button" className="board-menu-item">
+                        <span className="board-menu-icon" aria-hidden="true">
+                          <svg
+                            width="16"
+                            height="16"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="1.75"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                          >
+                            <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+                            <path d="M3 3v5h5" />
+                            <polyline points="12 7 12 12 15.5 14" />
+                          </svg>
+                        </span>
+                        <span>Activity</span>
+                      </button>
+                    </>
+                  ) : isCreatingBoardLabel ? (
+                    <form
+                      className="board-menu-label-form"
+                      onSubmit={async (ev) => {
+                        ev.preventDefault()
+                        const created = await onCreateBoardLabel({
+                          title: boardLabelTitle,
+                          color: boardLabelColor || undefined,
+                        })
+                        if (created) {
+                          setBoardLabelTitle("")
+                          setBoardLabelColor("")
+                          setIsCreatingBoardLabel(false)
+                        }
                       }}
                     >
-                      <span className="board-menu-icon" aria-hidden="true">
-                        <svg
-                          width="16"
-                          height="16"
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="1.75"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        >
-                          <path d="M15 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
-                          <circle cx="8.5" cy="7" r="4" />
-                          <line x1="19" y1="8" x2="19" y2="14" />
-                          <line x1="16" y1="11" x2="22" y2="11" />
-                        </svg>
+                      <span
+                        className="board-menu-label-pill"
+                        style={{
+                          backgroundColor: boardLabelColor || "#dfe1e6",
+                          color: getLabelTextColor(
+                            boardLabelColor || "#dfe1e6",
+                          ),
+                        }}
+                      >
+                        {boardLabelTitle.trim() || "Label preview"}
                       </span>
-                      <span>Share</span>
-                    </button>
 
-                    <span className="board-menu-avatars">
-                      {(board.members || []).slice(0, 4).map((member, idx) => (
-                        <span
-                          className="board-member sm"
-                          key={member._id || idx}
-                          title={member.fullname}
-                        >
-                          {member.fullname?.charAt(0).toUpperCase() || "?"}
-                        </span>
-                      ))}
-                    </span>
-                  </div>
+                      <label htmlFor="board-new-label-title">Title</label>
+                      <input
+                        id="board-new-label-title"
+                        type="text"
+                        maxLength="40"
+                        value={boardLabelTitle}
+                        onChange={(ev) => {
+                          setBoardLabelTitle(ev.target.value)
+                          setBoardLabelError("")
+                        }}
+                        autoFocus
+                        required
+                      />
 
-                  <button
-                    type="button"
-                    className={`board-menu-item${!isStarred ? " is-unstarred" : ""}`}
-                    disabled={isStarSaving}
-                    onClick={onToggleStar}
-                  >
-                    <span className="board-menu-icon star" aria-hidden="true">
-                      <svg
-                        width="16"
-                        height="16"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="1.75"
-                        strokeLinejoin="round"
+                      <span>Select a color</span>
+                      <div
+                        className="board-menu-label-colors"
+                        role="group"
+                        aria-label="Label color"
                       >
-                        <polygon
-                          className="star-polygon"
-                          points="12 2.5 14.95 8.48 21.55 9.44 16.77 14.1 17.9 20.68 12 17.57 6.1 20.68 7.23 14.1 2.45 9.44 9.05 8.48 12 2.5"
-                        />
-                      </svg>
-                    </span>
-                    <span>{isStarred ? "Unstar" : "Star"}</span>
-                  </button>
+                        {LABEL_COLORS.map((color) => (
+                          <button
+                            key={color}
+                            type="button"
+                            className={`board-menu-label-color-btn${
+                              boardLabelColor === color ? " selected" : ""
+                            }`}
+                            aria-label={`Select ${color} label color`}
+                            aria-pressed={boardLabelColor === color}
+                            style={{ backgroundColor: color }}
+                            onClick={() => setBoardLabelColor(color)}
+                          />
+                        ))}
+                      </div>
 
-                  <hr className="board-menu-divider" />
-
-                  <button type="button" className="board-menu-item">
-                    <span className="board-menu-icon" aria-hidden="true">
-                      <span className="board-menu-bg-swatch" />
-                    </span>
-                    <span>Change background</span>
-                  </button>
-
-                  <button type="button" className="board-menu-item">
-                    <span className="board-menu-icon" aria-hidden="true">
-                      <svg
-                        width="16"
-                        height="16"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="1.75"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
+                      <button
+                        type="button"
+                        disabled={!boardLabelColor}
+                        onClick={() => setBoardLabelColor("")}
                       >
-                        <path d="M12.5 3H5a2 2 0 0 0-2 2v7.5a2 2 0 0 0 .59 1.41l7.5 7.5a2 2 0 0 0 2.82 0l6.09-6.09a2 2 0 0 0 0-2.82l-7.5-7.5A2 2 0 0 0 12.5 3Z" />
-                        <circle
-                          cx="7.5"
-                          cy="7.5"
-                          r="1.25"
-                          fill="currentColor"
-                          stroke="none"
-                        />
-                      </svg>
-                    </span>
-                    <span>Labels</span>
-                  </button>
+                        Remove color
+                      </button>
 
-                  <button type="button" className="board-menu-item">
-                    <span className="board-menu-icon" aria-hidden="true">
-                      <svg
-                        width="16"
-                        height="16"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="1.75"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
+                      {boardLabelError && <p role="alert">{boardLabelError}</p>}
+
+                      <button type="submit" disabled={!boardLabelTitle.trim()}>
+                        Create
+                      </button>
+                    </form>
+                  ) : (
+                    <div className="board-menu-labels-list">
+                      {(board.labels || []).length > 0 ? (
+                        (board.labels || []).map((label, idx) => (
+                          <span
+                            key={label.id || idx}
+                            className="board-menu-label-pill"
+                            style={{
+                              backgroundColor: label.color || "#dfe1e6",
+                              color: getLabelTextColor(
+                                label.color || "#dfe1e6",
+                              ),
+                            }}
+                          >
+                            {label.title}
+                          </span>
+                        ))
+                      ) : (
+                        <p>No labels created yet.</p>
+                      )}
+
+                      <button
+                        type="button"
+                        className="board-menu-item"
+                        onClick={() => {
+                          setIsCreatingBoardLabel(true)
+                          setBoardLabelError("")
+                        }}
                       >
-                        <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
-                        <path d="M3 3v5h5" />
-                        <polyline points="12 7 12 12 15.5 14" />
-                      </svg>
-                    </span>
-                    <span>Activity</span>
-                  </button>
+                        <span>Create a new label</span>
+                      </button>
+                    </div>
+                  )}
                 </div>
               </aside>
             )}

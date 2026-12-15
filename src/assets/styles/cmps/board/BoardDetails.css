@@ -1659,4 +1659,71 @@
     margin: 4px 0;
     flex-shrink: 0;
   }
+  & .board-menu-back {
+    position: absolute;
+    left: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    min-width: 28px;
+    padding: 0;
+    margin: 0;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: #44546f;
+    font-size: 16px;
+    line-height: 1;
+  }
+
+  & .board-menu-back:hover {
+    background: #091e4214;
+    color: #172b4d;
+  }
+
+  & .board-menu-labels-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  & .board-menu-label-pill {
+    display: flex;
+    align-items: center;
+    min-height: 32px;
+    padding: 4px 10px;
+    border-radius: 4px;
+    font-size: 13px;
+    font-weight: 500;
+    overflow-wrap: anywhere;
+  }
+
+  & .board-menu-label-form {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  & .board-menu-label-colors {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  & .board-menu-label-color-btn {
+    height: 28px;
+    border: 0;
+    border-radius: 4px;
+  }
+
+  & .board-menu-label-color-btn.selected {
+    outline: 2px solid #0c66e4;
+    outline-offset: 1px;
+  }
 }
