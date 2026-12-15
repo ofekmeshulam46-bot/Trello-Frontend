@@ -3,7 +3,7 @@ export const PlusIcon = (
     fill="none"
     viewBox="0 0 16 16"
     role="presentation"
-    class="_1reo15vq _18m915vq _syaz1r31 _lcxvglyw _s7n4yfq0 _vc881r31 _1bsbpxbi _4t3ipxbi"
+    className="_1reo15vq _18m915vq _syaz1r31 _lcxvglyw _s7n4yfq0 _vc881r31 _1bsbpxbi _4t3ipxbi"
   >
     <path
       fill="currentcolor"
@@ -17,7 +17,7 @@ export const XIcon = (
     fill="none"
     viewBox="0 0 16 16"
     role="presentation"
-    class="_1reo15vq _18m915vq _syaz1r31 _lcxvglyw _s7n4yfq0 _vc881r31 _1bsbpxbi _4t3ipxbi"
+    className="_1reo15vq _18m915vq _syaz1r31 _lcxvglyw _s7n4yfq0 _vc881r31 _1bsbpxbi _4t3ipxbi"
   >
     <path
       fill="currentcolor"
