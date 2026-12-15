@@ -671,11 +671,30 @@
     gap: 10px;
     margin-top: 7px;
     color: #626f86;
-    font-size: 11px;
+    font-size: 13px;
   }
+
+  & .task-meta>span {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    white-space: nowrap;
+  }
+
+  & .task-meta svg {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+  }
+
+  & .task-meta > span[title="Attachments"] svg {
+    width: 14px;
+    height: 14px;
+}
+
   & .task-priority-row {
     width: 100%;
-}
+  }
 
   & .task-due-date {
     border-radius: 3px;
@@ -1449,7 +1468,7 @@
   font-weight: 500;
   text-transform: capitalize;
   white-space: nowrap;
-flex-shrink: 0;
+  flex-shrink: 0;
 
   &.low {
     background: #c6edfb;

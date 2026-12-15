@@ -5,6 +5,7 @@ import { useSelector } from 'react-redux'
 import PropTypes from "prop-types"
 
 import { DescriptionIcon } from "../assets/icons/BoardDetails/board-details-icons.jsx"
+import { ChecklistIcon, ClockIcon, CommentIcon, AttachmentIcon } from "../assets/icons/task-icons.jsx"
 import { TaskQuickEdit } from "./TaskQuickEdit.jsx"
 
 import { UserAvatar } from './UserAvatar.jsx'
@@ -67,13 +68,14 @@ export function TaskPreview({ task, labels = [], boardId, groupId }) {
 
       {(task.priority || task.description || hasValidDueDate ||
         task.comments?.length > 0 ||
+        task.attachments?.length > 0 ||
         checklistItems.length > 0 ||
         taskMembers.length > 0) && (
           <footer className="task-meta">
 
             {hasValidDueDate && (
               <span className="task-due-date">
-                ◷ {dueDate.toLocaleDateString()}
+                {ClockIcon}{dueDate.toLocaleDateString()}
               </span>
             )}
 
@@ -83,15 +85,22 @@ export function TaskPreview({ task, labels = [], boardId, groupId }) {
                 {DescriptionIcon}
               </span>
             )}
-            
+
 
             {task.comments?.length > 0 && (
-              <span>◉ {task.comments.length}</span>
+              <span>{CommentIcon}{task.comments.length}</span>
+            )}
+
+            {task.attachments?.length > 0 && (
+              <span title="Attachments">
+                {AttachmentIcon}
+                {task.attachments.length}
+              </span>
             )}
 
             {checklistItems.length > 0 && (
               <span>
-                ☑ {completedItems}/{checklistItems.length}
+                {ChecklistIcon}{completedItems}/{checklistItems.length}
               </span>
             )}
             {task.priority && (
