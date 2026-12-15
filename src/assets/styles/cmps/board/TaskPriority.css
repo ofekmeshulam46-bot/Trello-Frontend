@@ -14,17 +14,38 @@
 }
 
 .modal-priority-select {
-    width: 130px;
-    min-width: 130px;
-    height: 28px;
+    width: 172px;
+    min-width: 0px;
+    height: 36px;
     border: 1px solid #8590a2;
     border-radius: 4px;
     background: #fff;
     padding: 4px 8px;
     color: #44546f;
     font: inherit;
-    font-size: 12px;
+    font-size: 14px;
     margin-left: 24px;
+
+    &.low {
+        background: #c6edfb;
+        color: #164555;
+    }
+
+    &.medium {
+        background: #f8e88a;
+        color: #533f04;
+    }
+
+    &.high {
+        background: #ffd5d2;
+        color: #ae2e24;
+    }
+
+    & option {
+    background: #fff;
+    color: #44546f;
+}
+
 }
 
 .custom-fields-section {

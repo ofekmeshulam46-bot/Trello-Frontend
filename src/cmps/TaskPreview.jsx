@@ -31,6 +31,8 @@ export function TaskPreview({ task, labels = [], boardId, groupId }) {
   const dueDate = task.dueDate ? new Date(task.dueDate) : null
   const hasValidDueDate = dueDate && !Number.isNaN(dueDate.getTime())
 
+  // console.log(task.title, task.priority)
+
   const taskCard = (
     <article className="task-card" ref={taskCardRef}>
       {(task.style?.backgroundImage || task.style?.backgroundColor) && (
@@ -63,11 +65,16 @@ export function TaskPreview({ task, labels = [], boardId, groupId }) {
 
 
 
-      {(task.description || hasValidDueDate ||
+      {(task.priority || task.description || hasValidDueDate ||
         task.comments?.length > 0 ||
         checklistItems.length > 0 ||
         taskMembers.length > 0) && (
           <footer className="task-meta">
+            {task.priority && (
+              <span className={`task-priority-badge ${task.priority}`}>
+                {task.priority}
+              </span>
+            )}
             {task.description && (
               <span title="Description">
                 {DescriptionIcon}

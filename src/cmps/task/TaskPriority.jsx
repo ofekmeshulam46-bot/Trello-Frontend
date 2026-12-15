@@ -1,9 +1,8 @@
-import {
-    CustomFieldsIcon,
-    PriorityIcon,
-} from "../../assets/icons/task-icons.jsx"
+import { useState } from "react"
+import { PriorityIcon, ChevronDownIcon, ChevronRightIcon } from "../../assets/icons/task-icons.jsx"
 
 export function TaskPriority({ priority = '', onChange }) {
+    const [isExpanded, setIsExpanded] = useState(true)
     function onPriorityChange(ev) {
         onChange(ev.target.value)
     }
@@ -11,24 +10,39 @@ export function TaskPriority({ priority = '', onChange }) {
     return (
         <section className="modal-section custom-fields-section">
             <div className="section-header">
-                <h2><span aria-hidden="true">{CustomFieldsIcon}</span>Custom Fields</h2>
+                <h2>
+                    <button
+                        className="task-description-toggle"
+                        type="button"
+                        aria-label={isExpanded ? 'Collapse priority' : 'Expand priority'}
+                        aria-expanded={isExpanded}
+                        onClick={() => setIsExpanded(expanded => !expanded)}
+                    >
+                        {isExpanded ? (
+                            <>
+                                <span className="task-description-toggle-default">{PriorityIcon}</span>
+                                <span className="task-description-toggle-hover">{ChevronDownIcon}</span>
+                            </>
+                        ) : ChevronRightIcon}
+                    </button>
+                    Priority
+                </h2>
             </div>
-            <label className="modal-priority-label" htmlFor="task-priority">
-                <span aria-hidden="true">{PriorityIcon}</span>
-                Priority
-            </label>
-            <select
-                className="modal-priority-select"
-                id="task-priority"
-                value={priority}
-                onChange={onPriorityChange}
-            >
-                <option value="">Select...</option>
-                <option value="low">Low</option>
-                <option value="medium">Medium</option>
-                <option value="high">High</option>
-                <option value="critical">Critical</option>
-            </select>
+
+            {isExpanded && (
+                <select
+                    className={`modal-priority-select ${priority}`}
+                    id="task-priority"
+                    value={priority}
+                    onChange={onPriorityChange}
+                >
+                    <option value="">Select...</option>
+                    <option value="low">Low</option>
+                    <option value="medium">Medium</option>
+                    <option value="high">High</option>
+
+                </select>
+                )}
         </section>
     )
 }
