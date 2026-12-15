@@ -72,7 +72,7 @@ export function TaskPreview({ task, labels = [], boardId, groupId }) {
           <footer className="task-meta">
             {task.priority && (
               <span className={`task-priority-badge ${task.priority}`}>
-                {task.priority}
+                Priority: {task.priority}
               </span>
             )}
             {task.description && (
