@@ -26,6 +26,9 @@
     font-size: 14px;
     margin-left: 24px;
 
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+
     &.low {
         background: #c6edfb;
         color: #164555;
@@ -41,10 +44,22 @@
         color: #ae2e24;
     }
 
-    & option {
-    background: #fff;
-    color: #44546f;
+    &.low:hover {
+    background: #afe3f4;
 }
+
+&.medium:hover {
+    background: #f1df72;
+}
+
+&.high:hover {
+    background: #ffc4c0;
+}
+
+    & option {
+        background: #fff;
+        color: #44546f;
+    }
 
 }
 
