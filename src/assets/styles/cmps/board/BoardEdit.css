@@ -26,9 +26,13 @@
       inset: auto;
       display: block;
       z-index: 10;
+      width: 304px;
+      max-width: calc(100vw - 24px);
+      overflow-y: auto;
 
       & .board-edit-form {
-        width: 304px;
+        width: 100%;
+        box-sizing: border-box;
         margin: 0;
       }
     }
@@ -75,12 +79,14 @@
         margin: 0 0 0 0;
         padding: 0 0 0 0;
         justify-self: end;
+
         /* background-color: pink; */
         svg {
           height: 17px;
           width: 17px;
         }
       }
+
       h2 {
         justify-self: center;
         padding: 0;
@@ -250,7 +256,7 @@
       height: 32px;
       display: flex;
       align-items: center;
-     justify-content: center;
+      justify-content: center;
     }
 
 

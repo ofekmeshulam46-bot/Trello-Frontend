@@ -1,6 +1,8 @@
-import { useEffect, useState } from "react"
+import { useEffect, useState, useRef } from "react"
 import PropTypes from "prop-types"
 import { XIcon } from "../assets/icons/BoardDetails/board-details-icons"
+import { usePopoverPosition } from '../customHooks/usePopoverPosition.js'
+import { usePopoverDismiss } from '../customHooks/usePopoverDismiss.js'
 
 const PHOTO_BACKGROUNDS = [
   "https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?auto=format&fit=crop&w=1920&q=90",
@@ -23,6 +25,7 @@ export function BoardEdit({
   onCancelEdit,
   isCreateModal = false,
   position = null,
+  triggerRef = null,
 }) {
   const [boardTitle, setBoardTitle] = useState(boardToEdit.title)
   const [selectedBackground, setSelectedBackground] = useState(
@@ -30,6 +33,18 @@ export function BoardEdit({
   )
   const isCreate = isCreateModal || !boardToEdit._id
   const isTitleValid = boardTitle.trim().length > 0
+  
+  const popupRef = usePopoverDismiss(
+    Boolean(position),
+    onCancelEdit,
+    triggerRef
+)
+
+const popupPosition = usePopoverPosition(
+    Boolean(position && triggerRef),
+    triggerRef,
+    popupRef
+)
 
   useEffect(() => {
     function handleEscape(ev) {
@@ -80,7 +95,8 @@ export function BoardEdit({
   return (
     <div
       className={`board-edit-modal${isCreate ? " creating" : " editing"}${position ? " positioned" : ""}`}
-      style={position ? { left: position.left, top: position.top } : undefined}
+      ref={popupRef}
+      style={position ? (popupPosition || position) : undefined}
       role="presentation"
       onPointerDown={(ev) => {
         if (ev.target === ev.currentTarget) onCancelEdit()

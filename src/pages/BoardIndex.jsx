@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react"
+import { useEffect, useState, useRef } from "react"
 import { useDispatch, useSelector } from "react-redux"
 import { useLocation, useNavigate } from "react-router-dom"
 
@@ -20,13 +20,14 @@ import { SOCKET_EVENT_REVIEW_REMOVED, socketService } from "../services/socket.s
 export function BoardIndex() {
   const location = useLocation()
   const navigate = useNavigate()
-	const dispatch = useDispatch()
+  const dispatch = useDispatch()
 
   const boards = useSelector((storeState) => storeState.boardModule.boards)
   const [createBoardToEdit, setCreateBoardToEdit] = useState(null)
   const [starredBoardToEdit, setStarredBoardToEdit] = useState(null)
   const [workspaceBoardToEdit, setWorkspaceBoardToEdit] = useState(null)
   const [createModalPosition, setCreateModalPosition] = useState(null)
+  const createTriggerRef = useRef(null)
   const starredBoards = boards.filter((board) => board.isStarred === true)
 
   useEffect(() => {
@@ -34,10 +35,10 @@ export function BoardIndex() {
   }, [])
 
   useEffect(() => {
-          socketService.on(SOCKET_EVENT_REVIEW_REMOVED, boardId => {
-			console.log('GOT from socket', boardId)
-			dispatch(getCmdRemoveBoard(boardId))
-		})
+    socketService.on(SOCKET_EVENT_REVIEW_REMOVED, boardId => {
+      console.log('GOT from socket', boardId)
+      dispatch(getCmdRemoveBoard(boardId))
+    })
     if (!location.state?.openCreateBoard) return
 
     const createButton = document.querySelector(".app-header .board-create")
@@ -49,24 +50,33 @@ export function BoardIndex() {
       return
     }
 
+    createTriggerRef.current = createButton
     const rect = createButton.getBoundingClientRect()
     const zoom = Number.parseFloat(
       window.getComputedStyle(document.documentElement).zoom,
     ) || 1
     setStarredBoardToEdit(null)
     setWorkspaceBoardToEdit(null)
-    setCreateModalPosition({
-      left: rect.left / zoom,
-      top: rect.bottom / zoom,
-    })
-    setCreateBoardToEdit(boardService.getEmptyBoard())
+
+    if (createBoardToEdit && createModalPosition) {
+      setCreateBoardToEdit(null)
+      setCreateModalPosition(null)
+    } else {
+      setCreateModalPosition({
+        left: rect.left / zoom,
+        top: rect.bottom / zoom,
+      })
+      setCreateBoardToEdit(boardService.getEmptyBoard())
+    }
+
+
     navigate(location.pathname, { replace: true, state: null })
-    
 
 
-		return () => {
-            socketService.off(SOCKET_EVENT_REVIEW_REMOVED)
-        }
+
+    return () => {
+      socketService.off(SOCKET_EVENT_REVIEW_REMOVED)
+    }
   }, [location.pathname, location.state, navigate])
 
   async function onRemoveBoard(boardId, boardTitle) {
@@ -198,6 +208,7 @@ export function BoardIndex() {
             setCreateModalPosition(null)
           }}
           position={createModalPosition}
+          triggerRef={createTriggerRef}
           isCreateModal
         />
       )}
