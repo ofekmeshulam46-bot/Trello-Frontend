@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom'
 import { Link } from 'react-router-dom'
 import PropTypes from 'prop-types'
 import { useSelector } from 'react-redux'
-import { saveBoard, saveTask } from '../store/actions/board.actions.js'
+import { saveBoard, saveTask, removeTask } from '../store/actions/board.actions.js'
 import { makeId } from '../services/util.service.js'
 import { showErrorMsg } from '../services/event-bus.service.js'
 import { getTaskActivity } from '../services/board/board.activity.js'
@@ -14,6 +14,7 @@ import {
     CoverIcon,
     LabelsIcon,
     MembersIcon,
+    TrashIcon,
 } from '../assets/icons/task-icons.jsx'
 import { TaskCover } from './task/TaskCover.jsx'
 import { TaskDates } from './task/TaskDates.jsx'
@@ -29,6 +30,7 @@ const QUICK_EDIT_ACTIONS = [
     { id: 'members', label: 'Change members' },
     { id: 'cover', label: 'Change cover' },
     { id: 'dates', label: 'Edit dates' },
+    { id: 'delete', label: 'Delete card' },
 ]
 
 export function TaskQuickEdit({
@@ -61,6 +63,20 @@ export function TaskQuickEdit({
         activeAction === 'cover',
         () => setActiveAction(''),
         coverTriggerRef
+    )
+
+    const deleteTriggerRef = useRef(null)
+
+    const deletePopupRef = usePopoverDismiss(
+        activeAction === 'delete',
+        () => setActiveAction(''),
+        deleteTriggerRef
+    )
+
+    const deletePosition = usePopoverPosition(
+        activeAction === 'delete',
+        deleteTriggerRef,
+        deletePopupRef
     )
 
     const coverPosition = usePopoverPosition(
@@ -241,7 +257,22 @@ export function TaskQuickEdit({
         }
     }
 
+    async function onDeleteTask() {
+
+
+        try {
+            await removeTask(boardId, groupId, task.id)
+            onClose()
+        } catch (err) {
+            showErrorMsg('Cannot delete card')
+        }
+    }
+
     function onToggleAction(action, trigger) {
+        if (action === 'delete') {
+            deleteTriggerRef.current = trigger
+        }
+
         if (action === 'cover') {
             coverTriggerRef.current = trigger
         }
@@ -466,6 +497,25 @@ export function TaskQuickEdit({
                         ))}
                     </ul>
 
+                    {activeAction === 'delete' && (
+                        <section
+                            className="task-quick-edit-delete-confirm"
+                            ref={deletePopupRef}
+                            style={deletePosition}
+                        >
+                            <h4>Delete card?</h4>
+                            <p>Deleting this card is permanent and cannot be undone.</p>
+
+                            <button type="button" onClick={onDeleteTask}>
+                                Delete
+                            </button>
+
+                            <button type="button" onClick={() => setActiveAction('')}>
+                                Cancel
+                            </button>
+                        </section>
+                    )}
+
                     {activeAction === 'labels' && (
                         <div className="task-quick-edit-feature is-direct-picker">
                             <TaskLabels
@@ -541,6 +591,8 @@ function getQuickEditActionIcon(actionId) {
             return CoverIcon
         case 'dates':
             return ClockIcon
+        case 'delete':
+            return TrashIcon
         default:
             return null
     }
