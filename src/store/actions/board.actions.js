@@ -409,6 +409,15 @@ export async function transferTask(
 
         if (!board) throw new Error('Board not found')
 
+        const sourceGroup = board.groups.find(group => group.id === sourceGroupId)
+        const targetGroup = board.groups.find(group => group.id === targetGroupId)
+
+        if (!sourceGroup || !targetGroup) throw new Error('Group not found')
+
+        const task = sourceGroup.tasks.find(task => task.id === taskId)
+        if (!task) throw new Error('Task not found')
+
+
         const updatedGroups = moveTaskBetweenGroups(
             board.groups,
             sourceGroupId,
@@ -425,7 +434,16 @@ export async function transferTask(
             groups: updatedGroups
         }
 
-        const savedBoard = await boardService.save(updatedBoard)
+        const activity = sourceGroupId !== targetGroupId
+            ? createTaskActivity(
+                `moved "${task.title}" from "${sourceGroup.title}" to "${targetGroup.title}"`,
+                targetGroup,
+                task
+            )
+            : null
+
+
+        const savedBoard = await boardService.save(updatedBoard, activity)
 
         store.dispatch(getCmdSetBoard(savedBoard))
 
