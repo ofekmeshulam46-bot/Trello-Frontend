@@ -1,0 +1,499 @@
+.board-share-panel {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    z-index: 1000;
+    width: 540px;
+    max-width: calc(100vw - 32px);
+    padding: 20px;
+    box-sizing: border-box;
+    border: 1px solid var(--board-border);
+    border-radius: 10px;
+    background: var(--board-surface);
+    color: var(--board-text);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+    font-size: 14px;
+    text-align: left;
+}
+
+.board-share-panel * {
+    box-sizing: border-box;
+}
+
+.board-share-panel button {
+    margin: 0;
+    font-family: inherit;
+    cursor: pointer;
+}
+
+.board-share-panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 22px;
+}
+
+.board-share-panel-header h3 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 500;
+    line-height: 26px;
+}
+
+.board-share-close {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: none;
+    border-radius: 5px;
+    background: transparent;
+    color: var(--board-muted-text);
+    font-size: 24px;
+}
+
+.board-share-close:hover {
+    background: var(--board-hover);
+}
+
+.board-share-search-row {
+    display: flex;
+    align-items: stretch;
+    gap: 8px;
+    margin-bottom: 26px;
+}
+
+.board-share-search-wrapper {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+}
+
+.board-share-search-wrapper input {
+    width: 100%;
+    height: 40px;
+    padding: 0 12px;
+    border: 1px solid var(--board-border);
+    border-radius: 5px;
+    outline: none;
+    background: var(--board-surface);
+    color: var(--board-text);
+    font: inherit;
+}
+
+.board-share-search-wrapper input:focus {
+    border-color: var(--board-blue);
+    box-shadow: 0 0 0 1px var(--board-blue);
+}
+
+.board-share-submit {
+    min-width: 76px;
+    min-height: 40px;
+    padding: 8px 16px;
+    border: none;
+    border-radius: 5px;
+    background: var(--board-blue);
+    color: var(--board-surface);
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.board-share-submit:hover:not(:disabled) {
+    filter: brightness(0.94);
+}
+
+.board-share-submit:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.board-share-search-results {
+    position: absolute;
+    top: calc(100% + 5px);
+    left: 0;
+    right: 0;
+    z-index: 20;
+    max-height: 230px;
+    overflow-y: auto;
+    padding: 5px;
+    border: 1px solid var(--board-border);
+    border-radius: 6px;
+    background: var(--board-surface);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+.board-share-search-result {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 8px;
+    border: none;
+    border-radius: 4px;
+    background: transparent;
+    color: var(--board-text);
+    text-align: left;
+}
+
+.board-share-search-result:hover {
+    background: var(--board-hover);
+}
+
+.board-share-tabs {
+    display: flex;
+    border-bottom: 1px solid var(--board-border);
+    margin-bottom: 8px;
+}
+
+.board-share-active-tab {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding-bottom: 9px;
+    border-bottom: 2px solid var(--board-blue);
+    color: var(--board-blue);
+    font-weight: 500;
+}
+
+.board-share-count {
+    padding: 1px 6px;
+    border-radius: 4px;
+    background: var(--board-hover);
+    color: var(--board-text);
+    font-size: 12px;
+    line-height: 16px;
+}
+
+.board-share-member-list {
+    max-height: 330px;
+    overflow-y: auto;
+    padding: 2px 4px 4px 0;
+    scrollbar-width: thin;
+}
+
+.board-share-member-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 58px;
+    padding: 8px 0;
+}
+
+.board-share-user-info {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.board-share-user-info span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 14px;
+    color: var(--board-text);
+}
+
+.board-share-user-info small {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--board-muted-text);
+    font-size: 12px;
+}
+
+.board-share-role-wrapper {
+    position: relative;
+    flex-shrink: 0;
+}
+
+.board-share-role {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    min-width: 98px;
+    height: 34px;
+    padding: 0 10px;
+    border: 1px solid var(--board-border);
+    border-radius: 5px;
+    background: transparent;
+    color: var(--board-text);
+    font-size: 13px;
+}
+
+.board-share-role:hover:not(:disabled) {
+    background: var(--board-hover);
+}
+
+.board-share-role:disabled {
+    opacity: 0.6;
+    cursor: default;
+}
+
+.board-share-chevron {
+    font-size: 16px;
+    line-height: 12px;
+}
+
+.board-share-role-menu {
+    position: absolute;
+    top: calc(100% + 4px);
+    right: 0;
+    z-index: 15;
+    width: 150px;
+    padding: 4px;
+    border: 1px solid var(--board-border);
+    border-radius: 5px;
+    background: var(--board-surface);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+.board-share-role-menu button {
+    width: 100%;
+    padding: 9px;
+    border: none;
+    border-radius: 4px;
+    background: transparent;
+    color: #c9372c;
+    font-size: 13px;
+    text-align: left;
+}
+
+.board-share-role-menu button:hover {
+    background: var(--board-hover);
+}
+
+.board-share-empty {
+    padding: 12px 8px;
+    margin: 0;
+    color: var(--board-muted-text);
+    font-size: 13px;
+}
+
+.board-share-error {
+    margin: 0 0 12px;
+    color: #c9372c;
+    font-size: 13px;
+}
+
+@media (max-width: 600px) {
+    .board-share-panel {
+        position: fixed;
+        top: 72px;
+        right: 12px;
+        left: 12px;
+        width: auto;
+        max-width: none;
+        padding: 16px;
+    }
+
+    .board-share-member-list {
+        max-height: 45vh;
+    }
+
+    .board-share-role {
+        min-width: 82px;
+    }
+}
+
+/* Share panel layout corrections */
+
+.board-share-panel {
+    width: 460px;
+    padding: 16px;
+    font-weight: 400;
+}
+
+/* Close button */
+
+.board-share-panel button.board-share-close {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    font-size: 22px;
+    line-height: 1;
+    background: transparent;
+}
+
+/* Share button */
+
+.board-share-panel button.board-share-submit {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 76px;
+    height: 40px;
+    padding: 0 12px;
+    border-radius: 5px;
+    background: var(--board-blue);
+    color: var(--board-surface);
+}
+
+.board-share-panel button.board-share-submit:disabled {
+    background: var(--board-hover);
+    color: var(--board-muted-text);
+    opacity: 1;
+}
+
+/* Search results */
+
+.board-share-panel .board-share-search-results {
+    max-height: 220px;
+    overflow-y: auto;
+    padding: 4px;
+}
+
+.board-share-panel button.board-share-search-result {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 10px;
+    width: 100%;
+    height: auto;
+    min-height: 48px;
+    padding: 8px;
+    margin: 0;
+    border: none;
+    border-radius: 4px;
+    background: transparent;
+    text-align: left;
+}
+
+.board-share-panel button.board-share-search-result:hover {
+    background: var(--board-hover);
+}
+
+.board-share-panel .board-share-user-info {
+    align-items: flex-start;
+    justify-content: center;
+    text-align: left;
+}
+
+.board-share-search-result > :first-child,
+.board-share-member-row > :first-child {
+    flex-shrink: 0;
+}
+
+/* Board member rows */
+
+.board-share-panel .board-share-member-row {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+    min-height: 54px;
+    padding: 7px 0;
+}
+
+.board-share-panel .board-share-member-list {
+    max-height: 340px;
+    overflow-y: auto;
+}
+
+/* Member dropdown button */
+
+.board-share-panel button.board-share-role {
+    display: inline-flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    width: 94px;
+    min-width: 94px;
+    height: 32px;
+    padding: 0 10px;
+    margin: 0;
+    border: 1px solid var(--board-border);
+    border-radius: 5px;
+    background: transparent;
+    color: var(--board-text);
+    white-space: nowrap;
+    font-size: 13px;
+    line-height: 20px;
+}
+
+.board-share-panel .board-share-chevron {
+    display: block;
+    width: 12px;
+    height: 12px;
+    flex-shrink: 0;
+    object-fit: contain;
+    margin: 0;
+}
+
+/* Removal dropdown */
+
+.board-share-panel .board-share-role-menu {
+    top: auto;
+    bottom: calc(100% + 4px);
+    right: 0;
+    width: 150px;
+}
+
+.board-share-panel .board-share-role-menu button {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    width: 100%;
+    height: auto;
+    padding: 9px 12px;
+    color: #c9372c;
+    text-align: left;
+}
+
+@media (max-width: 600px) {
+    .board-share-panel {
+        width: auto;
+        max-width: none;
+    }
+}
+
+
+.board-share-panel .board-share-search-results {
+    display: flex;
+    flex-direction: column;
+    height: auto;
+    max-height: 240px;
+    min-height: 0;
+    overflow-y: auto;
+}
+
+.board-share-panel button.board-share-search-result {
+    display: flex;
+    flex-direction: row;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: flex-start;
+    min-height: 48px;
+    height: auto;
+    width: 100%;
+    gap: 10px;
+}
+
+.board-share-panel button.board-share-role {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.board-share-panel .board-share-chevron {
+    width: 14px;
+    height: 14px;
+    flex-shrink: 0;
+    object-fit: contain;
+}
+
+.board-share-panel .board-share-panel-header h3 {
+    font-size: 18px;
+    font-weight: 500;
+}

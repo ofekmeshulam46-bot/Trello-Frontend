@@ -22,6 +22,7 @@ import { UserAvatar } from "../cmps/UserAvatar.jsx"
 import { LABEL_COLORS, getLabelTextColor } from "../cmps/task/TaskLabels.jsx"
 import { ChevronLeftIcon } from "../assets/icons/main-icons/main-icons.jsx"
 import { MenuLabelsEditIcon, XIcon } from "../assets/icons/BoardDetails/board-details-icons.jsx"
+import { BoardShare } from '../cmps/BoardShare.jsx'
 
 export function BoardDetails() {
   const dispatch = useDispatch()
@@ -282,10 +283,10 @@ export function BoardDetails() {
     const nextLabels = existingLabels.map((label) =>
       label.id === labelId
         ? {
-            ...label,
-            title: cleanTitle,
-            color: color || undefined,
-          }
+          ...label,
+          title: cleanTitle,
+          color: color || undefined,
+        }
         : label,
     )
 
@@ -323,24 +324,14 @@ export function BoardDetails() {
       return false
     }
   }
-  const availableUsers = (users || []).filter(
-    (user) => !(board.members || []).some((member) => member._id === user._id),
-  )
+
 
   async function onAddBoardMember(user) {
-    try {
-      await addBoardMember(boardId, user)
-    } catch (err) {
-      console.error("Cannot add board member", err)
-    }
+    await addBoardMember(boardId, user)
   }
 
   async function onRemoveBoardMember(userId) {
-    try {
-      await removeBoardMember(boardId, userId)
-    } catch (err) {
-      console.error("Cannot remove board member", err)
-    }
+    await removeBoardMember(boardId, userId)
   }
 
   async function onSaveTitle() {
@@ -552,9 +543,8 @@ export function BoardDetails() {
           <div className="board-filter-container" ref={filterRef}>
             <button
               type="button"
-              className={`board-filter-trigger${
-                isFilterOpen || isFilterActive ? " active" : ""
-              }`}
+              className={`board-filter-trigger${isFilterOpen || isFilterActive ? " active" : ""
+                }`}
               aria-label="Filter cards"
               title="Filter cards"
               aria-expanded={isFilterOpen}
@@ -610,7 +600,7 @@ export function BoardDetails() {
               type="button"
               onClick={() => {
                 setIsMenuOpen(false)
-                setIsShareOpen((prev) => !prev)
+                setIsShareOpen(prev => !prev)
               }}
               aria-expanded={isShareOpen}
               aria-controls="board-share-popover"
@@ -619,55 +609,19 @@ export function BoardDetails() {
             </button>
 
             {isShareOpen && (
-              <div id="board-share-popover" className="board-share-popover">
-                <div className="board-share-header">
-                  <h3>Board members</h3>
-                  <button
-                    type="button"
-                    onClick={() => setIsShareOpen(false)}
-                    aria-label="Close share popover"
-                  >
-                    ×
-                  </button>
-                </div>
-
-                <div className="board-share-available-users">
-                  {availableUsers.map((user) => (
-                    <button
-                      key={user._id}
-                      type="button"
-                      onClick={() => onAddBoardMember(user)}
-                    >
-                      <UserAvatar user={user} size={30} />
-                      <span>{user.fullname}</span>
-                    </button>
-                  ))}
-                </div>
-
-                <div className="board-share-members">
-                  {(board.members || []).length > 0 ? (
-                    board.members.map((member) => (
-                      <div className="board-share-member" key={member._id}>
-                        <UserAvatar user={member} size={32} />
-                        <span>{member.fullname}</span>
-                        {String(member._id) !== String(board.createdBy?._id) && (
-                          <button
-                            type="button"
-                            onClick={() => onRemoveBoardMember(member._id)}
-                          >
-                            Remove
-                          </button>
-                        )}
-                      </div>
-                    ))
-                  ) : (
-                    <p>No board members yet.</p>
-                  )}
-                </div>
-              </div>
+              <BoardShare
+                board={board}
+                users={users || []}
+                currentUserId={currentUserId}
+                onAddMember={onAddBoardMember}
+                onRemoveMember={onRemoveBoardMember}
+                onClose={() => setIsShareOpen(false)}
+              />
             )}
           </div>
+
           <div className="board-menu-container" ref={menuContainerRef}>
+
             <button
               type="button"
               className={`board-menu-trigger${isMenuOpen ? " active" : ""}`}
@@ -890,13 +844,13 @@ export function BoardDetails() {
                         ev.preventDefault()
                         const ok = editingBoardLabelId
                           ? await onUpdateBoardLabel(editingBoardLabelId, {
-                              title: boardLabelTitle,
-                              color: boardLabelColor || undefined,
-                            })
+                            title: boardLabelTitle,
+                            color: boardLabelColor || undefined,
+                          })
                           : await onCreateBoardLabel({
-                              title: boardLabelTitle,
-                              color: boardLabelColor || undefined,
-                            })
+                            title: boardLabelTitle,
+                            color: boardLabelColor || undefined,
+                          })
                         if (ok) {
                           setBoardLabelTitle("")
                           setBoardLabelColor("")
@@ -950,9 +904,8 @@ export function BoardDetails() {
                           <button
                             key={color}
                             type="button"
-                            className={`board-menu-label-color-btn${
-                              boardLabelColor === color ? " selected" : ""
-                            }`}
+                            className={`board-menu-label-color-btn${boardLabelColor === color ? " selected" : ""
+                              }`}
                             aria-label={`Select ${color} label color`}
                             aria-pressed={boardLabelColor === color}
                             style={{ backgroundColor: color }}
