@@ -1,14 +1,15 @@
 import { useEffect, useState, useRef } from "react"
 import PropTypes from "prop-types"
 import { XIcon } from "../assets/icons/BoardDetails/board-details-icons"
-import { usePopoverPosition } from '../customHooks/usePopoverPosition.js'
-import { usePopoverDismiss } from '../customHooks/usePopoverDismiss.js'
+import { usePopoverPosition } from "../customHooks/usePopoverPosition.js"
+import { usePopoverDismiss } from "../customHooks/usePopoverDismiss.js"
 
 const PHOTO_BACKGROUNDS = [
   "https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?auto=format&fit=crop&w=1920&q=90",
   "https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1920&q=90",
   "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1920&q=90",
   "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=1920&q=90",
+  "https://images.unsplash.com/photo-1658489958427-325ded050829?auto=format&fit=crop&w=1920&q=90",
 ]
 
 const GRADIENT_BACKGROUNDS = [
@@ -33,18 +34,18 @@ export function BoardEdit({
   )
   const isCreate = isCreateModal || !boardToEdit._id
   const isTitleValid = boardTitle.trim().length > 0
-  
+
   const popupRef = usePopoverDismiss(
     Boolean(position),
     onCancelEdit,
-    triggerRef
-)
+    triggerRef,
+  )
 
-const popupPosition = usePopoverPosition(
+  const popupPosition = usePopoverPosition(
     Boolean(position && triggerRef),
     triggerRef,
-    popupRef
-)
+    popupRef,
+  )
 
   useEffect(() => {
     function handleEscape(ev) {
@@ -96,7 +97,7 @@ const popupPosition = usePopoverPosition(
     <div
       className={`board-edit-modal${isCreate ? " creating" : " editing"}${position ? " positioned" : ""}`}
       ref={popupRef}
-      style={position ? (popupPosition || position) : undefined}
+      style={position ? popupPosition || position : undefined}
       role="presentation"
       onPointerDown={(ev) => {
         if (ev.target === ev.currentTarget) onCancelEdit()
@@ -120,6 +121,7 @@ const popupPosition = usePopoverPosition(
             <div className="board-preview-container">
               <div
                 className={`board-preview ${getPreviewClass()}`}
+                style={{ backgroundImage: selectedBackground }}
                 aria-label="Board background preview"
               >
                 <svg
@@ -254,6 +256,7 @@ const popupPosition = usePopoverPosition(
                 {PHOTO_BACKGROUNDS.map((url, idx) => (
                   <button
                     className={`bg-swatch photo-${idx + 1}${selectedBackground === `url("${url}")` || selectedBackground === `url('${url}')` ? " selected" : ""}`}
+                    style={{ backgroundImage: `url("${url}")` }}
                     type="button"
                     onClick={() => onSelectBackground(`url("${url}")`)}
                     aria-label={`Photo background ${idx + 1}`}
