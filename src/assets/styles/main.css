@@ -16,6 +16,7 @@
 @import 'cmps/UserAvatar.css';
 
 @import "cmps/AppHeader";
+@import "cmps/Loader";
 @import "cmps/UserMsg";
 
 @import "cmps/board/BoardIndex";  

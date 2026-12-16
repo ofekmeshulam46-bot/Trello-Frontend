@@ -1,0 +1,186 @@
+.loader {
+  min-height: 240px;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  padding: 32px 16px;
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  box-sizing: border-box;
+
+  & .loader__brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  & .loader__badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  & .logo-box {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: logo-badge-pop 2.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  }
+
+  & .logo-col {
+    transform-box: fill-box;
+    transform-origin: bottom center;
+    animation: logo-col-rise 2.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  }
+
+  & .logo-col--2 {
+    animation-delay: 0.08s;
+  }
+
+  & .logo-col--3 {
+    animation-delay: 0.16s;
+  }
+
+  & .logo-floating-card {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: logo-card-settle 2.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  }
+
+  & .logo-stroke {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: logo-stroke-draw 2.4s ease-out infinite;
+  }
+
+  & .logo-stroke--2 {
+    animation-delay: 0.12s;
+  }
+
+  & .logo-stroke--3 {
+    animation-delay: 0.28s;
+  }
+
+  & .logo-stroke--4 {
+    animation-delay: 0.4s;
+  }
+
+  & .loader__wordmark-mask {
+    display: inline-block;
+    clip-path: inset(0 100% 0 0);
+    animation: wordmark-wipe 2.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  }
+
+  & .loader__wordmark {
+    display: inline-block;
+    font-size: 32px;
+    font-weight: 800;
+    letter-spacing: -0.035em;
+    color: #111827;
+    line-height: 1;
+  }
+
+  & .loader__track {
+    width: 184px;
+    height: 4px;
+    border-radius: 9999px;
+    background-color: #e2e8f0;
+    overflow: hidden;
+  }
+
+  & .loader__fill {
+    height: 100%;
+    width: 100%;
+    border-radius: 9999px;
+    background: linear-gradient(90deg, #38bdf8 0%, #0ea5e9 100%);
+    transform-origin: left center;
+    animation: loader-fill 2.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  }
+}
+
+@keyframes logo-badge-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.84);
+  }
+  18%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes logo-col-rise {
+  0%, 10% {
+    opacity: 0;
+    transform: translateY(12px) scaleY(0.7);
+  }
+  30%, 100% {
+    opacity: 1;
+    transform: translateY(0) scaleY(1);
+  }
+}
+
+@keyframes logo-card-settle {
+  0%, 22% {
+    opacity: 0;
+    transform: translate(-14px, 12px) rotate(4deg);
+  }
+  46%, 100% {
+    opacity: 1;
+    transform: translate(0, 0) rotate(14deg);
+  }
+}
+
+@keyframes logo-stroke-draw {
+  0%, 15% {
+    stroke-dashoffset: 1;
+    opacity: 0;
+  }
+  45%, 100% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+
+@keyframes wordmark-wipe {
+  0%, 30% {
+    clip-path: inset(0 100% 0 0);
+    transform: translateX(-14px);
+  }
+  58%, 100% {
+    clip-path: inset(0 0 0 0);
+    transform: translateX(0);
+  }
+}
+
+@keyframes loader-fill {
+  0% {
+    transform: translateX(-100%) scaleX(0.35);
+  }
+  50% {
+    transform: translateX(-12%) scaleX(0.85);
+  }
+  100% {
+    transform: translateX(100%) scaleX(0.4);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loader * {
+    animation: none !important;
+    stroke-dashoffset: 0 !important;
+    clip-path: none !important;
+    opacity: 1 !important;
+  }
+
+  .loader .logo-floating-card {
+    transform: rotate(14deg) !important;
+  }
+
+  .loader .loader__fill {
+    width: 65%;
+    transform: none;
+  }
+}

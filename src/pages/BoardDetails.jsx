@@ -23,6 +23,7 @@ import { LABEL_COLORS, getLabelTextColor } from "../cmps/task/TaskLabels.jsx"
 import { ChevronLeftIcon } from "../assets/icons/main-icons/main-icons.jsx"
 import { MenuLabelsEditIcon, XIcon } from "../assets/icons/BoardDetails/board-details-icons.jsx"
 import { BoardShare } from '../cmps/BoardShare.jsx'
+import { Loader } from "../cmps/Loader.jsx"
 
 export function BoardDetails() {
   const dispatch = useDispatch()
@@ -198,7 +199,7 @@ export function BoardDetails() {
 
   const currentUserId = userService.getLoggedinUser()?._id
 
-  if (!board) return <p>Loading board...</p>
+  if (!board) return <Loader/>
 
   const isStarred = Boolean(board.isStarred)
 
@@ -497,7 +498,7 @@ export function BoardDetails() {
   return (
     <section className="board-details" ref={boardDetailsRef}>
       <div className="board-toolbar">
-        {isEditingTitle ? ( //checks if we are editing title
+        {/* {isEditingTitle ? ( 
           <input
             type="text"
             value={editedTitle}
@@ -515,7 +516,7 @@ export function BoardDetails() {
               }
             }}
           />
-        ) : (
+        ) : ( */}
           <h1
             onClick={() => {
               //switches to editing mnode when we click the title
@@ -528,7 +529,7 @@ export function BoardDetails() {
           >
             {board.title || "Untitled board"}
           </h1>
-        )}
+        {/* )} */}
         <div className="board-toolbar-actions" aria-label="Board actions">
           <span className="board-members">
             {(board.members || []).slice(0, 4).map((member, index) => (
