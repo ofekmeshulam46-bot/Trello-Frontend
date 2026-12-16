@@ -9,6 +9,7 @@ import { ChecklistIcon, ClockIcon, CommentIcon, AttachmentIcon } from "../assets
 import { TaskQuickEdit } from "./TaskQuickEdit.jsx"
 
 import { UserAvatar } from './UserAvatar.jsx'
+import {getLabelTextColor} from '../services/board/board.colors.js'
 
 
 export function TaskPreview({ task, labels = [], boardId, groupId }) {
@@ -54,7 +55,10 @@ export function TaskPreview({ task, labels = [], boardId, groupId }) {
             <span
               className="task-label"
               key={label.id}
-              style={label.color ? { backgroundColor: label.color } : undefined}
+              style={label.color ? {
+                backgroundColor: label.color,
+              color: getLabelTextColor(label.color)
+             } : undefined}
             >
               {label.title}
             </span>

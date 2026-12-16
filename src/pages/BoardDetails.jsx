@@ -19,7 +19,8 @@ import { loadUsers } from "../store/actions/user.actions"
 import { BoardFilter } from "../cmps/BoardFilter.jsx"
 import { userService } from "../services/user"
 import { UserAvatar } from "../cmps/UserAvatar.jsx"
-import { LABEL_COLORS, getLabelTextColor } from "../cmps/task/TaskLabels.jsx"
+import { LABEL_COLORS } from "../cmps/task/TaskLabels.jsx"
+import { getLabelTextColor } from '../services/board/board.colors.js'
 import { ChevronLeftIcon } from "../assets/icons/main-icons/main-icons.jsx"
 import { MenuLabelsEditIcon, XIcon } from "../assets/icons/BoardDetails/board-details-icons.jsx"
 import { BoardShare } from '../cmps/BoardShare.jsx'

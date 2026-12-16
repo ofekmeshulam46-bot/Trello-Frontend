@@ -3,6 +3,7 @@ import { CloseIcon, LabelsIcon, PlusIcon, ChevronDownIcon } from "../../assets/i
 
 import { usePopoverPosition } from '../../customHooks/usePopoverPosition.js'
 import { usePopoverDismiss } from '../../customHooks/usePopoverDismiss.js'
+import { getLabelTextColor } from '../../services/board/board.colors.js'
 
 export const LABEL_COLORS = [
     '#baf3db', '#f8e6a0', '#ffe2bd', '#ffd5d2', '#dfd2fd',
@@ -13,28 +14,7 @@ export const LABEL_COLORS = [
     '#0c66e4', '#1f7a8c', '#5f7c00', '#ae4787', '#6c757d',
 ]
 
-export function getLabelTextColor(color) {
-    const [red, green, blue] = color.match(/[0-9a-f]{2}/gi).map(channel => parseInt(channel, 16))
-    const luminanceOf = value => {
-        const normalized = value / 255
-        return normalized <= 0.04045
-            ? normalized / 12.92
-            : ((normalized + 0.055) / 1.055) ** 2.4
-    }
-    const backgroundLuminance = (
-        0.2126 * luminanceOf(red)
-        + 0.7152 * luminanceOf(green)
-        + 0.0722 * luminanceOf(blue)
-    )
-    const darkTextLuminance = (
-        0.2126 * luminanceOf(23)
-        + 0.7152 * luminanceOf(43)
-        + 0.0722 * luminanceOf(77)
-    )
-    const whiteContrast = 1.05 / (backgroundLuminance + 0.05)
-    const darkContrast = (backgroundLuminance + 0.05) / (darkTextLuminance + 0.05)
-    return whiteContrast > darkContrast ? '#fff' : '#172b4d'
-}
+
 
 export function TaskLabels({
     labels = [],
