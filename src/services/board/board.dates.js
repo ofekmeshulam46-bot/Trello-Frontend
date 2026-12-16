@@ -1,4 +1,6 @@
 
+
+
 export function parseDate(value) {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(value || '')) return null
     const [year, month, day] = value.split('-').map(Number)
@@ -42,10 +44,23 @@ export function formatButtonDate(value, time, includeYear = false) {
 
 
 export function getDateStatus(dueDate, dueTime, isDone) {
+    const timeLeft = getDueDateDifference(dueDate, dueTime)
+    if (timeLeft === null) return null
+    if (isDone) return 'complete'
+
+    const DAY = 24 * 60 * 60 * 1000
+
+    if (timeLeft <= -DAY) return 'overdue-long'
+    if (timeLeft <= 0) return 'overdue'
+    if (timeLeft <= DAY) return 'due-soon'
+
+    return 'upcoming'
+}
+
+
+export function getDueDateDifference(dueDate, dueTime) {
     const due = parseDate(dueDate)
     if (!due) return null
-
-    if (isDone) return 'complete'
 
     if (dueTime) {
         const [hours, minutes] = dueTime.split(':').map(Number)
@@ -54,10 +69,5 @@ export function getDateStatus(dueDate, dueTime, isDone) {
         due.setHours(23, 59, 59, 999)
     }
 
-    const timeLeft = due.getTime() - Date.now()
-
-    if (timeLeft <= 0) return 'overdue'
-    if (timeLeft <= 24 * 60 * 60 * 1000) return 'due-soon'
-
-    return 'upcoming'
+    return due.getTime() - Date.now()
 }

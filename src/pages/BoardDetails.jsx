@@ -26,6 +26,7 @@ import { MenuLabelsEditIcon, XIcon } from "../assets/icons/BoardDetails/board-de
 import { BoardShare } from '../cmps/BoardShare.jsx'
 import { Loader } from "../cmps/Loader.jsx"
 import { BoardActivity } from '../cmps/BoardActivity.jsx'
+import { getDueDateDifference } from '../services/board/board.dates.js'
 
 export function BoardDetails() {
   const dispatch = useDispatch()
@@ -358,38 +359,29 @@ export function BoardDetails() {
   }
 
   function matchesDueDateOption(task, option) {
-    const now = new Date()
-
-    if (option === "none") {
+    if (option === 'none') {
       return !task.dueDate && !task.startDate
     }
 
-    if (!task.dueDate || task.isDone) {
-      return false
-    }
+    if (!task.dueDate || task.isDone) return false
 
-    const dueDate = new Date(task.dueDate)
-
-    if (Number.isNaN(dueDate.getTime())) {
-      return false
-    }
-
-    const difference = dueDate.getTime() - now.getTime()
+    const difference = getDueDateDifference(task.dueDate, task.dueTime)
+    if (difference === null) return false
 
     const oneDay = 24 * 60 * 60 * 1000
 
     switch (option) {
-      case "overdue":
-        return difference < 0
+      case 'overdue':
+        return difference <= 0
 
-      case "day":
-        return difference >= 0 && difference <= oneDay
+      case 'day':
+        return difference > 0 && difference <= oneDay
 
-      case "week":
-        return difference >= 0 && difference <= oneDay * 7
+      case 'week':
+        return difference > 0 && difference <= oneDay * 7
 
-      case "month":
-        return difference >= 0 && difference <= oneDay * 30
+      case 'month':
+        return difference > 0 && difference <= oneDay * 30
 
       default:
         return false
@@ -692,9 +684,9 @@ export function BoardDetails() {
                           ? "Edit label"
                           : "Labels"
                       : menuView === "activity"
-                      ? "Activity"
-                      : "Menu"}
-                  
+                        ? "Activity"
+                        : "Menu"}
+
                   </h2>
                   <button
                     type="button"

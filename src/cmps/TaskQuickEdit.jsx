@@ -568,6 +568,7 @@ export function TaskQuickEdit({
                             setIsOpen={setIsDatesOpen}
                             triggerRef={datesTriggerRef}
                             pickerOnly={true}
+                            isDone={currentTask.isDone}
                         />
 
                     )}

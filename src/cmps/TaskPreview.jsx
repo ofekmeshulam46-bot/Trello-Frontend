@@ -9,7 +9,8 @@ import { ChecklistIcon, ClockIcon, CommentIcon, AttachmentIcon } from "../assets
 import { TaskQuickEdit } from "./TaskQuickEdit.jsx"
 
 import { UserAvatar } from './UserAvatar.jsx'
-import {getLabelTextColor} from '../services/board/board.colors.js'
+import { getLabelTextColor } from '../services/board/board.colors.js'
+import { parseDate, getDateStatus, formatButtonDate } from '../services/board/board.dates.js'
 
 
 export function TaskPreview({ task, labels = [], boardId, groupId }) {
@@ -30,8 +31,9 @@ export function TaskPreview({ task, labels = [], boardId, groupId }) {
 
   const completedItems = checklistItems.filter((item) => item.isDone).length
 
-  const dueDate = task.dueDate ? new Date(task.dueDate) : null
-  const hasValidDueDate = dueDate && !Number.isNaN(dueDate.getTime())
+  const dueDate = parseDate(task.dueDate)
+  const hasValidDueDate = Boolean(dueDate)
+  const dateStatus = getDateStatus(task.dueDate, task.dueTime, task.isDone)
 
   // console.log(task.title, task.priority)
 
@@ -57,8 +59,8 @@ export function TaskPreview({ task, labels = [], boardId, groupId }) {
               key={label.id}
               style={label.color ? {
                 backgroundColor: label.color,
-              color: getLabelTextColor(label.color)
-             } : undefined}
+                color: getLabelTextColor(label.color)
+              } : undefined}
             >
               {label.title}
             </span>
@@ -78,8 +80,9 @@ export function TaskPreview({ task, labels = [], boardId, groupId }) {
           <footer className="task-meta">
 
             {hasValidDueDate && (
-              <span className="task-due-date">
-                {ClockIcon}{dueDate.toLocaleDateString()}
+              <span className={`task-due-date task-date-status ${dateStatus}`}>
+                {ClockIcon}
+                {formatButtonDate(task.dueDate)}
               </span>
             )}
 

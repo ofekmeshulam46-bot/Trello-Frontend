@@ -339,6 +339,7 @@ export function TaskDetails() {
                                         isOpen={isDatesOpen}
                                         setIsOpen={setIsDatesOpen}
                                         triggerRef={datesTriggerRef}
+                                        isDone={task.isDone}
                                     />
                                 )}
                                 <TaskChecklistAdd
@@ -403,6 +404,7 @@ export function TaskDetails() {
                                         isOpen={isDatesOpen}
                                         setIsOpen={setIsDatesOpen}
                                         triggerRef={datesTriggerRef}
+                                        isDone={task.isDone}
                                     />
                                 )}
                             </div>

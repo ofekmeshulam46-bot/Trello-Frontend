@@ -23,6 +23,7 @@ export function TaskDates({
     setIsOpen,
     triggerRef,
     pickerOnly = false,
+    isDone = false,
 }) {
 
     const [activeDateType, setActiveDateType] = useState('due')
@@ -39,10 +40,9 @@ export function TaskDates({
 
     const formattedDate = formatButtonDate(dueDate || startDate, dueDate ? dueTime : '', compact)
     const selectedDate = parseDate(activeDateType === 'start' ? draftStartDate : draftDueDate)
-    const due = parseDate(dueDate)
-    const today = new Date()
-    today.setHours(0, 0, 0, 0)
-    const isOverdue = Boolean(due && due < today)
+
+    const dateStatus = getDateStatus(dueDate, dueTime, isDone)
+
 
     useEffect(() => {
         if (!isOpen) return
@@ -108,7 +108,17 @@ export function TaskDates({
             >
                 {compact && <span className="task-due-date-icon" aria-hidden="true">{ClockIcon}</span>}
                 <span>{compact ? (formattedDate || 'Dates') : (formattedDate || 'Set due date')}</span>
-                {isOverdue && <span className="task-due-date-overdue">Overdue</span>}
+
+                {dateStatus && dateStatus !== 'upcoming' && (
+                    <span className={`task-date-status ${dateStatus}`}>
+                        {{
+                            overdue: 'Overdue',
+                            'overdue-long': 'Overdue',
+                            'due-soon': 'Due soon',
+                            complete: 'Complete'
+                        }[dateStatus]}
+                    </span>
+                )}
                 {!compact && <span className="task-due-date-chevron" aria-hidden="true">{ChevronDownIcon}</span>}
             </button>
         </>}

@@ -51,6 +51,7 @@
 @import "cmps/board/TaskAttachments.css";
 @import "cmps/board/TaskUpload.css";
 @import "cmps/board/TaskHeader.css";
+@import "cmps/board/TaskDateStatus.css";
 
 @import "media-query.css";
 
