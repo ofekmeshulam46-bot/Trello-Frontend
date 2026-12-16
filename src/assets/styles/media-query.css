@@ -59,16 +59,6 @@
   }
 }
 
-@media (min-width: 1452px) {
-  .home .home-main {
-    justify-items: start;
-  }
-
-  .home .home-content {
-    margin-inline-start: calc((100% - 780px - var(--board-sidebar-width)) / 2);
-  }
-}
-
 @media (max-width: 900px) {
   .board-sidebar-layout {
     --board-sidebar-width: 220px;
@@ -371,13 +361,11 @@
     display: none;
   }
 
-  .board-index.board-sidebar-layout,
-  .home.board-sidebar-layout {
+  .board-index.board-sidebar-layout {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .board-index > .board-sidebar,
-  .home > .board-sidebar {
+  .board-index > .board-sidebar {
     display: none;
   }
 

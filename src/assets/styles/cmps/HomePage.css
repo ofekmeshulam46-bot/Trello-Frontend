@@ -15,6 +15,7 @@
 
     & .home-content {
         width: min(1080px, 100%);
+        margin-inline: auto;
     }
 
     & h1 {

@@ -1,5 +1,4 @@
 import { Link } from "react-router-dom"
-import { BoardSidebar } from "../cmps/BoardSidebar.jsx"
 import { demoBoards } from "../services/board/board.demo.data.js"
 
 const featuredBoards = demoBoards
@@ -44,8 +43,7 @@ function HomeBoardToolbar() {
 
 export function HomePage() {
   return (
-    <section className="home board-sidebar-layout">
-      <BoardSidebar />
+    <section className="home">
       <main className="home-main">
         <div className="home-content">
           <h1>Welcome to our Trello workspace</h1>
@@ -57,11 +55,15 @@ export function HomePage() {
 
           <div className="home-feature-grid">
             <article className="home-feature">
-              <span className="home-feature-number">01</span>
-              <h2>Organize boards</h2>
+              <span className="home-feature-number">03</span>
+              <h2>Simple Rearrangement</h2>
               <p>
-                Create, edit, and star boards to keep your important projects
-                within reach.
+                Drag and drop lists and tasks to easily rearrange your
+                workspace.
+              </p>
+              <p>
+                Move tasks between lists, reorder lists, and organize your
+                projects just the way you like.
               </p>
             </article>
             <article className="home-feature">

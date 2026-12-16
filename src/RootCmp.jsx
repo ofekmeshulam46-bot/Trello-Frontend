@@ -18,11 +18,11 @@ import { BoardIndex } from "./pages/BoardIndex.jsx"
 import { BoardDetails } from "./pages/BoardDetails.jsx"
 import { TaskDetails } from "./pages/TaskDetails.jsx"
 
-
 export function RootCmp() {
   const { pathname } = useLocation()
   const isBoardPage = pathname.startsWith("/board/")
   const isBoardIndexPage = pathname === "/boards"
+  const isHomePage = pathname === "/"
 
   useEffect(() => {
     window.scrollTo(0, 0)
@@ -72,16 +72,15 @@ export function RootCmp() {
     <div
       className={`main-container${isBoardPage ? " board-page" : ""}${isBoardIndexPage ? " board-index-page" : ""}`}
     >
-      <AppHeader />
+      {!isHomePage && <AppHeader />}
       <UserMsg />
 
       <main className={isBoardPage ? "board-page-main" : ""}>
         <Routes>
-
           <Route path="board/:boardId" element={<BoardDetails />}>
-             <Route path="task/:taskId" element={<TaskDetails />} />
+            <Route path="task/:taskId" element={<TaskDetails />} />
           </Route>
-         
+
           <Route path="boards" element={<BoardIndex />} />
           <Route path="" element={<HomePage />} />
           <Route path="about" element={<AboutUs />}>
@@ -97,7 +96,6 @@ export function RootCmp() {
           <Route path="auth" element={<LoginSignup />}>
             <Route path="login" element={<Login />} />
             <Route path="signup" element={<Signup />} />
-
           </Route>
         </Routes>
       </main>
