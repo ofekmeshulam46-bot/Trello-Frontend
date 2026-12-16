@@ -30,6 +30,25 @@
   html {
     zoom: 1.2;
   }
+  .board-details {
+    & .board-menu-drawer {
+      position: fixed;
+      top: 48px;
+      right: 8px;
+      left: auto;
+      z-index: 1100;
+      width: clamp(280px, calc(100vw - 16px), 368px);
+      max-height: calc(var(--page-viewport-height, 100vh) - 64px);
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+      overflow-y: auto;
+      background: #ffffff;
+      color: #172b4d;
+      border-radius: 10px;
+      box-shadow: 0 8px 16px -4px #091e4240;
+    }
+  }
 
   .main-container {
     --page-viewport-height: 83.333333vh;
