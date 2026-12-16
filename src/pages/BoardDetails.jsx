@@ -659,7 +659,7 @@ export function BoardDetails() {
                 aria-label="Board menu"
               >
                 <div className="board-menu-header">
-                  {menuView === "labels" && (
+                  {menuView !== "main" && (
                     <button
                       type="button"
                       className="board-menu-back"
@@ -691,7 +691,10 @@ export function BoardDetails() {
                         : editingBoardLabelId
                           ? "Edit label"
                           : "Labels"
+                      : menuView === "activity"
+                      ? "Activity"
                       : "Menu"}
+                  
                   </h2>
                   <button
                     type="button"

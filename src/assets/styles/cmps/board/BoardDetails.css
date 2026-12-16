@@ -1758,6 +1758,38 @@
     text-align: center;
   }
 
+  & .board-activity-feed {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 12px 8px;
+}
+
+& .board-activity-entry {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: 14px;
+    line-height: 20px;
+}
+
+& .board-activity-entry > div {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+& .board-activity-entry p {
+    margin: 0;
+}
+
+& .board-activity-entry time {
+    display: block;
+    font-size: 12px;
+    color: #626f86;
+    margin-top: 4px;
+}
+
   & .board-menu-list {
     display: flex;
     flex-direction: column;
