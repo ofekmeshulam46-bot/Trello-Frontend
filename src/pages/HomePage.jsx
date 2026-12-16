@@ -53,53 +53,7 @@ export function HomePage() {
             track next steps, and keep everything clear in one place.
           </p>
 
-          <div className="home-feature-grid">
-            <article className="home-feature">
-              <span className="home-feature-number">03</span>
-              <h2>Simple Rearrangement</h2>
-              <p>
-                Drag and drop lists and tasks to easily rearrange your
-                workspace.
-              </p>
-              <p>
-                Move tasks between lists, reorder lists, and organize your
-                projects just the way you like.
-              </p>
-            </article>
-            <article className="home-feature">
-              <span className="home-feature-number">02</span>
-              <h2>Manage tasks</h2>
-              <p>
-                Break projects into lists and tasks with details that keep every
-                next step clear.
-              </p>
-            </article>
-            <article className="home-feature">
-              <span className="home-feature-number">03</span>
-              <h2>Simple Rearrangement</h2>
-              <p>
-                Drag and drop lists and tasks to easily rearrange your
-                workspace.
-                <p>
-                  Move tasks between lists, reorder lists, and organize your
-                  projects just the way you like.
-                </p>
-              </p>
-            </article>
-          </div>
-          <section className="home-about-section">
-            <div>
-              <p className="home-about-eyebrow">Meet the team</p>
-              <h2>About Us</h2>
-              <p>
-                Learn more about the team, our vision, and the ideas behind this
-                Trello-inspired workspace.
-              </p>
-            </div>
-            <Link className="home-about-link" to="/about">
-              Read about us
-            </Link>
-          </section>
+          
           <section className="home-explore-section" aria-label="Explore boards">
             <Link className="home-boards-link home-explore-link" to="/boards">
               Explore our boards
