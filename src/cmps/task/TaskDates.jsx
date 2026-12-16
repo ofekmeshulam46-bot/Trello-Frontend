@@ -3,6 +3,14 @@ import DatePicker from "react-datepicker"
 import { ChevronDownIcon, ClockIcon, CloseIcon } from "../../assets/icons/task-icons.jsx"
 import { usePopoverPosition } from '../../customHooks/usePopoverPosition'
 import { usePopoverDismiss } from '../../customHooks/usePopoverDismiss'
+import {
+    parseDate,
+    toDateValue,
+    toTimeValue,
+    formatInputDate,
+    formatButtonDate,
+    getDateStatus
+} from '../../services/board/board.dates.js'
 
 
 export function TaskDates({
@@ -42,8 +50,8 @@ export function TaskDates({
         setDraftStartDate(startDate)
         setDraftDueDate(dueDate)
         setDraftDueTime(dueTime || toTimeValue())
-   
-  
+
+
         setActiveDateType('due')
     }, [isOpen, startDate, dueDate, dueTime])
 
@@ -219,44 +227,3 @@ export function TaskDates({
 }
 
 
-
-function parseDate(value) {
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(value || '')) return null
-    const [year, month, day] = value.split('-').map(Number)
-    const date = new Date(year, month - 1, day)
-    return date.getFullYear() === year && date.getMonth() === month - 1 && date.getDate() === day
-        ? date
-        : null
-}
-
-function toDateValue(date) {
-    return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
-}
-
-function toTimeValue(date = new Date()) {
-    return `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`
-}
-
-function formatInputDate(value) {
-    const date = parseDate(value)
-    return date ? `${date.getMonth() + 1}/${date.getDate()}/${date.getFullYear()}` : ''
-}
-
-function formatButtonDate(value, time, includeYear = false) {
-    const date = parseDate(value)
-    if (!date) return ''
-
-    const dateOptions = { month: 'short', day: 'numeric' }
-    if (includeYear) dateOptions.year = 'numeric'
-    const dateLabel = date.toLocaleDateString([], dateOptions)
-    if (!time) return dateLabel
-
-    const [hours, minutes] = time.split(':').map(Number)
-    if (!Number.isInteger(hours) || !Number.isInteger(minutes) || hours < 0 || hours > 23 || minutes < 0 || minutes > 59) {
-        return dateLabel
-    }
-
-    date.setHours(hours, minutes)
-    const timeLabel = date.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })
-    return `${dateLabel}, ${timeLabel}`
-}
