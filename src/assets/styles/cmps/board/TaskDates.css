@@ -276,11 +276,6 @@
     cursor: pointer;
 }
 
-.task-date-reminder-note {
-    color: #626f86;
-    font-size: 11px;
-    line-height: 1.35;
-}
 
 .task-date-actions {
     display: flex;

@@ -563,8 +563,6 @@ export function TaskQuickEdit({
                             dueDate={currentTask.dueDate || ''}
                             startDate={currentTask.startDate || ''}
                             dueTime={currentTask.dueTime || ''}
-                            recurring={currentTask.recurring || 'never'}
-                            reminder={currentTask.reminder || '1d'}
                             onChange={onSaveFields}
                             isOpen={isDatesOpen}
                             setIsOpen={setIsDatesOpen}

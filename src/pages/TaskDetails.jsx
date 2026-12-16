@@ -335,8 +335,6 @@ export function TaskDetails() {
                                         dueDate={task.dueDate || ''}
                                         startDate={task.startDate || ''}
                                         dueTime={task.dueTime || ''}
-                                        recurring={task.recurring || 'never'}
-                                        reminder={task.reminder || '1d'}
                                         onChange={onSaveFields}
                                         isOpen={isDatesOpen}
                                         setIsOpen={setIsDatesOpen}
@@ -401,8 +399,6 @@ export function TaskDetails() {
                                         dueDate={task.dueDate || ''}
                                         startDate={task.startDate || ''}
                                         dueTime={task.dueTime || ''}
-                                        recurring={task.recurring || 'never'}
-                                        reminder={task.reminder || '1d'}
                                         onChange={onSaveFields}
                                         isOpen={isDatesOpen}
                                         setIsOpen={setIsDatesOpen}

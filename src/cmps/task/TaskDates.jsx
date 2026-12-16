@@ -9,8 +9,6 @@ export function TaskDates({
     dueDate = '',
     startDate = '',
     dueTime = '',
-    recurring = 'never',
-    reminder = '1d',
     onChange,
     compact = false,
     isOpen,
@@ -23,8 +21,8 @@ export function TaskDates({
     const [draftStartDate, setDraftStartDate] = useState(startDate)
     const [draftDueDate, setDraftDueDate] = useState(dueDate)
     const [draftDueTime, setDraftDueTime] = useState(dueTime)
-    const [draftRecurring, setDraftRecurring] = useState(recurring)
-    const [draftReminder, setDraftReminder] = useState(reminder)
+
+
     const pickerRef = usePopoverDismiss(isOpen, () => setIsOpen(false), triggerRef)
 
 
@@ -44,10 +42,10 @@ export function TaskDates({
         setDraftStartDate(startDate)
         setDraftDueDate(dueDate)
         setDraftDueTime(dueTime || toTimeValue())
-        setDraftRecurring(recurring || 'never')
-        setDraftReminder(reminder || '1d')
+   
+  
         setActiveDateType('due')
-    }, [isOpen, startDate, dueDate, dueTime, recurring, reminder])
+    }, [isOpen, startDate, dueDate, dueTime])
 
 
     function onTogglePicker(ev) {
@@ -72,8 +70,6 @@ export function TaskDates({
             dueDate: draftDueDate,
             startDate: draftStartDate,
             dueTime: draftDueDate ? draftDueTime : '',
-            recurring: draftRecurring,
-            reminder: draftDueDate ? draftReminder : '',
         })
         if (wasSaved !== false) setIsOpen(false)
     }
@@ -83,8 +79,6 @@ export function TaskDates({
             dueDate: '',
             startDate: '',
             dueTime: '',
-            recurring: 'never',
-            reminder: '',
         })
         if (wasSaved !== false) setIsOpen(false)
     }
@@ -207,37 +201,6 @@ export function TaskDates({
                         </div>
                     </div>
 
-                    <label className="task-date-setting">
-                        <span className="task-date-setting-title">Recurring</span>
-                        <select value={draftRecurring} onChange={ev => setDraftRecurring(ev.target.value)}>
-                            <option value="never">Never</option>
-                            <option value="daily">Daily</option>
-                            <option value="weekly">Weekly</option>
-                            <option value="monthly">Monthly</option>
-                            <option value="yearly">Yearly</option>
-                        </select>
-                    </label>
-
-                    <label className="task-date-setting">
-                        <span className="task-date-setting-title">Set due date reminder</span>
-                        <select
-                            value={draftReminder}
-                            disabled={!draftDueDate}
-                            onChange={ev => setDraftReminder(ev.target.value)}
-                        >
-                            <option value="">None</option>
-                            <option value="at-due">At time of due date</option>
-                            <option value="5m">5 minutes before</option>
-                            <option value="10m">10 minutes before</option>
-                            <option value="1h">1 hour before</option>
-                            <option value="1d">1 Day before</option>
-                            <option value="2d">2 Days before</option>
-                            <option value="1w">1 Week before</option>
-                        </select>
-                        <span className="task-date-reminder-note">
-                            Reminders will be sent to all members and watchers of this card.
-                        </span>
-                    </label>
                 </div>
                 <div className="task-date-actions">
                     <button className="task-date-save" type="button" onClick={onSaveDates}>Save</button>
