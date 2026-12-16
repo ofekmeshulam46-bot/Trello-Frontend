@@ -24,6 +24,25 @@ export function createTaskActivity(txt, group, task) {
     }
 }
 
+export function createGroupActivity(txt, group) {
+    const user = userService.getLoggedinUser()
+
+    return {
+        id: makeId(),
+        txt,
+        createdAt: Date.now(),
+        byMember: {
+            _id: user?._id || '',
+            fullname: user?.fullname || 'Guest',
+            imgUrl: user?.imgUrl || ''
+        },
+        group: {
+            id: group.id,
+            title: group.title
+        }
+    }
+}
+
 export function getTaskActivity(group, task, changes, members = [], labels = []) {
     const rules = {
         title: (prev, next) =>

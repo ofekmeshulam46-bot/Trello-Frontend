@@ -2,7 +2,7 @@ import { makeId } from '../../services/util.service.js'
 import { boardService } from '../../services/board/index.js'
 import { store } from '../store'
 import { reorderGroups, reorderTasks, moveTaskBetweenGroups } from '../../services/board/board.drag-and-drop.js'
-import { createTaskActivity } from '../../services/board/board.activity.js'
+import { createTaskActivity, createGroupActivity } from '../../services/board/board.activity.js'
 
 import {
     ADD_BOARD,
@@ -40,6 +40,10 @@ export async function updateGroup(boardId, groupId, newTitle) {
         const board = await boardService.getById(boardId)
         if (!board) throw new Error('Board not found')
 
+        const group = board.groups.find(group => group.id === groupId)
+        if (!group) throw new Error('Group not found')
+        if (group.title === title) return board
+
         const updatedGroups = board.groups.map(group =>
             group.id === groupId
                 ? { ...group, title }
@@ -51,7 +55,11 @@ export async function updateGroup(boardId, groupId, newTitle) {
             groups: updatedGroups
         }
 
-        const savedBoard = await boardService.save(updatedBoard)
+        const activity = createGroupActivity(
+            `renamed list "${group.title}" to "${title}"`,
+            { ...group, title }
+        )
+        const savedBoard = await boardService.save(updatedBoard, activity)
         store.dispatch(getCmdSetBoard(savedBoard))
 
         return savedBoard
@@ -142,7 +150,7 @@ export async function addActivity(boardId, activity) {
 
 export async function addBoardMember(boardId, user) {
     try {
-        const savedBoard = await boardService.addBoardMember(boardId,user)
+        const savedBoard = await boardService.addBoardMember(boardId, user)
         store.dispatch(getCmdSetBoard(savedBoard))
         return savedBoard
     } catch (err) {
@@ -172,7 +180,7 @@ export async function addTask(boardId, groupId, taskTitle) {
         if (!board) throw new Error('Board not found')
 
         const group = board.groups.find(group => group.id === groupId)
-        if(!group) throw new Error('Gtoup not found')
+        if (!group) throw new Error('Gtoup not found')
 
         const newTask = {
             id: makeId(),
@@ -255,7 +263,9 @@ export async function addGroup(boardId, groupTitle) {
             ...board,
             groups: [...(board.groups || []), group]
         }
-        const savedBoard = await boardService.save(updatedBoard)
+
+        const activity = createGroupActivity(`created list "${group.title}"`, group)
+        const savedBoard = await boardService.save(updatedBoard, activity)
         store.dispatch(getCmdSetBoard(savedBoard))
 
         return savedBoard
