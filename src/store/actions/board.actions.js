@@ -224,8 +224,13 @@ export async function addTask(boardId, groupId, taskTitle) {
 export async function removeTask(boardId, groupId, taskId) {
     try {
         const board = await boardService.getById(boardId)
-
         if (!board) throw new Error('Board not found')
+
+        const group = board.groups.find(group => group.id === groupId)
+        if (!group) throw new Error('Group not found')
+
+        const task = group.tasks.find(task => task.id === taskId)
+        if (!task) throw new Error('Task not found')
 
         const updatedGroups = board.groups.map(group => {
             if (group.id !== groupId) return group
@@ -241,7 +246,12 @@ export async function removeTask(boardId, groupId, taskId) {
             groups: updatedGroups
         }
 
-        const savedBoard = await boardService.save(updatedBoard)
+        const activity = createTaskActivity(
+            `deleted card "${task.title}"`,
+            group,
+            task
+        )
+        const savedBoard = await boardService.save(updatedBoard, activity)
 
         store.dispatch(getCmdSetBoard(savedBoard))
 
@@ -279,6 +289,9 @@ export async function addGroup(boardId, groupTitle) {
 export async function removeGroup(boardId, groupId) {
     try {
         const board = await boardService.getById(boardId)
+        const group = board.groups.find(group => group.id === groupId)
+        if (!group) throw new Error('Group not found')
+
         const updatedGroups = board.groups.filter(group => group.id !== groupId)
 
         const updatedBoard = {
@@ -286,7 +299,11 @@ export async function removeGroup(boardId, groupId) {
             groups: updatedGroups
         }
 
-        const savedBoard = await boardService.save(updatedBoard)
+        const activity = createGroupActivity(
+            `deleted list "${group.title}"`,
+            group
+        )
+        const savedBoard = await boardService.save(updatedBoard, activity)
         store.dispatch(getCmdSetBoard(savedBoard))
 
         return savedBoard
