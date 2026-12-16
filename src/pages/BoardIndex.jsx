@@ -176,7 +176,7 @@ export function BoardIndex() {
           <section className="board-section workspace-boards-section">
             <div className="workspace-header">
               <span className="workspace-logo" aria-hidden="true">T</span>
-              <h3 className="workspace-name">Trello Workspace</h3>
+              <h3 className="workspace-name">Boardly Workspace</h3>
             </div>
             <BoardList
               boards={boards}

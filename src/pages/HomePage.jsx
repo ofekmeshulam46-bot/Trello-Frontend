@@ -46,9 +46,9 @@ export function HomePage() {
     <section className="home">
       <main className="home-main">
         <div className="home-content">
-          <h1>Welcome to our Trello workspace</h1>
+          <h1>Welcome to our Boardly workspace</h1>
           <p className="home-introduction">
-            This Trello-inspired workspace brings work, hobbies, and personal
+            This Boardly-inspired workspace brings work, hobbies, and personal
             projects together. Organize ideas into boards, lists, and tasks,
             track next steps, and keep everything clear in one place.
           </p>
@@ -100,7 +100,7 @@ export function HomePage() {
                       <span>Home</span>
                       <strong>Workspaces</strong>
                       <span className="home-shot-sidebar-workspace">
-                        T&nbsp; Trello Workspace
+                        T&nbsp; Boardly Workspace
                       </span>
                     </aside>
                     <div className="home-shot-board-list">
@@ -124,7 +124,7 @@ export function HomePage() {
                         </span>
                         <div className="home-shot-workspace-heading">
                           <span>T</span>
-                          <strong>Trello Workspace</strong>
+                          <strong>Boardly Workspace</strong>
                         </div>
                         <div className="home-shot-board-cards">
                           {featuredBoards.slice(0, 1).map((board) => (

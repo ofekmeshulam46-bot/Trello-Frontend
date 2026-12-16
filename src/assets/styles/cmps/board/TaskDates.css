@@ -101,7 +101,7 @@
     background: #f1f2f4;
 }
 
-.task-trello-calendar.react-datepicker {
+.task-boardly-calendar.react-datepicker {
     display: block;
     width: 100%;
     border: 0;
@@ -111,12 +111,12 @@
     font: inherit;
 }
 
-.task-trello-calendar .react-datepicker__month-container {
+.task-boardly-calendar .react-datepicker__month-container {
     float: none;
     width: 100%;
 }
 
-.task-trello-calendar .react-datepicker__header {
+.task-boardly-calendar .react-datepicker__header {
     border-bottom: 0;
     background: #fff;
     padding: 0;
@@ -153,13 +153,13 @@
     line-height: 1;
 }
 
-.task-trello-calendar .react-datepicker__day-names,
-.task-trello-calendar .react-datepicker__week {
+.task-boardly-calendar .react-datepicker__day-names,
+.task-boardly-calendar .react-datepicker__week {
     display: flex;
 }
 
-.task-trello-calendar .react-datepicker__day-name,
-.task-trello-calendar .react-datepicker__day {
+.task-boardly-calendar .react-datepicker__day-name,
+.task-boardly-calendar .react-datepicker__day {
     width: calc(100% / 7);
     height: 28px;
     flex: 1;
@@ -167,30 +167,30 @@
     line-height: 28px;
 }
 
-.task-trello-calendar .react-datepicker__day-name {
+.task-boardly-calendar .react-datepicker__day-name {
     color: #626f86;
     font-size: 11px;
     font-weight: 600;
 }
 
-.task-trello-calendar .react-datepicker__day {
+.task-boardly-calendar .react-datepicker__day {
     border-radius: 4px;
     color: #172b4d;
     font-size: 12px;
 }
 
-.task-trello-calendar .react-datepicker__day:hover {
+.task-boardly-calendar .react-datepicker__day:hover {
     border-radius: 4px;
     background: #f1f2f4;
 }
 
-.task-trello-calendar .react-datepicker__day--selected,
-.task-trello-calendar .react-datepicker__day--keyboard-selected {
+.task-boardly-calendar .react-datepicker__day--selected,
+.task-boardly-calendar .react-datepicker__day--keyboard-selected {
     background: #e9f2ff;
     color: #0c66e4;
 }
 
-.task-trello-calendar .react-datepicker__day--outside-month {
+.task-boardly-calendar .react-datepicker__day--outside-month {
     color: #8993a4;
 }
 

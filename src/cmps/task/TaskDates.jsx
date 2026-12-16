@@ -134,7 +134,7 @@ export function TaskDates({
                     </button>
                 </header>
                 <DatePicker
-                    calendarClassName="task-trello-calendar"
+                    calendarClassName="task-boardly-calendar"
                     selected={selectedDate}
                     inline
                     fixedHeight

@@ -34,7 +34,7 @@ export function BoardSidebar() {
         <h4>Workspaces</h4>
         <div className="sidebar-workspace">
           <span className="sidebar-workspace-logo">T</span>
-          <span>Trello Workspace</span>
+          <span>Boardly Workspace</span>
         </div>
       </div>
     </aside>

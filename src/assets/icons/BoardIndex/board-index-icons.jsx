@@ -1,5 +1,5 @@
-export const TrelloIcon = (
-    <svg className="sidebar-trello-icon" viewBox="0 0 24 24" aria-hidden="true">
+export const BoardlyIcon = (
+    <svg className="sidebar-boardly-icon" viewBox="0 0 24 24" aria-hidden="true">
         <rect x="3" y="3" width="18" height="18" rx="2" />
         <rect x="6" y="6" width="4" height="12" rx="1" />
         <rect x="14" y="6" width="4" height="8" rx="1" />
