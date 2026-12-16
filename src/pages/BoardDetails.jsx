@@ -25,6 +25,7 @@ import { ChevronLeftIcon } from "../assets/icons/main-icons/main-icons.jsx"
 import { MenuLabelsEditIcon, XIcon } from "../assets/icons/BoardDetails/board-details-icons.jsx"
 import { BoardShare } from '../cmps/BoardShare.jsx'
 import { Loader } from "../cmps/Loader.jsx"
+import { BoardActivity } from '../cmps/BoardActivity.jsx'
 
 export function BoardDetails() {
   const dispatch = useDispatch()
@@ -200,7 +201,7 @@ export function BoardDetails() {
 
   const currentUserId = userService.getLoggedinUser()?._id
 
-  if (!board) return <Loader/>
+  if (!board) return <Loader />
 
   const isStarred = Boolean(board.isStarred)
 
@@ -518,18 +519,18 @@ export function BoardDetails() {
             }}
           />
         ) : ( */}
-          <h1
-            onClick={() => {
-              //switches to editing mnode when we click the title
-              cancelTitleEditRef.current = false
-              setEditedTitle(board.title || "")
-              setIsEditingTitle(true)
-            }}
-            style={{ cursor: "pointer" }}
-            title="Click to edit board title"
-          >
-            {board.title || "Untitled board"}
-          </h1>
+        <h1
+          onClick={() => {
+            //switches to editing mnode when we click the title
+            cancelTitleEditRef.current = false
+            setEditedTitle(board.title || "")
+            setIsEditingTitle(true)
+          }}
+          style={{ cursor: "pointer" }}
+          title="Click to edit board title"
+        >
+          {board.title || "Untitled board"}
+        </h1>
         {/* )} */}
         <div className="board-toolbar-actions" aria-label="Board actions">
           <span className="board-members">
@@ -819,7 +820,8 @@ export function BoardDetails() {
                         <span>Labels</span>
                       </button>
 
-                      <button type="button" className="board-menu-item">
+                      <button type="button" className="board-menu-item"
+                        onClick={() => setMenuView("activity")}>
                         <span className="board-menu-icon" aria-hidden="true">
                           <svg
                             width="16"
@@ -839,6 +841,8 @@ export function BoardDetails() {
                         <span>Activity</span>
                       </button>
                     </>
+                  ) : menuView === "activity" ? (
+                    <BoardActivity activities={board.activities || []} />
                   ) : isCreatingBoardLabel || editingBoardLabelId ? (
                     <form
                       className="board-menu-label-form"
