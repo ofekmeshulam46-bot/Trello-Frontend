@@ -497,3 +497,120 @@
     font-size: 18px;
     font-weight: 500;
 }
+
+
+/* Isolate Share controls from board toolbar styles */
+
+.board-details .board-toolbar-actions
+.board-share-panel button.board-share-role {
+    display: inline-flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: space-between;
+    width: 98px;
+    min-width: 98px;
+    height: 32px;
+    padding: 0 10px;
+    gap: 8px;
+    border: 1px solid var(--board-border);
+    border-radius: 5px;
+    background: transparent;
+    white-space: nowrap;
+}
+
+.board-details .board-toolbar-actions
+.board-share-panel button.board-share-search-result {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    flex-shrink: 0;
+    width: 100%;
+    height: auto;
+    min-height: 48px;
+    padding: 8px;
+    gap: 10px;
+    text-align: left;
+    background: transparent;
+}
+
+.board-details .board-toolbar-actions
+.board-share-panel button.board-share-search-result:hover,
+.board-details .board-toolbar-actions
+.board-share-panel button.board-share-role:hover:not(:disabled) {
+    background: var(--board-hover);
+}
+
+.board-details .board-toolbar-actions
+.board-share-panel button.board-share-submit {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 40px;
+    min-width: 76px;
+    background: var(--board-blue);
+    color: var(--board-surface);
+}
+
+.board-details .board-toolbar-actions
+.board-share-panel button.board-share-submit:disabled {
+    background: var(--board-hover);
+    color: var(--board-muted-text);
+}
+
+.board-details .board-toolbar-actions
+.board-share-panel .board-share-role-menu button {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    height: auto;
+    min-height: 34px;
+    width: 100%;
+    padding: 8px 12px;
+    color: #c9372c;
+    white-space: nowrap;
+}
+
+.board-share-panel .board-share-chevron {
+    display: block;
+    width: 14px;
+    height: 14px;
+    flex-shrink: 0;
+}
+
+.board-details .board-toolbar-actions
+.board-share-panel button.board-share-search-result {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    height: auto !important;
+    min-height: 48px !important;
+    flex-shrink: 0;
+    gap: 10px;
+    text-align: left;
+}
+
+.board-details .board-toolbar-actions
+.board-share-panel button.board-share-role {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    border: 1px solid var(--board-border) !important;
+}
+
+.board-share-panel .board-share-search-result
+.board-share-user-info {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    flex: 1;
+    min-width: 0;
+}
+
+.board-share-panel .board-share-search-result > :first-child {
+    position: static;
+    flex-shrink: 0;
+}
