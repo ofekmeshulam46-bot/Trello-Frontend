@@ -9,28 +9,29 @@
   column-gap: 8px;
   border-block-end: 1px solid #ffffff30;
   background: #0c66c2;
+
   padding-inline: 12px;
   color: #fff;
   grid-column: 1 / -1;
 
   & .board-brand {
-    display: flex;
-    width: 120px;
-    height: 32px;
+    display: inline-flex;
+    width: auto;
+    height: 40px;
+    padding-inline: 26px;
     align-items: center;
     justify-self: start;
     text-decoration: none;
     border-radius: 4px;
-    overflow: hidden;
-
+    overflow: visible;
   }
 
   & .board-brand img {
-    width: 120px;
-    height: 32px;
+    display: block;
+    width: auto;
+    height: 28px;
     object-fit: contain;
   }
-
   &.board-page-header .board-brand:hover,
   &.board-page-header .board-brand:focus-visible {
     background: rgb(255 255 255 / 20%);
@@ -97,7 +98,8 @@
       color: var(--board-text);
 
       & .search-icon {
-        filter: invert(42%) sepia(12%) saturate(748%) hue-rotate(178deg) brightness(93%) contrast(87%);
+        filter: invert(42%) sepia(12%) saturate(748%) hue-rotate(178deg)
+          brightness(93%) contrast(87%);
       }
 
       & .search-text {
@@ -137,15 +139,12 @@
   }
 }
 
-
 @media (max-width: 1100px) {
-
   .app-header.board-page-header,
   .app-header.boards-page-header {
     grid-template-columns: auto minmax(0, 1fr) auto;
   }
 }
-
 
 .app-header .board-search {
   position: relative;
@@ -258,5 +257,5 @@
 }
 
 .app-header .mobile-app-menu {
-    display: none;
+  display: none;
 }
