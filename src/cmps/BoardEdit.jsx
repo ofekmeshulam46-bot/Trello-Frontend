@@ -28,10 +28,32 @@ export function BoardEdit({
   position = null,
   triggerRef = null,
 }) {
-  const [boardTitle, setBoardTitle] = useState(boardToEdit.title)
-  const [selectedBackground, setSelectedBackground] = useState(
-    boardToEdit.style?.backgroundImage || `url("${PHOTO_BACKGROUNDS[0]}")`,
+  function resolveBoardBackground(board) {
+    const raw =
+      board?.style?.backgroundImage ||
+      board?.style?.background ||
+      board?.style?.bg ||
+      board?.backgroundImage ||
+      board?.background ||
+      board?.bg ||
+      ""
+
+    if (!raw) return `url("${PHOTO_BACKGROUNDS[0]}")`
+    if (raw.startsWith("url(") || raw.startsWith("linear-gradient(")) {
+      return raw
+    }
+    return `url("${raw}")`
+  }
+
+  const [boardTitle, setBoardTitle] = useState(boardToEdit.title || "")
+  const [selectedBackground, setSelectedBackground] = useState(() =>
+    resolveBoardBackground(boardToEdit),
   )
+
+  useEffect(() => {
+    setBoardTitle(boardToEdit.title || "")
+    setSelectedBackground(resolveBoardBackground(boardToEdit))
+  }, [boardToEdit])
   const isCreate = isCreateModal || !boardToEdit._id
   const isTitleValid = boardTitle.trim().length > 0
 
@@ -116,140 +138,139 @@ export function BoardEdit({
           </button>
         </header>
 
+        <div className="board-preview-container">
+          <div
+            className={`board-preview ${getPreviewClass()}`}
+            style={{ backgroundImage: selectedBackground }}
+            aria-label="Board background preview"
+          >
+            <svg
+              width="186"
+              height="103"
+              viewBox="0 0 186 103"
+              fill="none"
+              aria-hidden="true"
+            >
+              <rect
+                x="6"
+                y="6"
+                width="54"
+                height="91"
+                rx="3"
+                fill="white"
+                fillOpacity="0.9"
+              />
+              <rect
+                x="12"
+                y="13"
+                width="32"
+                height="5"
+                rx="2.5"
+                fill="#DFE1E6"
+              />
+              <rect
+                x="12"
+                y="23"
+                width="42"
+                height="18"
+                rx="2"
+                fill="#F1F2F4"
+              />
+              <rect
+                x="12"
+                y="45"
+                width="42"
+                height="24"
+                rx="2"
+                fill="#F1F2F4"
+              />
+              <rect
+                x="12"
+                y="73"
+                width="42"
+                height="16"
+                rx="2"
+                fill="#F1F2F4"
+              />
+              <rect
+                x="66"
+                y="6"
+                width="54"
+                height="68"
+                rx="3"
+                fill="white"
+                fillOpacity="0.9"
+              />
+              <rect
+                x="72"
+                y="13"
+                width="28"
+                height="5"
+                rx="2.5"
+                fill="#DFE1E6"
+              />
+              <rect
+                x="72"
+                y="23"
+                width="42"
+                height="22"
+                rx="2"
+                fill="#F1F2F4"
+              />
+              <rect
+                x="72"
+                y="49"
+                width="42"
+                height="17"
+                rx="2"
+                fill="#F1F2F4"
+              />
+              <rect
+                x="126"
+                y="6"
+                width="54"
+                height="82"
+                rx="3"
+                fill="white"
+                fillOpacity="0.9"
+              />
+              <rect
+                x="132"
+                y="13"
+                width="35"
+                height="5"
+                rx="2.5"
+                fill="#DFE1E6"
+              />
+              <rect
+                x="132"
+                y="23"
+                width="42"
+                height="16"
+                rx="2"
+                fill="#F1F2F4"
+              />
+              <rect
+                x="132"
+                y="43"
+                width="42"
+                height="16"
+                rx="2"
+                fill="#F1F2F4"
+              />
+              <rect
+                x="132"
+                y="63"
+                width="42"
+                height="17"
+                rx="2"
+                fill="#F1F2F4"
+              />
+            </svg>
+          </div>
+        </div>
         {isCreate && (
           <>
-            <div className="board-preview-container">
-              <div
-                className={`board-preview ${getPreviewClass()}`}
-                style={{ backgroundImage: selectedBackground }}
-                aria-label="Board background preview"
-              >
-                <svg
-                  width="186"
-                  height="103"
-                  viewBox="0 0 186 103"
-                  fill="none"
-                  aria-hidden="true"
-                >
-                  <rect
-                    x="6"
-                    y="6"
-                    width="54"
-                    height="91"
-                    rx="3"
-                    fill="white"
-                    fillOpacity="0.9"
-                  />
-                  <rect
-                    x="12"
-                    y="13"
-                    width="32"
-                    height="5"
-                    rx="2.5"
-                    fill="#DFE1E6"
-                  />
-                  <rect
-                    x="12"
-                    y="23"
-                    width="42"
-                    height="18"
-                    rx="2"
-                    fill="#F1F2F4"
-                  />
-                  <rect
-                    x="12"
-                    y="45"
-                    width="42"
-                    height="24"
-                    rx="2"
-                    fill="#F1F2F4"
-                  />
-                  <rect
-                    x="12"
-                    y="73"
-                    width="42"
-                    height="16"
-                    rx="2"
-                    fill="#F1F2F4"
-                  />
-                  <rect
-                    x="66"
-                    y="6"
-                    width="54"
-                    height="68"
-                    rx="3"
-                    fill="white"
-                    fillOpacity="0.9"
-                  />
-                  <rect
-                    x="72"
-                    y="13"
-                    width="28"
-                    height="5"
-                    rx="2.5"
-                    fill="#DFE1E6"
-                  />
-                  <rect
-                    x="72"
-                    y="23"
-                    width="42"
-                    height="22"
-                    rx="2"
-                    fill="#F1F2F4"
-                  />
-                  <rect
-                    x="72"
-                    y="49"
-                    width="42"
-                    height="17"
-                    rx="2"
-                    fill="#F1F2F4"
-                  />
-                  <rect
-                    x="126"
-                    y="6"
-                    width="54"
-                    height="82"
-                    rx="3"
-                    fill="white"
-                    fillOpacity="0.9"
-                  />
-                  <rect
-                    x="132"
-                    y="13"
-                    width="35"
-                    height="5"
-                    rx="2.5"
-                    fill="#DFE1E6"
-                  />
-                  <rect
-                    x="132"
-                    y="23"
-                    width="42"
-                    height="16"
-                    rx="2"
-                    fill="#F1F2F4"
-                  />
-                  <rect
-                    x="132"
-                    y="43"
-                    width="42"
-                    height="16"
-                    rx="2"
-                    fill="#F1F2F4"
-                  />
-                  <rect
-                    x="132"
-                    y="63"
-                    width="42"
-                    height="17"
-                    rx="2"
-                    fill="#F1F2F4"
-                  />
-                </svg>
-              </div>
-            </div>
-
             <div className="form-group">
               <span className="form-label">Background</span>
               <div className="bg-grid-photos" aria-label="Photo backgrounds">
