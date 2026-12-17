@@ -29,9 +29,10 @@ import {
   MenuLabelsEditIcon,
   XIcon,
 } from "../assets/icons/BoardDetails/board-details-icons.jsx"
-import { BoardShare } from "../cmps/BoardShare.jsx"
 import { Loader } from "../cmps/Loader.jsx"
+import { BoardShare } from "../cmps/BoardShare.jsx"
 import { BoardActivity } from "../cmps/BoardActivity.jsx"
+import { BoardBackgroundPicker } from "../cmps/BoardBackgroundPicker.jsx"
 import { getDueDateDifference } from "../services/board/board.dates.js"
 
 export function BoardDetails() {
@@ -44,7 +45,8 @@ export function BoardDetails() {
   const [isShareOpen, setIsShareOpen] = useState(false)
   const [isMenuOpen, setIsMenuOpen] = useState(false)
   const [isStarSaving, setIsStarSaving] = useState(false)
-  const [menuView, setMenuView] = useState("main") // 'main' | 'labels'
+  const [menuView, setMenuView] = useState("main") // 'main' | 'labels' | 'background'  | 'activity' | 'remove-board'
+  const [bgSubView, setBgSubView] = useState(null) // null | 'photos' | 'colors'
   const [isCreatingBoardLabel, setIsCreatingBoardLabel] = useState(false)
   const [editingBoardLabelId, setEditingBoardLabelId] = useState(null)
   const [boardLabelSearch, setBoardLabelSearch] = useState("")
@@ -69,6 +71,7 @@ export function BoardDetails() {
     setIsMenuOpen(false)
     setIsConfirmingDeleteBoard(false)
     setMenuView("main")
+    setBgSubView(null)
     setIsCreatingBoardLabel(false)
     setEditingBoardLabelId(null)
     setBoardLabelSearch("")
@@ -228,6 +231,21 @@ export function BoardDetails() {
       console.error("Failed to update starred status:", err)
     } finally {
       setIsStarSaving(false)
+    }
+  }
+
+  async function onSelectBackground(nextBackground) {
+    if (!board?._id) return
+    try {
+      await saveBoard({
+        ...board,
+        style: {
+          ...(board.style || {}),
+          backgroundImage: nextBackground,
+        },
+      })
+    } catch (err) {
+      console.error("Failed to update board background:", err)
     }
   }
 
@@ -684,12 +702,19 @@ export function BoardDetails() {
                       type="button"
                       className="board-menu-back"
                       aria-label={
-                        isCreatingBoardLabel || editingBoardLabelId
-                          ? "Back to labels"
-                          : "Back to menu"
+                        menuView === "background" && bgSubView
+                          ? "Back to background"
+                          : isCreatingBoardLabel || editingBoardLabelId
+                            ? "Back to labels"
+                            : "Back to menu"
                       }
                       onClick={() => {
-                        if (isCreatingBoardLabel || editingBoardLabelId) {
+                        if (menuView === "background" && bgSubView) {
+                          setBgSubView(null)
+                        } else if (
+                          isCreatingBoardLabel ||
+                          editingBoardLabelId
+                        ) {
                           setIsCreatingBoardLabel(false)
                           setEditingBoardLabelId(null)
                           setBoardLabelTitle("")
@@ -697,6 +722,7 @@ export function BoardDetails() {
                           setBoardLabelError("")
                         } else {
                           setMenuView("main")
+                          setBgSubView(null)
                           setBoardLabelError("")
                         }
                       }}
@@ -704,17 +730,25 @@ export function BoardDetails() {
                       {ChevronLeftIcon}
                     </button>
                   )}
+
                   <h2>
-                    {menuView === "labels"
-                      ? isCreatingBoardLabel
-                        ? "Create label"
-                        : editingBoardLabelId
-                          ? "Edit label"
-                          : "Labels"
-                      : menuView === "activity"
-                        ? "Activity"
-                        : "Menu"}
+                    {menuView === "background"
+                      ? bgSubView === "photos"
+                        ? "Photos"
+                        : bgSubView === "colors"
+                          ? "Colors"
+                          : "Change background"
+                      : menuView === "labels"
+                        ? isCreatingBoardLabel
+                          ? "Create label"
+                          : editingBoardLabelId
+                            ? "Edit label"
+                            : "Labels"
+                        : menuView === "activity"
+                          ? "Activity"
+                          : "Menu"}
                   </h2>
+
                   <button
                     type="button"
                     className="board-menu-close"
@@ -801,7 +835,14 @@ export function BoardDetails() {
 
                       <hr className="board-menu-divider" />
 
-                      <button type="button" className="board-menu-item">
+                      <button
+                        type="button"
+                        className="board-menu-item"
+                        onClick={() => {
+                          setMenuView("background")
+                          setBgSubView(null)
+                        }}
+                      >
                         <span className="board-menu-icon" aria-hidden="true">
                           <span className="board-menu-bg-swatch" />
                         </span>
@@ -912,6 +953,13 @@ export function BoardDetails() {
                         </section>
                       )}
                     </>
+                  ) : menuView === "background" ? (
+                    <BoardBackgroundPicker
+                      subView={bgSubView}
+                      onSelectSubView={setBgSubView}
+                      currentBackground={backgroundImage}
+                      onSelectBackground={onSelectBackground}
+                    />
                   ) : menuView === "activity" ? (
                     <BoardActivity activities={board.activities || []} />
                   ) : isCreatingBoardLabel || editingBoardLabelId ? (
