@@ -241,13 +241,6 @@
     transform: scale(1.2);
   }
 
-  & .board-edit:hover .board-edit-pen,
-  & .board-edit:focus-visible .board-edit-pen,
-  & .board-edit:hover .board-edit-circle,
-  & .board-edit:focus-visible .board-edit-circle {
-    transform: translate(-50%, -50%) scale(1.1);
-  }
-
   & .board-remove:hover,
   & .board-remove:focus-visible {
     transform: scale(1.1);
@@ -332,51 +325,43 @@
     overflow: visible;
     background: transparent;
   }
-
   & .board-edit {
     position: absolute;
     top: 0;
     right: 34px;
     z-index: 5;
     display: none;
-    width: 33px;
-    height: 33px;
+    width: 32px;
+    height: 32px;
     place-items: center;
     border: 0;
     padding: 0;
     margin: 0;
     background: transparent;
-    color: var(--board-text);
+    color: #fff;
     cursor: pointer;
   }
 
-  & .board-edit-icon {
-    position: relative;
-    display: block;
-    width: 25px;
-    height: 25px;
-  }
-
-  & .board-edit-circle,
-  & .board-edit-pen {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    display: block;
-    transform: translate(-50%, -50%);
+  & .board-edit-box {
+    display: grid;
+    width: 26px;
+    height: 26px;
+    place-items: center;
+    border-radius: 3px;
+    background: rgba(9, 30, 66, 0.42);
     transition: transform 0.16s ease;
   }
 
-  & .board-edit-circle {
-    width: 25px;
-    height: 25px;
-    filter: drop-shadow(0 0 1px rgba(0, 0, 0, 0.28));
+  & .board-edit-box > svg {
+    width: 20px;
+    height: 20px;
+    display: block;
+    color: #fff;
   }
 
-  & .board-edit-pen {
-    width: 19px;
-    height: 19px;
-    opacity: 0.65;
+  & .board-edit:hover .board-edit-box,
+  & .board-edit:focus-visible .board-edit-box {
+    transform: scale(1.15);
   }
 
   & .board-card:hover > .board-edit,
