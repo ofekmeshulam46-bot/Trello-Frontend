@@ -1,16 +1,19 @@
 import { useEffect, useState, useRef } from "react"
 import { useDispatch, useSelector } from "react-redux"
 import { useParams } from "react-router"
+import { useNavigate } from "react-router-dom"
 import {
   getCmdSetBoard,
   loadBoard,
   saveBoard,
   addBoardMember,
   removeBoardMember,
+  removeBoard,
 } from "../store/actions/board.actions"
 import { GroupList } from "../cmps/GroupList"
 import { Outlet } from "react-router-dom"
 import { StarIcon } from "../assets/icons/main-icons/star-icon.jsx"
+import { TrashIcon } from "../assets/icons/task-icons.jsx"
 import {
   SOCKET_EVENT_REVIEW_ADDED,
   socketService,
@@ -20,16 +23,21 @@ import { BoardFilter } from "../cmps/BoardFilter.jsx"
 import { userService } from "../services/user"
 import { UserAvatar } from "../cmps/UserAvatar.jsx"
 import { LABEL_COLORS } from "../cmps/task/TaskLabels.jsx"
-import { getLabelTextColor } from '../services/board/board.colors.js'
+import { getLabelTextColor } from "../services/board/board.colors.js"
 import { ChevronLeftIcon } from "../assets/icons/main-icons/main-icons.jsx"
-import { MenuLabelsEditIcon, XIcon } from "../assets/icons/BoardDetails/board-details-icons.jsx"
-import { BoardShare } from '../cmps/BoardShare.jsx'
+import {
+  MenuLabelsEditIcon,
+  XIcon,
+} from "../assets/icons/BoardDetails/board-details-icons.jsx"
+import { BoardShare } from "../cmps/BoardShare.jsx"
 import { Loader } from "../cmps/Loader.jsx"
-import { BoardActivity } from '../cmps/BoardActivity.jsx'
-import { getDueDateDifference } from '../services/board/board.dates.js'
+import { BoardActivity } from "../cmps/BoardActivity.jsx"
+import { getDueDateDifference } from "../services/board/board.dates.js"
 
 export function BoardDetails() {
   const dispatch = useDispatch()
+  const navigate = useNavigate()
+  const [isDeletingBoard, setIsDeletingBoard] = useState(false)
 
   const [isEditingTitle, setIsEditingTitle] = useState(false)
   const [editedTitle, setEditedTitle] = useState("")
@@ -55,9 +63,11 @@ export function BoardDetails() {
     matchMode: "any",
   })
   const filterRef = useRef(null)
+  const [isConfirmingDeleteBoard, setIsConfirmingDeleteBoard] = useState(false)
 
   function closeBoardMenu() {
     setIsMenuOpen(false)
+    setIsConfirmingDeleteBoard(false)
     setMenuView("main")
     setIsCreatingBoardLabel(false)
     setEditingBoardLabelId(null)
@@ -287,10 +297,10 @@ export function BoardDetails() {
     const nextLabels = existingLabels.map((label) =>
       label.id === labelId
         ? {
-          ...label,
-          title: cleanTitle,
-          color: color || undefined,
-        }
+            ...label,
+            title: cleanTitle,
+            color: color || undefined,
+          }
         : label,
     )
 
@@ -329,7 +339,6 @@ export function BoardDetails() {
     }
   }
 
-
   async function onAddBoardMember(user) {
     await addBoardMember(boardId, user)
   }
@@ -359,7 +368,7 @@ export function BoardDetails() {
   }
 
   function matchesDueDateOption(task, option) {
-    if (option === 'none') {
+    if (option === "none") {
       return !task.dueDate && !task.startDate
     }
 
@@ -371,16 +380,16 @@ export function BoardDetails() {
     const oneDay = 24 * 60 * 60 * 1000
 
     switch (option) {
-      case 'overdue':
+      case "overdue":
         return difference <= 0
 
-      case 'day':
+      case "day":
         return difference > 0 && difference <= oneDay
 
-      case 'week':
+      case "week":
         return difference > 0 && difference <= oneDay * 7
 
-      case 'month':
+      case "month":
         return difference > 0 && difference <= oneDay * 30
 
       default:
@@ -409,17 +418,22 @@ export function BoardDetails() {
         const memberIds = task.memberIds || []
         const labelIds = task.labelIds || []
 
-        const matchesMemberName = (board.members || []).some(member =>
-          memberIds.includes(member._id) &&
-          (member.fullname || "").toLowerCase().includes(keyword)
+        const matchesMemberName = (board.members || []).some(
+          (member) =>
+            memberIds.includes(member._id) &&
+            (member.fullname || "").toLowerCase().includes(keyword),
         )
-        const matchesLabelName = (board.labels || []).some(label =>
-          labelIds.includes(label.id) &&
-          (label.title || "").toLowerCase().includes(keyword)
+        const matchesLabelName = (board.labels || []).some(
+          (label) =>
+            labelIds.includes(label.id) &&
+            (label.title || "").toLowerCase().includes(keyword),
         )
         const matchesKeyword =
-          !keyword || title.includes(keyword) || description.includes(keyword) ||
-          matchesMemberName || matchesLabelName
+          !keyword ||
+          title.includes(keyword) ||
+          description.includes(keyword) ||
+          matchesMemberName ||
+          matchesLabelName
 
         const matchesStatus =
           !filters.status.length ||
@@ -489,6 +503,20 @@ export function BoardDetails() {
         !isFilterActive || !filters.collapseEmpty || group.tasks.length > 0,
     )
 
+  async function onRemoveBoard() {
+    if (!board?._id || isDeletingBoard) return
+    setIsDeletingBoard(true)
+    try {
+      await removeBoard(board._id)
+      closeBoardMenu()
+      navigate("/boards", { replace: true })
+    } catch (err) {
+      console.error("Failed to remove board:", err)
+    } finally {
+      setIsDeletingBoard(false)
+    }
+  }
+
   return (
     <section className="board-details" ref={boardDetailsRef}>
       <div className="board-toolbar">
@@ -538,8 +566,9 @@ export function BoardDetails() {
           <div className="board-filter-container" ref={filterRef}>
             <button
               type="button"
-              className={`board-filter-trigger${isFilterOpen || isFilterActive ? " active" : ""
-                }`}
+              className={`board-filter-trigger${
+                isFilterOpen || isFilterActive ? " active" : ""
+              }`}
               aria-label="Filter cards"
               title="Filter cards"
               aria-expanded={isFilterOpen}
@@ -595,7 +624,7 @@ export function BoardDetails() {
               type="button"
               onClick={() => {
                 setIsMenuOpen(false)
-                setIsShareOpen(prev => !prev)
+                setIsShareOpen((prev) => !prev)
               }}
               aria-expanded={isShareOpen}
               aria-controls="board-share-popover"
@@ -616,7 +645,6 @@ export function BoardDetails() {
           </div>
 
           <div className="board-menu-container" ref={menuContainerRef}>
-
             <button
               type="button"
               className={`board-menu-trigger${isMenuOpen ? " active" : ""}`}
@@ -686,7 +714,6 @@ export function BoardDetails() {
                       : menuView === "activity"
                         ? "Activity"
                         : "Menu"}
-
                   </h2>
                   <button
                     type="button"
@@ -815,8 +842,11 @@ export function BoardDetails() {
                         <span>Labels</span>
                       </button>
 
-                      <button type="button" className="board-menu-item"
-                        onClick={() => setMenuView("activity")}>
+                      <button
+                        type="button"
+                        className="board-menu-item"
+                        onClick={() => setMenuView("activity")}
+                      >
                         <span className="board-menu-icon" aria-hidden="true">
                           <svg
                             width="16"
@@ -835,6 +865,50 @@ export function BoardDetails() {
                         </span>
                         <span>Activity</span>
                       </button>
+
+                      <button
+                        type="button"
+                        className="board-menu-item board-menu-item-danger"
+                        disabled={isDeletingBoard}
+                        onClick={() =>
+                          setIsConfirmingDeleteBoard((prev) => !prev)
+                        }
+                      >
+                        <span className="board-menu-icon" aria-hidden="true">
+                          {TrashIcon}
+                        </span>
+                        <span>Remove board</span>
+                      </button>
+
+                      {isConfirmingDeleteBoard && (
+                        <section
+                          className="board-menu-delete-confirm"
+                          role="dialog"
+                          aria-label="Delete board confirmation"
+                        >
+                          <h4>Delete board?</h4>
+                          <p>
+                            Deleting this board is permanent and cannot be
+                            undone.
+                          </p>
+
+                          <button
+                            type="button"
+                            disabled={isDeletingBoard}
+                            onClick={onRemoveBoard}
+                          >
+                            {isDeletingBoard ? "Deleting..." : "Delete"}
+                          </button>
+
+                          <button
+                            type="button"
+                            disabled={isDeletingBoard}
+                            onClick={() => setIsConfirmingDeleteBoard(false)}
+                          >
+                            Cancel
+                          </button>
+                        </section>
+                      )}
                     </>
                   ) : menuView === "activity" ? (
                     <BoardActivity activities={board.activities || []} />
@@ -845,13 +919,13 @@ export function BoardDetails() {
                         ev.preventDefault()
                         const ok = editingBoardLabelId
                           ? await onUpdateBoardLabel(editingBoardLabelId, {
-                            title: boardLabelTitle,
-                            color: boardLabelColor || undefined,
-                          })
+                              title: boardLabelTitle,
+                              color: boardLabelColor || undefined,
+                            })
                           : await onCreateBoardLabel({
-                            title: boardLabelTitle,
-                            color: boardLabelColor || undefined,
-                          })
+                              title: boardLabelTitle,
+                              color: boardLabelColor || undefined,
+                            })
                         if (ok) {
                           setBoardLabelTitle("")
                           setBoardLabelColor("")
@@ -905,8 +979,9 @@ export function BoardDetails() {
                           <button
                             key={color}
                             type="button"
-                            className={`board-menu-label-color-btn${boardLabelColor === color ? " selected" : ""
-                              }`}
+                            className={`board-menu-label-color-btn${
+                              boardLabelColor === color ? " selected" : ""
+                            }`}
                             aria-label={`Select ${color} label color`}
                             aria-pressed={boardLabelColor === color}
                             style={{ backgroundColor: color }}

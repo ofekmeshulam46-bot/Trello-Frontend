@@ -1,9 +1,9 @@
-import { BoardPreview } from './BoardPreview.jsx'
-import { BoardEdit } from './BoardEdit.jsx'
-import EditPenIcon from '../assets/icons/edit-pen.svg'
-import EmptyCircleIcon from '../assets/icons/BoardIndex/empty-circle.svg'
-import TrashCanIcon from '../assets/icons/trash-can.svg'
-import PropTypes from 'prop-types'
+import { BoardPreview } from "./BoardPreview.jsx"
+import { BoardEdit } from "./BoardEdit.jsx"
+import EditPenIcon from "../assets/icons/edit-pen.svg"
+import EmptyCircleIcon from "../assets/icons/BoardIndex/empty-circle.svg"
+import TrashCanIcon from "../assets/icons/trash-can.svg"
+import PropTypes from "prop-types"
 
 export function BoardList({
   boards,
@@ -13,7 +13,7 @@ export function BoardList({
   onToggleStar,
   showCreateBoard = true,
   showBoardActions = true,
-  listClassName = '',
+  listClassName = "",
   boardToEdit,
   listSource,
   onSaveBoard,
@@ -22,20 +22,9 @@ export function BoardList({
   return (
     <ul className={`board-list ${listClassName}`.trim()}>
       {boards.map((board) => (
-          <li className="board-card" key={board._id}>
+        <li className="board-card" key={board._id}>
           <BoardPreview board={board} onToggleStar={onToggleStar} />
-          {showBoardActions && (
-            <div className="board-actions">
-              <button
-                className="board-remove"
-                type="button"
-                onClick={() => onRemoveBoard(board._id, board.title)}
-                aria-label={`Remove ${board.title}`}
-              >
-                <img className="board-remove-icon" src={TrashCanIcon} alt="" aria-hidden="true" />
-              </button>
-            </div>
-          )}
+          {showBoardActions && <div className="board-actions"></div>}
           {showBoardActions && (
             <button
               className="board-edit"
@@ -44,7 +33,11 @@ export function BoardList({
               aria-label={`Edit ${board.title}`}
             >
               <span className="board-edit-icon" aria-hidden="true">
-                <img className="board-edit-circle" src={EmptyCircleIcon} alt="" />
+                <img
+                  className="board-edit-circle"
+                  src={EmptyCircleIcon}
+                  alt=""
+                />
                 <img className="board-edit-pen" src={EditPenIcon} alt="" />
               </span>
             </button>
@@ -82,9 +75,11 @@ export function BoardList({
 }
 
 BoardList.propTypes = {
-  boards: PropTypes.arrayOf(PropTypes.shape({
-    _id: PropTypes.string.isRequired,
-  })).isRequired,
+  boards: PropTypes.arrayOf(
+    PropTypes.shape({
+      _id: PropTypes.string.isRequired,
+    }),
+  ).isRequired,
   onRemoveBoard: PropTypes.func.isRequired,
   onEditBoard: PropTypes.func.isRequired,
   onAddBoard: PropTypes.func.isRequired,
@@ -93,7 +88,7 @@ BoardList.propTypes = {
   showBoardActions: PropTypes.bool,
   listClassName: PropTypes.string,
   boardToEdit: PropTypes.object,
-  listSource: PropTypes.oneOf(['starred', 'workspace']),
+  listSource: PropTypes.oneOf(["starred", "workspace"]),
   onSaveBoard: PropTypes.func,
   onCancelEdit: PropTypes.func,
 }

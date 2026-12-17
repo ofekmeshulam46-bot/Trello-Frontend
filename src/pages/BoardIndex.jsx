@@ -8,14 +8,17 @@ import { BoardSidebar } from "../cmps/BoardSidebar.jsx"
 import { StarIcon } from "../assets/icons/main-icons/star-icon.jsx"
 
 import { showSuccessMsg, showErrorMsg } from "../services/event-bus.service.js"
-import { boardService } from '../services/board/index.js'
+import { boardService } from "../services/board/index.js"
 import {
   getCmdRemoveBoard,
   loadBoards,
   removeBoard,
   saveBoard,
 } from "../store/actions/board.actions.js"
-import { SOCKET_EVENT_REVIEW_REMOVED, socketService } from "../services/socket.service.js"
+import {
+  SOCKET_EVENT_REVIEW_REMOVED,
+  socketService,
+} from "../services/socket.service.js"
 
 export function BoardIndex() {
   const location = useLocation()
@@ -29,14 +32,15 @@ export function BoardIndex() {
   const [createModalPosition, setCreateModalPosition] = useState(null)
   const createTriggerRef = useRef(null)
   const starredBoards = boards.filter((board) => board.isStarred === true)
+  
 
   useEffect(() => {
     loadBoards()
   }, [])
 
   useEffect(() => {
-    socketService.on(SOCKET_EVENT_REVIEW_REMOVED, boardId => {
-      console.log('GOT from socket', boardId)
+    socketService.on(SOCKET_EVENT_REVIEW_REMOVED, (boardId) => {
+      console.log("GOT from socket", boardId)
       dispatch(getCmdRemoveBoard(boardId))
     })
     if (!location.state?.openCreateBoard) return
@@ -52,9 +56,10 @@ export function BoardIndex() {
 
     createTriggerRef.current = createButton
     const rect = createButton.getBoundingClientRect()
-    const zoom = Number.parseFloat(
-      window.getComputedStyle(document.documentElement).zoom,
-    ) || 1
+    const zoom =
+      Number.parseFloat(
+        window.getComputedStyle(document.documentElement).zoom,
+      ) || 1
     setStarredBoardToEdit(null)
     setWorkspaceBoardToEdit(null)
 
@@ -69,10 +74,7 @@ export function BoardIndex() {
       setCreateBoardToEdit(boardService.getEmptyBoard())
     }
 
-
     navigate(location.pathname, { replace: true, state: null })
-
-
 
     return () => {
       socketService.off(SOCKET_EVENT_REVIEW_REMOVED)
@@ -141,6 +143,8 @@ export function BoardIndex() {
     }
   }
 
+  console.log("BoardIndex boards:", boards)
+
   return (
     <section className="board-index board-sidebar-layout">
       <BoardSidebar />
@@ -175,7 +179,9 @@ export function BoardIndex() {
           <h3 className="workspace-title">YOUR WORKSPACES</h3>
           <section className="board-section workspace-boards-section">
             <div className="workspace-header">
-              <span className="workspace-logo" aria-hidden="true">T</span>
+              <span className="workspace-logo" aria-hidden="true">
+                T
+              </span>
               <h3 className="workspace-name">Boardly Workspace</h3>
             </div>
             <BoardList
