@@ -2227,6 +2227,15 @@
   & .board-menu-label-danger-btn:hover {
     background: #ae2e24;
   }
+
+
+  .board-menu-item-remove-board{
+
+    svg{
+      width: 17px;
+      height: 17px;
+    }
+  }
   & .board-menu-delete-confirm {
     margin-top: 8px;
     padding: 12px;

@@ -868,7 +868,7 @@ export function BoardDetails() {
 
                       <button
                         type="button"
-                        className="board-menu-item board-menu-item-danger"
+                        className="board-menu-item board-menu-item-remove-board"
                         disabled={isDeletingBoard}
                         onClick={() =>
                           setIsConfirmingDeleteBoard((prev) => !prev)
