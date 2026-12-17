@@ -81,11 +81,11 @@
     font-size: 13px;
   }
 
-& .board-toolbar-actions button:not(.board-share-panel button):hover {
+  & .board-toolbar-actions button:not(.board-share-panel button):hover {
     background: #ffffff25;
-}
+  }
 
-& .board-toolbar-actions .board-toolbar-star {
+  & .board-toolbar-actions .board-toolbar-star {
     position: relative;
     align-self: center;
     justify-self: center;
@@ -2328,12 +2328,12 @@
     color: #44546f;
   }
 
-  & .board-bg-subgrid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
-    padding: 4px 4px 4px 2px;
-  }
+  grid-template-columns: repeat(
+    2,
+    minmax(0, min(150px, calc((100% - 4px) / 2)))
+  );
+  justify-content: center;
+  column-gap: 4px;
 
   & .board-bg-tile {
     width: 100%;
@@ -2426,4 +2426,36 @@
       }
     }
   }
+}
+.board-details .board-menu-drawer .board-menu-body .board-bg-subgrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  justify-items: center;
+  column-gap: 6px;
+  row-gap: 6px;
+  padding: 2px 0;
+  flex: 0 0 auto;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.board-details
+  .board-menu-drawer
+  .board-menu-body
+  .board-bg-subgrid
+  > button.board-bg-tile {
+  display: block !important;
+  box-sizing: border-box !important;
+  width: 100% !important;
+  max-width: 150px !important;
+  height: auto !important;
+  aspect-ratio: 1 / 1 !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  justify-self: center;
+
+  border-radius: 8px !important;
+  background-size: cover !important;
+  background-position: center !important;
+  background-repeat: no-repeat !important;
 }
