@@ -1731,7 +1731,7 @@
   }
 
   & .board-menu-body {
-    padding: 6px 8px 10px;
+    padding: 6px 8px 10px 0px;
     overflow-x: hidden;
     overflow-y: auto;
     display: flex;
@@ -2228,14 +2228,17 @@
     background: #ae2e24;
   }
 
-
-  .board-menu-item-remove-board{
-
-    svg{
+  .board-menu-item-remove-board {
+    svg {
       width: 17px;
       height: 17px;
     }
   }
+  .delete-board-buttons-container {
+    margin: 0px 10px 0px 0px;
+    
+  }
+
   & .board-menu-delete-confirm {
     margin-top: 8px;
     padding: 12px;
@@ -2246,14 +2249,14 @@
       0 0 0 1px #091e4214;
 
     & h4 {
-      margin: 0 0 6px;
+      margin: 0 0 6px 8px;
       font-size: 14px;
       font-weight: 600;
       color: #172b4d;
     }
 
     & p {
-      margin: 0 0 12px;
+      margin: 0 0 12px 8px;
       font-size: 13px;
       line-height: 1.4;
       color: #44546f;

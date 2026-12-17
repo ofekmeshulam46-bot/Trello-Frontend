@@ -892,21 +892,23 @@ export function BoardDetails() {
                             undone.
                           </p>
 
-                          <button
-                            type="button"
-                            disabled={isDeletingBoard}
-                            onClick={onRemoveBoard}
-                          >
-                            {isDeletingBoard ? "Deleting..." : "Delete"}
-                          </button>
+                          <div className="delete-board-buttons-container">
+                            <button
+                              type="button"
+                              disabled={isDeletingBoard}
+                              onClick={onRemoveBoard}
+                            >
+                              {isDeletingBoard ? "Deleting..." : "Delete"}
+                            </button>
 
-                          <button
-                            type="button"
-                            disabled={isDeletingBoard}
-                            onClick={() => setIsConfirmingDeleteBoard(false)}
-                          >
-                            Cancel
-                          </button>
+                            <button
+                              type="button"
+                              disabled={isDeletingBoard}
+                              onClick={() => setIsConfirmingDeleteBoard(false)}
+                            >
+                              Cancel
+                            </button>
+                          </div>
                         </section>
                       )}
                     </>
