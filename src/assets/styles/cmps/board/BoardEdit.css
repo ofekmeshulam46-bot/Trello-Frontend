@@ -205,6 +205,10 @@
       &.background-gradient-5 {
         background: linear-gradient(135deg, #a855f7 0%, #ec4899 100%);
       }
+
+      &.background-gradient-6 {
+        background: linear-gradient(135deg, #22c55e 0%, #15803d 100%);
+      }
     }
 
     & .form-group {
@@ -258,7 +262,6 @@
       align-items: center;
       justify-content: center;
     }
-
 
     & .text-input {
       width: 100%;
@@ -353,9 +356,14 @@
       background: linear-gradient(135deg, #4338ca 0%, #9333ea 100%);
     }
 
-    & .gradient-5,
+  & .gradient-5,
     &.background-gradient-5 {
       background: linear-gradient(135deg, #a855f7 0%, #ec4899 100%);
+    }
+
+    & .gradient-6,
+    &.background-gradient-6 {
+      background: linear-gradient(135deg, #22c55e 0%, #15803d 100%);
     }
   }
 }

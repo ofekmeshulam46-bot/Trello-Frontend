@@ -1938,6 +1938,8 @@
     border-radius: 3px;
     background: linear-gradient(135deg, #2b6cb0 0%, #63b3ed 55%, #bee3f8 100%);
     border: 1px solid #091e4226;
+
+
   }
 
   & .board-menu-divider {

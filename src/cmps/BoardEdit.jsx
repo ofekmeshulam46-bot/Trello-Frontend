@@ -8,7 +8,6 @@ const PHOTO_BACKGROUNDS = [
   "https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?auto=format&fit=crop&w=1920&q=90",
   "https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1920&q=90",
   "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1920&q=90",
-  "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=1920&q=90",
   "https://images.unsplash.com/photo-1658489958427-325ded050829?auto=format&fit=crop&w=1920&q=90",
 ]
 
@@ -18,6 +17,7 @@ const GRADIENT_BACKGROUNDS = [
   "linear-gradient(135deg, #1d4ed8 0%, #1e3a8a 100%)",
   "linear-gradient(135deg, #4338ca 0%, #9333ea 100%)",
   "linear-gradient(135deg, #a855f7 0%, #ec4899 100%)",
+  "linear-gradient(135deg, #22c55e 0%, #15803d 100%)",
 ]
 
 export function BoardEdit({
