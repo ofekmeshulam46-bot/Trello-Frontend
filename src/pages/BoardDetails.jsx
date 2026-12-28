@@ -128,14 +128,14 @@ export function BoardDetails() {
   }
 
   useEffect(() => {
-    socketService.on(SOCKET_EVENT_REVIEW_ADDED, (board) => {
+    socketService.on(SOCKET_EVENT_BOARD_UPDATED, (board) => {
       if (board._id !== boardId) return
       console.log("GOT from socket update", board)
       dispatch(getCmdSetBoard(board))
     })
 
     return () => {
-      socketService.off(SOCKET_EVENT_REVIEW_ADDED)
+      socketService.off(SOCKET_EVENT_BOARD_UPDATED)
     }
   }, [boardId, dispatch])
 

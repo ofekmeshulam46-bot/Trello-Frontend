@@ -16,7 +16,7 @@ import {
   saveBoard,
 } from "../store/actions/board.actions.js"
 import {
-  SOCKET_EVENT_REVIEW_REMOVED,
+  SOCKET_EVENT_BOARD_REMOVED,
   socketService,
 } from "../services/socket.service.js"
 
@@ -39,7 +39,7 @@ export function BoardIndex() {
   }, [])
 
   useEffect(() => {
-    socketService.on(SOCKET_EVENT_REVIEW_REMOVED, (boardId) => {
+    socketService.on(SOCKET_EVENT_BOARD_REMOVED, (boardId) => {
       console.log("GOT from socket", boardId)
       dispatch(getCmdRemoveBoard(boardId))
     })
@@ -77,7 +77,7 @@ export function BoardIndex() {
     navigate(location.pathname, { replace: true, state: null })
 
     return () => {
-      socketService.off(SOCKET_EVENT_REVIEW_REMOVED)
+      socketService.off(SOCKET_EVENT_BOARD_REMOVED)
     }
   }, [location.pathname, location.state, navigate])
 
