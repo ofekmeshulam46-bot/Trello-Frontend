@@ -15,7 +15,7 @@ import { Outlet } from "react-router-dom"
 import { StarIcon } from "../assets/icons/main-icons/star-icon.jsx"
 import { TrashIcon } from "../assets/icons/task-icons.jsx"
 import {
-  SOCKET_EVENT_REVIEW_ADDED,
+  SOCKET_EVENT_BOARD_UPDATED,
   socketService,
 } from "../services/socket.service.js"
 import { loadUsers } from "../store/actions/user.actions"
